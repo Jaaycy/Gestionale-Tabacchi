@@ -380,7 +380,7 @@ html.obon nav{opacity:0;pointer-events:none}html.obon body{overflow:hidden}
 #ob .lf small{display:block;font-size:13px;color:var(--mute);margin-bottom:1px}
 #ob .lf input{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:600;padding:2px 0;outline:0;text-align:left;border-radius:6px}
 #ob .lf input::placeholder{color:rgba(225,212,187,.28);font-weight:400}
-#ob .obr{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}#ob .obr>.lf{flex:1;min-width:0;border:0}#ob .obr>.erm{flex:0 0 100%}
+#ob .obr{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}#ob .obr>.lf{flex:1;min-width:0;border:0}
 #ob .card.lc>.obr:last-child{border-bottom:0}
 .ggd{display:flex;justify-content:space-between;padding:14px 0 10px}
 .ggd button,.ggn{font:inherit;border:0;color:var(--mute);background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 0 0 1px rgba(225,212,187,.10);transition:color .2s,background .25s,transform .15s}
@@ -1565,12 +1565,10 @@ function obAvvio(){if(db.ob||window.__nd||(navigator.webdriver&&!window.__ob))re
   else if(b.classList.contains('obs'))chiudi(false);
   else if(b.dataset.chiu!==undefined){ch=+b.dataset.chiu;o.querySelectorAll('[data-chiu]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)})}
   else if(b.dataset.obf){if(!ivaOk()){go(1);return}chiudi(true)}});
- // se la partita IVA è sbagliata e si è già sulla terza schermata, si torna alla seconda e si mostra l'errore
- const go0=go;
  o.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.ob)return;e.preventDefault();const L=[...S[1].querySelectorAll('[data-ob]')],i=L.indexOf(e.target);if(i<L.length-1)L[i+1].focus();else e.target.blur()});
  // scorrimento col dito: verso sinistra avanti, verso destra indietro
  let x0=null,y0=0;o.addEventListener('touchstart',e=>{if(e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
- o.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go0(st+(dx<0?1:-1))},{passive:true})}
+ o.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(st+(dx<0?1:-1))},{passive:true})}
 // la stilografica scrive lettera per lettera: la punta segue le lettere, va più piano o più veloce, si alza nello spazio
 function obScrivi(o){const t=o.querySelector('#o2wtx'),rc=o.querySelector('.wrc'),pen=o.querySelector('.pen');if(!t||!rc||!pen)return;
  const N=t.getNumberOfChars(),B=[0];for(let i=1;i<=N;i++)B.push(t.getSubStringLength(0,i));
