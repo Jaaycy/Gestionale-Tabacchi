@@ -967,7 +967,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v61';
+const VER='casse-v62';
 function vImp(){return `<h1>Impostazioni</h1><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1228,7 +1228,8 @@ $('#app').addEventListener('pointermove',e=>{if(!sgD||e.pointerId!==sgD.id)retur
  if(!sgD.moved){sgD.moved=true;sgD.sg.classList.add('drag');try{sgD.sg.setPointerCapture(e.pointerId)}catch(_){}}
  const g=sgD.sg.querySelector('.sg-ind'),r=sgD.sg.getBoundingClientRect(),w=(r.width-20)/4;if(g)g.style.transform=`translateX(${detent(Math.max(0,Math.min(3*(w+4),e.clientX-r.left-4-w/2)),w+4)}px)`;
  const i=sgAt(sgD.sg,e.clientX);if(i!==sgD.i||sgD.first===undefined){sgD.first=1;const bs=sgD.sg.querySelectorAll('button');if(i!==sgD.i){hap();tick(bs[i])}sgD.i=i;bs.forEach((b,k)=>b.classList.toggle('on',k===i))}});
-function segVai(sg,i){const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));segPrev=i;if(MODI[i]!==mode){mode=MODI[i];render()}}
+// (casse-v61) se cambia periodo la pillola non si sposta qui: render() rimette la barra vecchia nella pagina (e spostarla nel DOM ferma l'animazione), poi segInd() la fa scivolare
+function segVai(sg,i){sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));if(MODI[i]!==mode){mode=MODI[i];render();return}const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);segPrev=i}
 $('#app').addEventListener('pointerup',e=>{if(!sgD||e.pointerId!==sgD.id)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');
  if(d.moved){sgSkip=true;setTimeout(()=>sgSkip=false,400);segVai(d.sg,d.i)}});
 $('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,MODI.indexOf(mode))});
