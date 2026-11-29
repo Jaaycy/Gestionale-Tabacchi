@@ -1,4 +1,5 @@
-const C='casse-v60',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v61',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v61: pulsanti a pillola in stile «cuoio»: binario inciso, pillola tabacco in rilievo che scivola con un piccolo rimbalzo (anche le pillole piccole di Chiusura e Spese)
 // casse-v60: avviso se esci dalla Chiusura senza salvare, conferma prima di eliminare o cambiare una spesa fissa, promemoria del backup nella campanella, aggiornamento che arriva sempre e si applica da solo, tolto codice vecchio
 // casse-v59: Riepilogo con le frecce: se un mese ha una nota in più non gira più tutta la pagina, solo le righe cambiate
 // casse-v58: riquadri del totale tutti come quello della Chiusura, Settimana che non salta più, uscita dall'avvio in due tempi, rosso di Elimina che segue il dito

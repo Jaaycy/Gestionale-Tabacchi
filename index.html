@@ -63,11 +63,11 @@ h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-t
 .acts{display:flex;gap:10px;margin-top:20px}.acts .btn{margin:0;padding:15px 18px}.acts #save{flex:1}
 .x{font:inherit;border:0;background:none;color:var(--ko);padding:4px}
 .mute{color:var(--mute);font-size:15px;margin:8px 0}
-.seg{position:relative;display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:18px;background:var(--card);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:0;box-shadow:var(--glass);touch-action:none;-webkit-user-select:none;user-select:none}
+.seg{position:relative;display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06);border:0;touch-action:none;-webkit-user-select:none;user-select:none}
 .seg button{position:relative;z-index:1;-webkit-touch-callout:none;flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 4px;border:0;background:none;border-radius:12px;color:var(--mute);transition:background .25s,color .25s,transform .14s}
-.seg button.on{color:var(--hi)}
+.seg button.on{color:var(--hi);text-shadow:0 1px 0 rgba(40,24,14,.5)}
 /* evidenziazione «vetro» che scivola (barra Giorno/Settimana/Mese/Anno e barra in basso) */
-.sg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:14px;pointer-events:none;background:linear-gradient(180deg,rgba(176,128,88,.42),rgba(111,78,55,.34));box-shadow:0 0 0 1px rgba(255,236,200,.28) inset,0 1.5px 0 rgba(255,255,255,.38) inset,0 4px 12px -6px rgba(0,0,0,.5);color:var(--hi);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .4s var(--ease)}
+.sg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:999px;pointer-events:none;background:linear-gradient(180deg,#9a6c48,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,226,186,.45),inset 0 -2px 0 rgba(40,24,14,.45),0 0 0 1px rgba(255,220,170,.22),0 3px 8px -2px rgba(0,0,0,.6),0 8px 16px -10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.34,1.45,.55,1)}
 .seg.drag .sg-ind{transition:none;filter:brightness(1.14)}
 .nav2{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
 .nav2 button{font:inherit;font-size:22px;line-height:1;border:0;background:rgba(225,212,187,.07);box-shadow:0 0 0 1px rgba(255,248,232,.16) inset,0 1.5px 0 rgba(255,255,255,.28) inset;color:var(--acc);width:42px;height:42px;border-radius:50%;transition:transform .14s}
@@ -83,9 +83,11 @@ h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-t
 .sp{padding:12px 16px;border-bottom:1px solid var(--line)}
 .sp .row{padding:0;border:0}.sp .row input.l{font-weight:600}
 .opt{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center;justify-content:center}
-.pl{display:inline-flex;border-radius:10px;padding:2px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.pl button{font:inherit;font-size:12px;font-weight:600;border:0;background:none;color:var(--mute);padding:4px 6.5px;border-radius:8px;transition:background .2s,color .2s}
-.pl button.on{background:linear-gradient(180deg,rgba(176,128,88,.42),rgba(111,78,55,.34));box-shadow:0 0 0 1px rgba(255,236,200,.28) inset,0 1.5px 0 rgba(255,255,255,.38) inset,0 4px 12px -6px rgba(0,0,0,.5);color:var(--hi)}
+.pl{display:inline-flex;gap:2px;border-radius:999px;padding:3px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06)}
+.pl button{position:relative;z-index:0;font:inherit;font-size:12px;font-weight:600;border:0;background:none;color:var(--mute);padding:4px 8px;border-radius:999px;transition:color .2s}
+.pl button.on,.sg button.on{color:var(--hi);text-shadow:0 1px 0 rgba(40,24,14,.5)}
+.pl button.on::before,.sg button.on::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:var(--fw,100%);border-radius:999px;background:linear-gradient(180deg,#9a6c48,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,226,186,.45),inset 0 -2px 0 rgba(40,24,14,.45),0 0 0 1px rgba(255,220,170,.22),0 3px 8px -2px rgba(0,0,0,.6),0 8px 16px -10px rgba(0,0,0,.6);transform:translateX(var(--fx,0));transition:transform .5s cubic-bezier(.34,1.45,.55,1),width .5s cubic-bezier(.34,1.45,.55,1)}
+.pl button.fl::before,.sg button.fl::before{transition:none}
 .sp .dt{display:block;margin:0 auto 8px;text-align:center;font:inherit;font-size:13.5px;color:var(--mute);background:none;border:0;padding:0;color-scheme:dark}
 .addr{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;color:var(--acc);background:none;border:0;padding:14px 0}
 .addr i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-size:19px;line-height:1;background:rgba(217,182,115,.15);box-shadow:inset 0 0 0 1px rgba(217,182,115,.35)}
@@ -199,9 +201,8 @@ h2.tsh{text-align:center;margin-top:28px}
 
 .ts.hero .hq{margin:2px 0 8px}
 .ts.ko{background:linear-gradient(155deg,rgba(239,154,132,.34),rgba(150,70,60,.26) 50%,rgba(90,40,40,.24));box-shadow:0 0 0 1px rgba(255,190,170,.30) inset,0 1.5px 0 rgba(255,255,255,.30) inset,0 22px 44px -22px rgba(10,10,25,.7)}
-.sg{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(179,171,153,.1);border:1px solid var(--line)}
-.sg button{font:inherit;font-size:14px;font-weight:600;padding:6px 10px;border:0;border-radius:9px;background:none;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
-.sg button.on{background:linear-gradient(180deg,rgba(176,128,88,.42),rgba(111,78,55,.34));box-shadow:0 0 0 1px rgba(255,236,200,.28) inset,0 1.5px 0 rgba(255,255,255,.38) inset,0 4px 12px -6px rgba(0,0,0,.5);color:var(--hi)}
+.sg{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06)}
+.sg button{position:relative;z-index:0;font:inherit;font-size:14px;font-weight:600;padding:6px 11px;border:0;border-radius:999px;background:none;color:var(--mute);white-space:nowrap;transition:color .2s}
 .row input.bs{width:40%}
 /* avviso settimanale dell'estratto conto Lotto: piccolo e grigio, sparisce quando la scheda Brightstar è compilata */
 .av{display:block;width:100%;font:inherit;font-size:13.5px;text-align:left;color:var(--mute);background:rgba(179,171,153,.07);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin:0 0 12px}
@@ -966,7 +967,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v60';
+const VER='casse-v61';
 function vImp(){return `<h1>Impostazioni</h1><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1374,6 +1375,11 @@ const calLab=i=>{const d=new Date((i.value||todayK)+'T12:00');return i.id==='d'?
 function calPrep(){document.querySelectorAll('#app input[type=date]:not([data-cal])').forEach(i=>{i.dataset.cal=1;i.classList.add('vh');i.tabIndex=-1;i.setAttribute('aria-hidden','true');
  const b=document.createElement('button');b.type='button';b.className='dtb'+(i.id==='d'?'':' sm');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.innerHTML='<span>'+calLab(i)+'</span>'+CALI;b._i=i;i.after(b)})}
 new MutationObserver(calPrep).observe($('#app'),{childList:true,subtree:true});
+// casse-v61: pillole piccole (.pl/.sg) che scivolano con rimbalzo: ricorda la scelta vecchia al tocco, poi anima la nuova (anche dopo una conferma)
+let plP=null;const plG=()=>[...document.querySelectorAll('.pl,.sg')];
+document.addEventListener('click',e=>{const b=e.target.closest('.pl button,.sg button');if(!b||RM())return;const g=b.parentElement,o=g.querySelector('button.on');if(!o||o===b)return;const r=o.getBoundingClientRect();plP={i:plG().indexOf(g),x:r.left,w:r.width,t:Date.now()}},true);
+new MutationObserver(()=>{if(!plP)return;if(Date.now()-plP.t>8000){plP=null;return}const g=plG()[plP.i],n=g&&g.querySelector('button.on');if(!n)return;const r=n.getBoundingClientRect();if(Math.abs(r.left-plP.x)<1)return;const p=plP;plP=null;
+ n.classList.add('fl');n.style.setProperty('--fx',(p.x-r.left)+'px');n.style.setProperty('--fw',p.w+'px');void n.offsetWidth;n.classList.remove('fl');n.style.removeProperty('--fx');n.style.removeProperty('--fw')}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 let calI=null,calB=null,calM=[2026,0];
 function calGrid(){const [y,m]=calM,sel=calI.value,st=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ch=calI.id==='d';let h='';
  for(let k=0,N=Math.ceil((st+n)/7)*7;k<N;k++){const dt=new Date(y,m,k-st+1),key=iso(dt);
