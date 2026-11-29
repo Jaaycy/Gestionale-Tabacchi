@@ -1,4 +1,5 @@
-const C='casse-v59',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v60',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v60: avviso se esci dalla Chiusura senza salvare, conferma prima di eliminare o cambiare una spesa fissa, promemoria del backup nella campanella, aggiornamento che arriva sempre e si applica da solo, tolto codice vecchio
 // casse-v59: Riepilogo con le frecce: se un mese ha una nota in più non gira più tutta la pagina, solo le righe cambiate
 // casse-v58: riquadri del totale tutti come quello della Chiusura, Settimana che non salta più, uscita dall'avvio in due tempi, rosso di Elimina che segue il dito
 // casse-v57: frecce del Riepilogo e del Report «da bottega»: la pagina resta ferma e solo le righe cambiate girano come un timbro datario
@@ -14,9 +15,10 @@ const C='casse-v59',F=['./','index.html','manifest.json','icon-180.png','icon-19
 // casse-v47: barra con linguetta e lampada di bottega; la linguetta e Giorno/Mese... seguono il dito; pagina disegnata dopo l'avvio dell'animazione
 // casse-v45: Tabby si apre SUBITO con i file salvati sul telefono (anche con internet lento o assente)
 // e intanto scarica in sottofondo la versione nuova: dopo un aggiornamento su GitHub si vede dalla seconda apertura.
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-const net=fetch(e.request).then(r=>{if(r&&r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r});
+// (casse-v60) sempre dal server, mai dalla copia di 10 minuti che tiene GitHub: così la versione vecchia non resta
+const net=fetch(new Request(e.request.url,{cache:'no-cache'})).then(r=>{if(r&&r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r});
 e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(h=>h||net).catch(()=>caches.match('index.html')));
 e.waitUntil(net.then(()=>{},()=>{}))});
