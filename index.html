@@ -842,7 +842,7 @@ function repSez(y){
  const{m,t,names}=annuale(y),inc=r=>(r.c||0)+(r.pos||0)+(r.sat||0);
  const S=[],z0=v=>v==null?0:v,add=(t,h,f,ok,T,k)=>S.push({t,h,r:m.map((r,i)=>ok(r,i)?f(r,i).map(z0):f(r,i).map(()=>null)),T:T.map(z0),k});
  add('Incassi per reparto',['Mese',...names,'Totale reparti'],r=>[...names.map(k=>r.rep[k]),sumRep(r)],r=>r.n,[...names.map(k=>t.rep[k]),sumRep(t)],names.length+1);
- add('Incassi per metodo di pagamento',['Mese','Contanti','POS','Satispay','Totale incassato','Chiusure'],r=>[r.c,r.pos,r.sat,inc(r),r.n],r=>r.n,[t.c,t.pos,t.sat,inc(t),t.n],4);
+ add('Incassi per pagamento',['Mese','Contanti','POS','Satispay','Totale incassato','Chiusure'],r=>[r.c,r.pos,r.sat,inc(r),r.n],r=>r.n,[t.c,t.pos,t.sat,inc(t),t.n],4);
  S[1].r.forEach((x,i)=>{x[4]=m[i].n});S[1].n=5;
  add('Tabacco e Monopolio',['Mese','Ordini pagati','Valore di vendita','Guadagno'],r=>[r.ot,r.ov,r.ag],r=>r.n||r.ot,[t.ot,t.ov,t.ag],3);
  add(accK()+' e guadagno totale',['Mese','Venduti senza IVA','Acquisti senza IVA','Guadagno '+accK(),'Guadagno totale'],r=>[r.avn,r.aan,r.ga,r.gt],r=>r.n||r.ot||r.aa||r.al||r.og||r.lp||r.lh,[t.avn,t.aan,t.ga,t.gt],4);
@@ -1024,7 +1024,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v64';
+const VER='casse-v65';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1275,9 +1275,9 @@ NV.addEventListener('pointermove',e=>{if(!nvD||e.pointerId!==nvD.id)return;
  if(!nvD.moved){nvD.moved=true;NV.classList.add('drag')}
  navFollow(e.clientX);const i=navAt(e.clientX);if(i!==nvD.i){nvD.i=i;IND.dataset.e=i;NB.forEach((b,k)=>b.classList.toggle('on',k===i));tick(NB[i]);hap()}});
 const nvEnd=e=>{if(!nvD||e.pointerId!==nvD.id)return;const d=nvD;nvD=null;NV.classList.remove('drag');
- if(d.moved){nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v!==(view==='report'?'riepilogo':view)){navVai(v)}else navInd(navIdx(view))}
+ if(d.moved){nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v!==view){navVai(v)}else navInd(navIdx(view))}
  // tocco semplice: gestito qui (su Android/Chrome il click finisce sulla barra e non sul pulsante)
- else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===(view==='report'?'riepilogo':view))scrollTo({top:0,behavior:'smooth'});else navVai(v)}};
+ else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view)scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
 async function navVai(v){if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='report'?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render()}
 NV.addEventListener('pointerup',nvEnd);
 NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='report'?'riepilogo':view)));navInd(navIdx(view))});
