@@ -814,7 +814,8 @@ function vRiepilogo(){
  else if(mode==='settimana')note=`Confronto con la settimana ${lab(mode,ps,pe)} (da lunedì a domenica).`;
  else if(G1)note=`Confronto con ${dl(ps,1)}: stesso giorno della settimana, 52 settimane prima.`;
  const md=(x,n)=>{if(G1)return '';const m=media(x,n);return `<small>${m==null?'—':eur(m)}</small>`};
- const tr=(l,a,b,st)=>{const v=varp(a,b);return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>${eur(b)}${md(b,p.n)}</td><td class="v${v>0?' up':v<0?' dn':''}">${pct(v)}</td></tr>`};
+ const tr=(l,a,b,st)=>{const v=t.n?varp(a,b):null; // senza chiusure nel periodo «—», non −100%
+return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>${eur(b)}${md(b,p.n)}</td><td class="v${v>0?' up':v<0?' dn':''}">${pct(v)}</td></tr>`};
  const rows=names.map(n=>tr(esc(n),t.rep[n],p.rep[n])).join('')
   +tr('Totale reparti',sumRep(t),sumRep(p),1)+tr('di cui saldo Brightstar',t.bs,p.bs)+tr('Contanti',t.c,p.c)+tr('POS',t.pos,p.pos)+tr('Satispay',t.sat,p.sat)
   +tr('Totale incassato',t.c+t.pos+t.sat,p.c+p.pos+p.sat,1)+tr('Ordini tabacco',t.ot,p.ot);
@@ -893,7 +894,7 @@ function vDettaglio(){
   qb=mode==='anno'?String(ps.getFullYear()):'Anno prima';
  const cf=G1||mode==='settimana'?`Confronto con ${G1?dl(ps):dl(ps)+' – '+dl(pe)}: stesso giorno della settimana, 52 settimane prima.`:`Confronto con ${mode==='mese'?ps.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):ps.getFullYear()}.`;
  const md=(x,n)=>G1?'':`<small>media ${media(x,n)==null?'—':eur(media(x,n))}</small>`;
- const dv=(l,a,b,st)=>{const v=varp(a,b);return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span></div>
+ const dv=(l,a,b,st)=>{const v=t.n?varp(a,b):null;return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span></div>
  <div class="dn2"><div><em>${qa}</em><b>${eur(a)}</b>${md(a,t.n)}</div><div><em>${qb}</em><b>${eur(b)}</b>${md(b,p.n)}</div></div></div>`};
  return `<h1>Dettaglio e confronto</h1>
  <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
@@ -1177,7 +1178,7 @@ function rollKids(a,b){if(RM()||!a.animate){morphKids(a,b);return}
  if(!anims.length)return;
  let done=false;const fine=()=>{if(done)return;done=true;anims.forEach(x=>x.cancel());cl.forEach(x=>x.remove());rs.forEach(f=>f())};
  rolls.add(fine);Promise.all(anims.map(x=>x.finished)).then(()=>{rolls.delete(fine);fine()},()=>{})}
-function render(){rPend++;if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&view==='riepilogo'&&pgK&&pgK.v==='riepilogo'&&pgK.m===mode&&pgK.a!==+anchor&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=pgDopo&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
+function render(){rPend++;if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&(view==='riepilogo'||view==='dettaglio')&&pgK&&pgK.v===view&&pgK.m===mode&&pgK.a!==+anchor&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=pgDopo&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
  if(oldNav){const n=M.querySelector('.nav2');if(n&&n.querySelector('b')&&oldNav.querySelector('b')){oldNav.querySelector('b').innerHTML=n.querySelector('b').innerHTML;n.replaceWith(oldNav)}}
  if(oldSeg){const n=M.querySelector('.seg');if(n){oldSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));n.replaceWith(oldSeg)}}
  if(cRest){const tk=++cTok;setTimeout(()=>{if(tk===cTok)flushRest()},PGNO()?450:620)}
