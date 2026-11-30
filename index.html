@@ -134,7 +134,9 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .dlg button:active{transform:scale(.97)}
 .of{padding:6px 0 12px}
 .of .oh{font-size:13px;color:var(--mute);font-weight:600;text-align:center;margin:6px 0 8px}
-.of .row{padding:0;border:0}.of .row input.l{font-weight:600}
+.of .row{padding:0;border:0}
+/* (casse-v67) campo importo largo fisso: ci stanno anche gli importi da milioni, il nome usa il resto */
+.sp .row input.l,.of .row input.l{flex:1;width:auto;min-width:0}.sp .row input:not(.l),.of .row input:not(.l){flex:none;width:8.4em}.of .row input.l{font-weight:600}
 .of .dt{display:block;margin:0 auto 8px;text-align:center;font:inherit;font-size:13.5px;color:var(--mute);background:none;border:0;padding:0;color-scheme:dark}
 .of .lbl{font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center}
 .opv{font-size:13px;color:var(--mute);text-align:center;margin:12px 0 0;line-height:1.4}
@@ -326,6 +328,13 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .pm button{font:inherit;font-size:14px;font-weight:600;color:var(--mute);background:rgba(225,212,187,.06);border:0;border-radius:12px;padding:9px 0;box-shadow:0 0 0 1px rgba(255,248,232,.10) inset;transition:transform .14s}
 .pm button.z{opacity:.4}.pm button:active,.pa:active{transform:scale(.94)}
 .pm button.on,.pa.on{opacity:1;color:var(--hi);background:linear-gradient(180deg,rgba(176,128,88,.42),rgba(111,78,55,.34));box-shadow:0 0 0 1px rgba(255,236,200,.28) inset,0 1.5px 0 rgba(255,255,255,.38) inset}
+.dv{padding:13px 0;border-bottom:1px solid var(--line)}.dv:last-child{border-bottom:0}
+.dn1{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}.dv.t .dn1>span:first-child{color:var(--acc);font-weight:750}
+.dn2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.dn2>div{min-width:0}
+.dn2 em{display:block;font-style:normal;font-size:12px;color:var(--mute)}.dn2 b{display:block;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15.5px}
+.dv.t .dn2 b{color:var(--acc);font-weight:750}.dn2 small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.dn2>div+div{text-align:right}.dcf{margin:-2px 0 4px}
+.dbt{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:4px 0 12px}.dbt small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.dbt i{font-style:normal;font-size:22px;color:var(--acc)}
 .rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rr:last-child{border-bottom:0}
 .rr span{color:var(--ink)}.rr b{font-weight:650;white-space:nowrap}.rr.t span,.rr.t b{color:var(--acc);font-weight:750}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 16px}
@@ -821,10 +830,11 @@ function vRiepilogo(){
  <div class="ph">Tabaccheria – riepilogo ${L}</div>
  ${G1?'':mancaP(s,e)}${H}${G}
  ${cardTab(t)}${cardNetto(t,s,e)}${cardIva(s,e)}
- <h2>Dettaglio</h2>
+ <div class="rtab"><h2>Dettaglio</h2>
  <div class="card"><table class="rt"><tr><th>Voce</th>${th}<th>Differenza<small>in %</small></th></tr>${rows}</table></div>
  ${note?`<p class="mute">${note}</p>`:''}
- <p class="mute">${spiega}</p>
+ <p class="mute">${spiega}</p></div>
+ <button class="btn ghost dbt noprint" id="det"><span>Dettaglio e confronto<small>${G1?'il giorno':mode==='settimana'?'la settimana':mode==='mese'?'il mese':"l'anno"} voce per voce, con l'anno prima</small></span><i aria-hidden="true">›</i></button>
  <div class="noprint"><button class="btn" id="print">Crea PDF</button><button class="btn ghost" id="csv">Esporta CSV</button><button class="btn ghost" id="rep">Report annuale per il commercialista</button>
  ${list}</div>`}
 
@@ -873,6 +883,29 @@ function rpBody(){
  <div class="noprint" id="rpm">${rpMesi(S)}</div><div class="noprint" id="rpl">${rpList(S,repM)}</div>
  ${rpTab(y,S)}
  <p class="mute noprint">«—» = nessuna chiusura registrata. Tocca un mese per vedere solo quel mese. Il PDF contiene le tabelle complete, mese per mese, per la commercialista.</p>`}
+// (casse-v67) «Dettaglio e confronto»: le voci del Dettaglio del Riepilogo, una per riquadro, con l'anno prima e la differenza
+function vDettaglio(){
+ const G1=mode==='giorno',[s,e]=rng(mode,anchor),t=tot(s,e),L=lab(mode,s,e);
+ const pa=mode==='settimana'||G1?new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-364):new Date(anchor.getFullYear()-1,anchor.getMonth(),1);
+ const[ps,pe]=rng(mode,pa),p=tot(ps,pe),names=[...new Set([...db.reparti,...Object.keys(t.rep),...Object.keys(p.rep)])];
+ const dl=d=>d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+ const qa=G1?'Questo giorno':mode==='settimana'?'Questa settimana':mode==='mese'?'Questo mese':String(s.getFullYear()),
+  qb=mode==='anno'?String(ps.getFullYear()):'Anno prima';
+ const cf=G1||mode==='settimana'?`Confronto con ${G1?dl(ps):dl(ps)+' – '+dl(pe)}: stesso giorno della settimana, 52 settimane prima.`:`Confronto con ${mode==='mese'?ps.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):ps.getFullYear()}.`;
+ const md=(x,n)=>G1?'':`<small>media ${media(x,n)==null?'—':eur(media(x,n))}</small>`;
+ const dv=(l,a,b,st)=>{const v=varp(a,b);return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span></div>
+ <div class="dn2"><div><em>${qa}</em><b>${eur(a)}</b>${md(a,t.n)}</div><div><em>${qb}</em><b>${eur(b)}</b>${md(b,p.n)}</div></div></div>`};
+ return `<h1>Dettaglio e confronto</h1>
+ <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
+ <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
+ <p class="mute dcf">${cf}${G1?'':` ${t.n} ${t.n===1?'chiusura':'chiusure'} (anno prima: ${p.n}).`}</p>
+ <h2>Incassi per reparto</h2>
+ <div class="card">${names.map(n=>dv(esc(n),t.rep[n],p.rep[n])).join('')}${dv('Totale reparti',sumRep(t),sumRep(p),1)}${dv('di cui saldo Brightstar',t.bs,p.bs)}</div>
+ <h2>Incassi per pagamento</h2>
+ <div class="card">${dv('Contanti',t.c,p.c)}${dv('POS',t.pos,p.pos)}${dv('Satispay',t.sat,p.sat)}${dv('Totale incassato',t.c+t.pos+t.sat,p.c+p.pos+p.sat,1)}</div>
+ <h2>Tabacco</h2>
+ <div class="card">${dv('Ordini tabacco',t.ot,p.ot)}</div>
+ <p class="mute">${G1?'':'«media» = importo diviso per le chiusure registrate. '}La percentuale dice di quanto è cambiato rispetto all'anno prima; «—» quando non si può calcolare (nessuna chiusura o anno prima a zero).</p>`}
 function vReport(){
  return `<h1>Report annuale</h1>
  <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
@@ -1076,10 +1109,11 @@ function pgIn(els,dir,dx){els=els.length>1?pgVis(els):els;els.forEach(e=>{e.clas
 // chiamata da render() prima di ridisegnare: decide se c'è un cambio da accompagnare e restituisce la funzione che fa entrare il nuovo
 function pgPrima(M){const n={v:view,m:mode,a:+anchor,y:repY},o=pgK;pgK=n;if(!o||PGNO())return null;
  let anc=null,dir,dx=20;
- if(o.v!==n.v){if(o.v==='report'||n.v==='report'){dir=n.v==='report'?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
+ if(o.v!==n.v){if(SUB(o.v)||SUB(n.v)){dir=SUB(n.v)?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
  else if(n.v==='riepilogo'&&o.m!==n.m){anc='.seg';dir=Math.sign(MODI.indexOf(n.m)-MODI.indexOf(o.m))}
  else if(n.v==='riepilogo'&&o.a!==n.a){anc='.nav2';dir=Math.sign(n.a-o.a)}
  else if(n.v==='report'&&o.y!==n.y){anc='.nav2';dir=Math.sign(n.y-o.y)}
+ else if(n.v==='dettaglio'&&o.a!==n.a){anc='.nav2';dir=Math.sign(n.a-o.a)}
  else return null;
  pgGhost(pgSotto(M,anc),dir,dx);return()=>pgIn(anc?pgSotto(M,anc):[M],dir,dx)}
 // (casse-v53) se la parte nuova è più corta, la pagina tiene l'altezza di prima finché il passaggio è finito; poi, se serve, risale morbida (niente salto in alto)
@@ -1143,12 +1177,12 @@ function rollKids(a,b){if(RM()||!a.animate){morphKids(a,b);return}
  if(!anims.length)return;
  let done=false;const fine=()=>{if(done)return;done=true;anims.forEach(x=>x.cancel());cl.forEach(x=>x.remove());rs.forEach(f=>f())};
  rolls.add(fine);Promise.all(anims.map(x=>x.finished)).then(()=>{rolls.delete(fine);fine()},()=>{})}
-function render(){rPend++;if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&view==='riepilogo'&&pgK&&pgK.v==='riepilogo'&&pgK.m===mode&&pgK.a!==+anchor&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=pgDopo&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
+function render(){rPend++;if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&view==='riepilogo'&&pgK&&pgK.v==='riepilogo'&&pgK.m===mode&&pgK.a!==+anchor&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=pgDopo&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
  if(oldNav){const n=M.querySelector('.nav2');if(n&&n.querySelector('b')&&oldNav.querySelector('b')){oldNav.querySelector('b').innerHTML=n.querySelector('b').innerHTML;n.replaceWith(oldNav)}}
  if(oldSeg){const n=M.querySelector('.seg');if(n){oldSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));n.replaceWith(oldSeg)}}
  if(cRest){const tk=++cTok;setTimeout(()=>{if(tk===cTok)flushRest()},PGNO()?450:620)}
  lastView=view;lastQ=null;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='report'?'riepilogo':view)));navInd(navIdx(view));segInd();calc();if(nuova)scrollTo(0,0);if(pgDopo)pgDopo();if(h0)pgAltezza(M,h0);barSu()}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));segInd();calc();if(nuova)scrollTo(0,0);if(pgDopo)pgDopo();if(h0)pgAltezza(M,h0);barSu()}
 
 // (casse-v52) «Crea PDF»: Tabby scrive da sé il file PDF (Helvetica, niente librerie) e apre la condivisione (Salva in File, Mail, WhatsApp).
 // Sull'iPhone, con Tabby installata sulla Home, il comando Stampa non funziona. Report annuale: tabelle complete su A4 orizzontale; Riepilogo: voci e importi su A4 verticale.
@@ -1203,7 +1237,7 @@ function pdfDa(root,d){
   if(cl.contains('noprint')||cl.contains('ib')||cl.contains('tip')||n.matches('h1,svg,input,select,script,style,.vh,.lg,.dlg,.seg,.nav2'))continue;
   if(cl.contains('ph')){const sm=n.querySelector('small');d.title((n.firstChild&&n.firstChild.nodeType===3?n.firstChild.textContent:TX(n)).trim(),sm?sm.textContent.trim():'');continue}
   if(n.tagName==='H2'){const nt=n.nextElementSibling,tb=nt&&nt.querySelector&&nt.querySelector('table');d.h(TX(n),tb?tb.rows.length:0);continue}
-  if(n.tagName==='TABLE'){const R=[...n.rows].map(r=>[...r.cells].map(TX));if(R.length>1)d.table(R[0],R.slice(1));continue}
+  if(n.tagName==='TABLE'){const R=[...n.rows].map(r=>[...r.cells].map(c=>TX(c)));if(R.length>1)d.table(R[0],R.slice(1));continue}
   if(cl.contains('ts')&&cl.contains('hero')){const l=n.querySelector('.hl'),b=n.querySelector('.big');if(l&&b)d.kv(TX(l),TX(b,1),1,12);n.querySelectorAll('.hs,.hq').forEach(x=>d.p(TX(x),9));n.querySelectorAll('.tb').forEach(x=>{const a=x.children;if(a.length>1)d.kv(TX(a[0]),TX(a[a.length-1]),1)});continue}
   if((cl.contains('row')||cl.contains('rr')||cl.contains('tb'))&&n.children.length>1){const a=[...n.children].filter(x=>!x.matches('.ib,.tip,svg'));if(a.length>1){const v=TX(a[a.length-1]);if(v)d.kv(TX(a[0]),v,cl.contains('s')||cl.contains('gu')||cl.contains('t'))}continue}
   if(n.tagName==='P'&&cl.contains('mute')){const t=TX(n);if(t)d.p(t);continue}
@@ -1238,7 +1272,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pageshow',nuovoGiorno);addEventListener('focus',nuovoGiorno);
 // Barra in basso: tocco = cambia pagina; tieni premuto e scorri = l'evidenziazione segue il dito (vibrazione a ogni voce), al rilascio si apre la pagina
 const NV=$('nav'),NB=[...NV.querySelectorAll('button')],IND=document.createElement('i');IND.className='nv-ind';IND.setAttribute('aria-hidden','true');NV.prepend(IND);addEventListener('beforeprint',flushRest);
-function navIdx(v){return NB.findIndex(b=>b.dataset.v===(v==='report'?'riepilogo':v))}
+const SUB=v=>v==='report'||v==='dettaglio';
+function navIdx(v){return NB.findIndex(b=>b.dataset.v===(SUB(v)?'riepilogo':v))}
 // (casse-v48) barra e goccia disegnate come un unico pezzo: la forma si ridisegna a ogni fotogramma
 const nvSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');nvSvg.setAttribute('class','nv-bg');nvSvg.setAttribute('aria-hidden','true');
 nvSvg.innerHTML='<defs><linearGradient id="nvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(164,120,86)" stop-opacity="1"/><stop offset=".22" stop-color="rgb(152,110,77)" stop-opacity="1"/><stop offset=".3" stop-color="rgb(150,108,75)" stop-opacity=".78"/><stop offset="1" stop-color="rgb(111,78,55)" stop-opacity=".70"/></linearGradient><clipPath id="nvc"><path/></clipPath><radialGradient id="glw" cx=".5" cy="0" r=".5" fx=".5" fy="0"><stop offset="0" stop-color="rgb(246,214,150)" stop-opacity=".5"/><stop offset=".55" stop-color="rgb(246,214,150)" stop-opacity=".16"/><stop offset="1" stop-color="rgb(246,214,150)" stop-opacity="0"/></radialGradient><mask id="nvm" maskUnits="userSpaceOnUse" x="-20" y="-20" width="4000" height="400"><path class="m1"/><path class="m2" transform="translate(0,1.5)"/></mask></defs><path class="f"/><g clip-path="url(#nvc)"><rect class="gl" y="0" width="120" height="90"/><path class="o"/></g><rect class="h" x="0" y="0" width="100%" height="100%" mask="url(#nvm)"/>';
@@ -1278,9 +1313,9 @@ const nvEnd=e=>{if(!nvD||e.pointerId!==nvD.id)return;const d=nvD;nvD=null;NV.cla
  if(d.moved){nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v!==view){navVai(v)}else navInd(navIdx(view))}
  // tocco semplice: gestito qui (su Android/Chrome il click finisce sulla barra e non sul pulsante)
  else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view)scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
-async function navVai(v){if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='report'?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render()}
+async function navVai(v){if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render()}
 NV.addEventListener('pointerup',nvEnd);
-NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='report'?'riepilogo':view)));navInd(navIdx(view))});
+NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view))});
 let sgD=null,sgSkip=false;
 const sgAt=(sg,x)=>{let k=0,dm=1e9;sg.querySelectorAll('button').forEach((b,i)=>{const r=b.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<dm){dm=d;k=i}});return k};
 $('#app').addEventListener('pointerdown',e=>{const sg=e.target.closest('.seg');if(!sg||e.button>0)return;sgD={sg,x:e.clientX,i:sgAt(sg,e.clientX),moved:false,id:e.pointerId}});
@@ -1395,6 +1430,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  else if(id==='print'){flushRest();pdfCrea()}
  else if(id==='rep'){repY=anchor.getFullYear();repM=-1;view='report';render()}
  else if(id==='back'){view='riepilogo';render()}
+ else if(id==='det'){view='dettaglio';render()}
  else if(d.y){rpAnno(+d.y)}
  else if(d.rm!==undefined){rpMese(+d.rm)}
  else if(id==='rcsv')rcsv();
