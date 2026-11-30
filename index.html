@@ -1058,7 +1058,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v66';
+const VER='casse-v68';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
