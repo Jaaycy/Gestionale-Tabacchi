@@ -1,4 +1,5 @@
-const C='casse-v69',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v70',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v70: fondo del Riepilogo riordinato (Dettaglio e Report larghi, PDF e CSV affiancati), niente «Inserisci/Apri chiusura», chiusure di Mese e Anno a tendina (Anno: i mesi), ritorno all'altezza lasciata da Dettaglio e Report
 // casse-v69: pagina di benvenuto più chiara: presentazione nuova, campi centrati, Nome obbligatorio (gli altri facoltativi), frase privacy col lucchetto sotto «Apri bottega»
 // casse-v68: nella pagina Dettaglio e confronto le frecce fanno girare solo i numeri sui rulli, la pagina resta ferma (come il Riepilogo); periodi senza chiusure: percentuale «—» invece di −100%
 // casse-v67: pagina «Dettaglio e confronto» (dal pulsante in fondo al Riepilogo) al posto della tabella Dettaglio; PDF con importo · media separati; campi importo delle Spese più larghi

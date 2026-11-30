@@ -334,7 +334,9 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .dn2 em{display:block;font-style:normal;font-size:12px;color:var(--mute)}.dn2 b{display:block;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15.5px}
 .dv.t .dn2 b{color:var(--acc);font-weight:750}.dn2 small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
 .dn2>div+div{text-align:right}.dcf{margin:-2px 0 4px}
-.dbt{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:4px 0 12px}.dbt small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.dbt i{font-style:normal;font-size:22px;color:var(--acc)}
+.dbt{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:4px 0 12px;width:100%}.dbt+.dbt{margin-top:-2px}.rtab+.dbt{margin-top:22px}
+.mrow span small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.mrow b::after{content:'›';margin-left:8px;color:var(--acc);font-weight:600}
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}.bt2 .btn{margin:0;width:100%}.dbt small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.dbt i{font-style:normal;font-size:22px;color:var(--acc)}
 .rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rr:last-child{border-bottom:0}
 .rr span{color:var(--ink)}.rr b{font-weight:650;white-space:nowrap}.rr.t span,.rr.t b{color:var(--acc);font-weight:750}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 16px}
@@ -821,7 +823,8 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
   +tr('Totale reparti',sumRep(t),sumRep(p),1)+tr('di cui saldo Brightstar',t.bs,p.bs)+tr('Contanti',t.c,p.c)+tr('POS',t.pos,p.pos)+tr('Satispay',t.sat,p.sat)
   +tr('Totale incassato',t.c+t.pos+t.sat,p.c+p.pos+p.sat,1)+tr('Ordini tabacco',t.ot,p.ot);
  const a=iso(s),b=iso(e),days=Object.keys(db.days).filter(d=>d>=a&&d<=b).sort().reverse();
- const list=G1?`<h2>Chiusura del giorno</h2><button class="btn${r?' ghost':''}" data-edit="${k}">${r?'Apri chiusura':'Inserisci chiusura'}</button>`
+ const list=G1?(r?`<h2>Chiusura del giorno</h2><div class="card">${cList([k])}</div>`:'')
+  :mode==='mese'||mode==='anno'?`<h2>Chiusure del periodo</h2><div class="card">${days.length?`<div class="row"><button class="tg" id="ctg" aria-expanded="${clOpen}">${days.length} ${days.length===1?'chiusura':'chiusure'} ${mode==='mese'?'nel mese':"nell'anno"}</button></div><div id="clst" class="cl${clOpen?' open':''}"${clOpen?'':' inert'}><div>${mode==='anno'?mList(days):cList(days)}</div></div>`:'<p class="mute">Nessuna chiusura in questo periodo.</p>'}</div>`
   :`<h2>Chiusure del periodo</h2><div class="card">${cList(days)||'<p class="mute">Nessuna chiusura in questo periodo.</p>'}</div>`;
  const th=G1?'<th>Giorno</th><th>Anno prima</th>':'<th>Periodo<small>media</small></th><th>Anno prima<small>media</small></th>';
  const spiega=G1?'«Differenza in %» = di quanto il giorno è cambiato rispetto all\'anno prima; «—» quando non si può calcolare (anno prima a zero).'
@@ -837,8 +840,9 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
  ${note?`<p class="mute">${note}</p>`:''}
  <p class="mute">${spiega}</p></div>
  <button class="btn ghost dbt noprint" id="det"><span>Dettaglio e confronto<small>${G1?'il giorno':mode==='settimana'?'la settimana':mode==='mese'?'il mese':"l'anno"} voce per voce, con l'anno prima</small></span><i aria-hidden="true">›</i></button>
- <div class="noprint"><button class="btn" id="print">Crea PDF</button><button class="btn ghost" id="csv">Esporta CSV</button><button class="btn ghost" id="rep">Report annuale per il commercialista</button>
- ${list}</div>`}
+ <button class="btn ghost dbt noprint" id="rep"><span>Report annuale per il commercialista<small>il ${anchor.getFullYear()} mese per mese, con PDF e CSV</small></span><i aria-hidden="true">›</i></button>
+ <div class="noprint bt2"><button class="btn" id="print">Crea PDF</button><button class="btn ghost" id="csv">Esporta CSV</button></div>
+ <div class="noprint">${list}</div>`}
 
 // ---- Report annuale per il commercialista: totali mensili per reparto e per metodo di incasso ----
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
@@ -1059,7 +1063,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v69';
+const VER='casse-v70';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1083,6 +1087,8 @@ function barSu(){const r=[...document.querySelectorAll('.ch rect.b0,.ch rect.b1'
 const MODI=['giorno','settimana','mese','anno'];let segPrev=0;
 const segT=i=>`translateX(calc(${i} * (100% + 4px)))`;
 // elenchi lunghi: le prime 40 righe subito, le altre appena finita l'animazione
+function mList(days){const M={};days.forEach(d=>{const k=d.slice(0,7),r=db.days[d];(M[k]=M[k]||{n:0,t:0}).n++;M[k].t=c2(M[k].t+(r.c||0)+(r.pos||0)+(r.sat||0))});
+ return Object.keys(M).sort().reverse().map(k=>{const n=new Date(k+'-15T12:00').toLocaleDateString('it-IT',{month:'long'});return `<button class="row ln mrow" data-mm="${k}"><span>${n[0].toUpperCase()+n.slice(1)}<small>${M[k].n} ${M[k].n===1?'chiusura':'chiusure'}</small></span><b>${eur(M[k].t)}</b></button>`}).join('')}
 function cList(days){const h=days.map(d=>{const r=db.days[d];return `<button class="row ln" data-edit="${d}"><span>${new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</span><b>${eur((r.c||0)+(r.pos||0)+(r.sat||0))}</b></button>`});
  if(h.length<=40)return h.join('');cRest=h.slice(40).join('');return h.slice(0,40).join('')+'<i id="crest"></i>'}
 function segInd(){const g=document.querySelector('.sg-ind');if(!g)return;const i=MODI.indexOf(mode);requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=segT(i)}));segPrev=i}
@@ -1315,7 +1321,9 @@ const nvEnd=e=>{if(!nvD||e.pointerId!==nvD.id)return;const d=nvD;nvD=null;NV.cla
  if(d.moved){nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v!==view){navVai(v)}else navInd(navIdx(view))}
  // tocco semplice: gestito qui (su Android/Chrome il click finisce sulla barra e non sul pulsante)
  else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view)scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
-async function navVai(v){if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render()}
+// (casse-v70) da Dettaglio o Report, tornando al Riepilogo si ritrova l'altezza lasciata (un altro tocco su Riepilogo = in cima)
+let rpY=0,clOpen=false;function rpTorna(){scrollTo(0,Math.min(rpY,document.documentElement.scrollHeight-innerHeight))}
+async function navVai(v){const dalSub=SUB(view)&&v==='riepilogo';if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render();if(dalSub)rpTorna()}
 NV.addEventListener('pointerup',nvEnd);
 NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view))});
 let sgD=null,sgSkip=false;
@@ -1422,6 +1430,8 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   const old=db.days[cur];
   if(old&&!stesso(old,r)&&!(await ask({t:'Sostituire la chiusura?',m:`Esiste già una chiusura salvata per ${new Date(cur+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Sostituirla con questi importi?`,ok:'Sostituisci',no:'Annulla'})))return;
   db.days[cur]=r;db.fondo=r.f;if(!save()){render();return}hap();render();salvaFx()}
+ else if(d.mm){const[y,m]=d.mm.split('-');anchor=new Date(+y,+m-1,1,12);clOpen=true;segVai($('.seg'),MODI.indexOf('mese'));const t=$('#ctg');if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:PGNO()?'auto':'smooth'})}
+ else if(id==='ctg'){clOpen=!clOpen;b.setAttribute('aria-expanded',clOpen);const c=$('#clst');c.classList.toggle('open',clOpen);c.inert=!clOpen}
  else if(id==='tg'){cfOpen=!cfOpen;b.setAttribute('aria-expanded',cfOpen);const c=$('#cf');c.classList.toggle('open',cfOpen);c.inert=!cfOpen}
  else if(id==='del'){if(await ask({t:'Eliminare la chiusura?',m:'Chiusura del '+new Date(cur+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Gli ordini merce restano.',ok:'Elimina',danger:1})){delete db.days[cur];if(!save()){render();return}render();toast('Chiusura eliminata')}}
  else if(d.m){if(sgSkip){sgSkip=false;return}const sg=b.closest('.seg');if(sg)segVai(sg,MODI.indexOf(d.m));else{mode=d.m;render()}}
@@ -1430,9 +1440,9 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   anchor=a;render()}
  else if(d.edit){cur=d.edit;view='chiusura';render()}
  else if(id==='print'){flushRest();pdfCrea()}
- else if(id==='rep'){repY=anchor.getFullYear();repM=-1;view='report';render()}
- else if(id==='back'){view='riepilogo';render()}
- else if(id==='det'){view='dettaglio';render()}
+ else if(id==='rep'){rpY=scrollY;repY=anchor.getFullYear();repM=-1;view='report';render()}
+ else if(id==='back'){view='riepilogo';render();rpTorna()}
+ else if(id==='det'){rpY=scrollY;view='dettaglio';render()}
  else if(d.y){rpAnno(+d.y)}
  else if(d.rm!==undefined){rpMese(+d.rm)}
  else if(id==='rcsv')rcsv();
