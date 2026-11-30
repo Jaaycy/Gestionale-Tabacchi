@@ -1,4 +1,5 @@
-const C='casse-v63',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v64',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v64: calendario che non finisce più sotto la barra di stato (spazio sopra/sotto calcolato giusto), saluto un filo più in basso
 // casse-v63: pagina di benvenuto alla prima apertura (3 schermate: registratore, libro mastro, saracinesca), dati della tabaccheria in Impostazioni e nel PDF, saluto, promemoria «Chiusura mancante» nella campanella
 // casse-v62: la pillola del Riepilogo ora scivola davvero con il piccolo rimbalzo (prima saltava di colpo)
 // casse-v61: pulsanti a pillola in stile «cuoio»: binario inciso, pillola tabacco in rilievo che scivola con un piccolo rimbalzo (anche le pillole piccole di Chiusura e Spese)

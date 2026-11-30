@@ -405,7 +405,7 @@ html.obon nav{opacity:0;pointer-events:none}html.obon body{overflow:hidden}
 #ob.out{animation:obout .65s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}@keyframes obout{to{opacity:0;transform:scale(1.04)}}
 #ob.via{transition:opacity .3s ease;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#ob .trk{transition:none}#ob .rcp{transform:none}#ob .act .rcp,#ob .act .sh{animation:none}}
-.salu{font:italic 500 21px 'TabbyG',Georgia,serif;color:#d9b673;margin:16px 4px -20px}
+.salu{font:italic 500 21px 'TabbyG',Georgia,serif;color:#d9b673;margin:24px 4px -20px}
 .pfc .row span{color:var(--mute);white-space:nowrap}.pfc .row input.l{text-align:right;font-weight:600;width:60%}
 </style>
 </head>
@@ -1024,7 +1024,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v63';
+const VER='casse-v64';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1451,7 +1451,10 @@ function calGrid(){const [y,m]=calM,sel=calI.value,st=(new Date(y,m,1).getDay()+
  return `<div class="ch2h"><button type="button" class="ar" data-cm="-1" aria-label="Mese prima">‹</button><b>${MESI[m]} ${y}</b><button type="button" class="ar" data-cm="1" aria-label="Mese dopo">›</button></div><div class="wk">${[...'LMMGVSD'].map(x=>`<span>${x}</span>`).join('')}</div><div class="gd">${h}</div><div class="ft"><span>${ch?'• giorni con chiusura':''}</span><button type="button" data-cd="${todayK}">Oggi</button></div>`}
 function calApri(b){const i=b._i;if(!i||document.querySelector('.cal:not(.via)'))return;calI=i;calB=b;const v=i.value||todayK;calM=[+v.slice(0,4),+v.slice(5,7)-1];
  const B=b.getBoundingClientRect();scrim('cl',()=>calChiudi());const p=document.createElement('div');p.className='cal';p.setAttribute('role','dialog');p.setAttribute('aria-label','Calendario');p.innerHTML=calGrid();document.body.appendChild(p);
- const ph=p.offsetHeight;let top=B.bottom+10;if(top+ph>innerHeight-16)top=Math.max(20,B.top-10-ph);p.style.top=top+'px';b.setAttribute('aria-expanded','true');dropIn(p,B,22)}
+ // (casse-v64) spazio vero: sopra conta la barra di stato dell'iPhone, sotto la barra di Tabby; se non c'è posto né sopra né sotto, la pagina scorre quanto basta
+ const ph=p.offsetHeight,st=(parseFloat(getComputedStyle(document.body).paddingTop)||0)+10,nv=document.querySelector('nav'),nb=(nv?nv.getBoundingClientRect().top:innerHeight)-10;let R=B;
+ if(R.bottom+10+ph>nb&&R.top-10-ph<st){scrollBy(0,R.bottom+10+ph-nb);R=b.getBoundingClientRect()}
+ const top=R.bottom+10+ph<=nb?R.bottom+10:Math.max(st,R.top-10-ph);p.style.top=top+'px';b.setAttribute('aria-expanded','true');dropIn(p,R,22)}
 function calChiudi(k,fast){const p=document.querySelector('.cal:not(.via)');if(!p)return;p.classList.add('via');p.style.pointerEvents='none';scrimVia(document.querySelector('.nscr.cl:not(.via)'),fast);
  const i=calI,b=calB;if(b)b.setAttribute('aria-expanded','false');
  if(k){p.querySelectorAll('.gd .s').forEach(x=>x.classList.remove('s'));const g=p.querySelector(`.gd [data-cd="${k}"]:not(.o)`)||p.querySelector(`.gd [data-cd="${k}"]`);if(g)g.classList.add('s')}
