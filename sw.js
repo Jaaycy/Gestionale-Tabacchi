@@ -1,4 +1,4 @@
-const C='casse-v76',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v77',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 // casse-v76: «Calcola prezzo»: riga «Reparto» con i reparti IVA 22%/10% (solo se sono almeno 2): sceglie l'IVA di vendita da sola, sempre modificabile; parte da Accessori
 // casse-v75: «Calcola prezzo»: sotto 1 € arrotonda a 0,10 (sopra resta 0,50), riga «Ricarico reale» dopo l'arrotondamento, pulsante «Svuota per il prodotto dopo»
 // casse-v74: in fondo a Impostazioni «Domande frequenti»: 10 risposte a tendina in 3 gruppi (Conti e IVA, Brightstar e LisPoint, Dati e app)
@@ -38,4 +38,3 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
 const net=fetch(new Request(e.request.url,{cache:'no-cache'})).then(r=>{if(r&&r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c))}return r});
 e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(h=>h||net).catch(()=>caches.match('index.html')));
 e.waitUntil(net.then(()=>{},()=>{}))});
-
