@@ -1,4 +1,5 @@
-const C='casse-v73',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v74',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v74: in fondo a Impostazioni «Domande frequenti»: 10 risposte a tendina in 3 gruppi (Conti e IVA, Brightstar e LisPoint, Dati e app)
 // casse-v73: «Calcola prezzo» più ordinato: intestazioni Acquisto e Vendita, pillole sulla riga del nome, costo a pezzo e imposta come righe fisse, «Prova un altro prezzo»
 // casse-v72: in Spese, sotto Ordini merce, «Calcola prezzo»: costo della confezione (con o senza IVA), pezzi, imposta di consumo (listino − netto imposte), IVA 22/10/No, ricarico → prezzo per eccesso a 0,50 € e guadagno a pezzo; anche al contrario dal prezzo
 // casse-v71: tolto il riquadro «IVA da mettere da parte» dal Riepilogo (i conti IVA li fa la commercialista)
