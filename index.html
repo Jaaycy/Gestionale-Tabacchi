@@ -342,6 +342,9 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .cpr .k{font-size:11.5px;letter-spacing:.14em;color:var(--acc);font-weight:700}.cpr .n{font-size:46px;font-weight:700;color:var(--hi);line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .cpr .s{font-size:13px;color:var(--mute)}.cpr .g{margin-top:12px;padding-top:11px;border-top:1px solid rgba(217,182,115,.2);display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--ink);text-align:left}.cpr .g b{color:var(--acc);white-space:nowrap}.cpr .g small{color:var(--mute)}
 .cp .ko{color:var(--ko)}
+.cp .cpo{min-height:44px}.cp .cpo .pl{flex:none}.cp .cpv b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;padding:5px 8px;white-space:nowrap}.cpsec{display:flex;align-items:center;gap:10px;margin:2px 0 6px;color:var(--acc);font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}.cpsec::before,.cpsec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,182,115,.45))}.cpsec::after{background:linear-gradient(90deg,rgba(217,182,115,.45),transparent)}.cp .cph{margin-top:24px}
+.cp .cpt{border-top-style:dashed;border-top-color:rgba(217,182,115,.28)}.cp .row>span small{display:block;font-size:12px;color:var(--mute)}
+.cp .cpt{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.cp .cpt b{color:var(--acc)}.cpbox{margin-top:10px;padding:2px 12px 12px;border-radius:14px;background:rgba(3,8,20,.18)}.cp #cpa:empty{display:none}
 .rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rr:last-child{border-bottom:0}
 .rr span{color:var(--ink)}.rr b{font-weight:650;white-space:nowrap}.rr.t span,.rr.t b{color:var(--acc);font-weight:750}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 16px}
@@ -998,22 +1001,22 @@ function cpCalc(x){const iv=x.iv,c=cpN(x.c),pz=Math.max(1,Math.floor(cpN(x.pz))|
  const g=pr/(100+iv)-cpz,o={cpz,imp,es:es/100,pr:pr/100,g};
  const a=cpN(x.alt);if(a){const an=a*100/(100+iv);o.ag=an-cpz;o.ar=Math.round((an/cpz-1)*100)}return o}
 function cpRis(){const q=cpCalc(cp),G=v=>(v<0?'<span class="ko">perdi '+eur(c2(-v))+'</span>':eur(c2(v)));
- if(!q)return {pz:'Scrivi il costo della confezione.',r:`<div class="k">PREZZO DI VENDITA</div><div class="n">—</div><div class="s">arrotondato per eccesso a 0,50 €</div>`,a:'Scrivi il prezzo e vedi guadagno e ricarico.'};
- return {pz:`Costo a pezzo <b>${eur(c2(q.cpz))}</b> senza IVA${q.imp?` · imposta ${eur(c2(q.imp))}`:''}`,
+ if(!q)return {pz:'—',r:`<div class="k">PREZZO DI VENDITA</div><div class="n">—</div><div class="s">arrotondato per eccesso a 0,50 €</div>`,a:''};
+ return {pz:eur(c2(q.cpz)),im:q.imp?eur(c2(q.imp)):'—',
   r:`<div class="k">PREZZO DI VENDITA</div><div class="n">${eur(q.pr)}</div><div class="s">${q.es===q.pr?'prezzo già tondo':`esatto ${eur(q.es)} · arrotondato per eccesso a 0,50`}</div><div class="g"><span>Guadagno a pezzo <small>(senza IVA)</small></span><b>${G(q.g)}</b></div>`,
-  a:q.ag==null?'Scrivi il prezzo e vedi guadagno e ricarico.':q.ag<0?`A ${eur(cpN(cp.alt))} ${G(q.ag)} a pezzo`:`A ${eur(cpN(cp.alt))} guadagni <b>${eur(c2(q.ag))}</b> a pezzo · ricarico <b>${q.ar}%</b>`}}
-function cpAgg(){const q=cpRis();for(const[id,k]of[['cppz','pz'],['cpr','r'],['cpa','a']]){const e=$('#'+id);if(e)e.innerHTML=q[k]}}
+  a:q.ag==null?'':q.ag<0?`A ${eur(cpN(cp.alt))} ${G(q.ag)} a pezzo`:`A ${eur(cpN(cp.alt))} guadagni <b>${eur(c2(q.ag))}</b> a pezzo · ricarico <b>${q.ar}%</b>`}}
+function cpAgg(){const q=cpRis();for(const[id,k]of[['cppz','pz'],['cpim','im'],['cpr','r'],['cpa','a']]){const e=$('#'+id);if(e)e.innerHTML=q[k]}}
 function cpForm(){if(cp.r==='')cp.r=cpP(db.cpr||100);const q=cpRis();
- return `<label class="row"><span>Costo della confezione</span><input inputmode="decimal" id="cpc" placeholder="0,00" value="${esc(cp.c)}"></label>
- <div class="opt">${pl([[0,'IVA compresa'],[1,'Senza IVA']],cp.s,'cps')}</div>
+ return `<div class="cpsec" role="heading" aria-level="3"><span>Acquisto</span></div><label class="row"><span>Costo della confezione</span><input inputmode="decimal" id="cpc" placeholder="0,00" value="${esc(cp.c)}"></label>
+ <div class="row cpo"><span>Il costo è</span>${pl([[0,'con IVA'],[1,'senza IVA']],cp.s,'cps')}</div>
  <label class="row"><span>Pezzi per confezione</span><input inputmode="numeric" id="cpz" placeholder="1" value="${esc(cp.pz)}"></label>
- ${cp.s?`<div class="lbl">Imposta di consumo</div><div class="opt">${pl([[0,'No'],[1,'Sì']],cp.ic,'cpi')}</div>
- ${cp.ic?`<label class="row"><span>Prezzo listino</span><input inputmode="decimal" id="cpl" placeholder="0,00" value="${esc(cp.li)}"></label><label class="row"><span>Netto imposte</span><input inputmode="decimal" id="cpn" placeholder="0,00" value="${esc(cp.ni)}"></label>`:''}`:''}
- <p class="opv" id="cppz">${q.pz}</p>
- <div class="lbl">IVA di vendita</div><div class="opt">${pl([[22,'22%'],[10,'10%'],[0,'No IVA']],cp.iv,'cpv')}</div>
+ ${cp.s?`<div class="row cpo"><span>Imposta di consumo</span>${pl([[0,'No'],[1,'Sì']],cp.ic,'cpi')}</div>
+ ${cp.ic?`<div class="cpbox"><label class="row"><span>Prezzo listino</span><input inputmode="decimal" id="cpl" placeholder="0,00" value="${esc(cp.li)}"></label><label class="row"><span>Netto imposte</span><input inputmode="decimal" id="cpn" placeholder="0,00" value="${esc(cp.ni)}"></label><div class="row cpv"><span>Imposta a confezione</span><b id="cpim">${q.im||'—'}</b></div></div>`:''}`:''}
+ <div class="row cpv cpt"><span>Costo a pezzo<small>senza IVA</small></span><b id="cppz">${q.pz}</b></div>
+ <div class="cpsec cph" role="heading" aria-level="3"><span>Vendita</span></div><div class="row cpo"><span>IVA di vendita</span>${pl([[22,'22%'],[10,'10%'],[0,'No IVA']],cp.iv,'cpv')}</div>
  <label class="row"><span>Ricarico %</span><input inputmode="decimal" id="cpk" placeholder="100" value="${esc(cp.r)}"></label>
  <div class="cpr" id="cpr" aria-live="polite">${q.r}</div>
- <label class="row" style="margin-top:16px"><span>Vendi a un altro prezzo?</span><input inputmode="decimal" id="cpx" placeholder="0,00" value="${esc(cp.alt)}"></label>
+ <label class="row cpt"><span>Prova un altro prezzo</span><input inputmode="decimal" id="cpx" placeholder="0,00" value="${esc(cp.alt)}"></label>
  <p class="opv" id="cpa">${q.a}</p>`}
 const vCalc=()=>`<button type="button" class="btn ghost dbt cpb${cp.o?' op':''}" id="cpb" aria-expanded="${!!cp.o}"><span>Calcola prezzo<small>costo + ricarico = prezzo di vendita</small></span><i aria-hidden="true">›</i></button>
  <div class="card cp" id="cpf"${cp.o?'':' hidden'}>${cp.o?cpForm():''}</div>`;
@@ -1082,7 +1085,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v72';
+const VER='casse-v73';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
