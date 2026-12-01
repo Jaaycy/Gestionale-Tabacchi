@@ -335,6 +335,13 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .dbt{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:4px 0 12px;width:100%}.dbt+.dbt{margin-top:-2px}.rtab+.dbt{margin-top:22px}
 .mrow span small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.mrow b::after{content:'›';margin-left:8px;color:var(--acc);font-weight:600}
 .bt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}.bt2 .btn{margin:0;width:100%}.dbt small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.dbt i{font-style:normal;font-size:22px;color:var(--acc)}
+.cpb{margin-top:16px}.cpb i{display:inline-block;transition:transform .25s var(--ease)}.cpb.op i{transform:rotate(90deg)}
+.cp{padding:12px 16px 16px}.cp .row{padding:0;border:0;gap:12px;margin-top:12px}.cp .row:first-child{margin-top:0}.cp .row>span{font-size:15.5px;color:var(--ink)}.cp .row input{flex:none;width:7.4em}
+.cp .lbl{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute)}.cp .opv b{color:var(--ink)}
+.cpr{margin:16px 0 0;padding:16px 14px 14px;border-radius:20px;text-align:center;background:linear-gradient(180deg,rgba(122,86,60,.42),rgba(84,58,44,.34));box-shadow:inset 0 0 0 1px rgba(217,182,115,.26)}
+.cpr .k{font-size:11.5px;letter-spacing:.14em;color:var(--acc);font-weight:700}.cpr .n{font-size:46px;font-weight:700;color:var(--hi);line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.cpr .s{font-size:13px;color:var(--mute)}.cpr .g{margin-top:12px;padding-top:11px;border-top:1px solid rgba(217,182,115,.2);display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--ink);text-align:left}.cpr .g b{color:var(--acc);white-space:nowrap}.cpr .g small{color:var(--mute)}
+.cp .ko{color:var(--ko)}
 .rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.rr:last-child{border-bottom:0}
 .rr span{color:var(--ink)}.rr b{font-weight:650;white-space:nowrap}.rr.t span,.rr.t b{color:var(--acc);font-weight:750}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 16px}
@@ -978,6 +985,40 @@ function rOrd(){const c=$('#ordsec');if(c)c.innerHTML=ordIn()}
 function ofRead(){const g=id=>$(id);if(g('#od'))of.d=g('#od').value||todayK;if(g('#onm'))of.n=g('#onm').value;if(g('#ov'))of.v=g('#ov').value}
 function vOrdini(){return `<h2>Ordini merce${ib('t-om')}</h2><p class="mute hint tip" id="t-om">Ogni ordine ha nome, reparto e importo. Tabacco: importo dell'ordine, già senza aggio. Reparti con IVA: importo della fattura, con IVA compresa o senza IVA (la riga sotto ti mostra i conti). Non sono spese: non entrano nel totale delle spese. Tocca un ordine per modificarlo; scorrilo verso sinistra fino in fondo per eliminarlo.</p>
  <div class="card spc" id="ordsec">${ordIn()}</div>`}
+// ===== Calcola prezzo (pagina Spese, casse-v72) =====
+// Solo calcolo al volo: non salva nulla, tranne l'ultimo ricarico (db.cpr, se diverso da 100).
+// Costo a pezzo senza IVA = (costo confezione senza IVA + imposta di consumo) ÷ pezzi; imposta = listino − netto imposte (fattura Logista).
+// Prezzo = costo a pezzo × (1 + ricarico) × (1 + IVA), al centesimo, poi per eccesso a 0,50 €. Guadagno = prezzo senza IVA − costo a pezzo.
+let cp={o:0,c:'',s:1,pz:'',ic:0,li:'',ni:'',iv:22,r:'',alt:''};
+const cpP=v=>String(v).replace('.',','),cpN=v=>/\d/.test(v)?Math.abs(num(v)):0;
+function cpCalc(x){const iv=x.iv,c=cpN(x.c),pz=Math.max(1,Math.floor(cpN(x.pz))||1);
+ const imp=x.s&&x.ic?Math.max(0,cpN(x.li)-cpN(x.ni)):0;
+ const net=x.s?c:c*100/(100+iv),cpz=(net+imp)/pz;if(!(cpz>0))return null;
+ const r=x.r===''?100:cpN(x.r),es=Math.round(cpz*(1+r/100)*(100+iv)),pr=Math.ceil(es/50)*50;
+ const g=pr/(100+iv)-cpz,o={cpz,imp,es:es/100,pr:pr/100,g};
+ const a=cpN(x.alt);if(a){const an=a*100/(100+iv);o.ag=an-cpz;o.ar=Math.round((an/cpz-1)*100)}return o}
+function cpRis(){const q=cpCalc(cp),G=v=>(v<0?'<span class="ko">perdi '+eur(c2(-v))+'</span>':eur(c2(v)));
+ if(!q)return {pz:'Scrivi il costo della confezione.',r:`<div class="k">PREZZO DI VENDITA</div><div class="n">—</div><div class="s">arrotondato per eccesso a 0,50 €</div>`,a:'Scrivi il prezzo e vedi guadagno e ricarico.'};
+ return {pz:`Costo a pezzo <b>${eur(c2(q.cpz))}</b> senza IVA${q.imp?` · imposta ${eur(c2(q.imp))}`:''}`,
+  r:`<div class="k">PREZZO DI VENDITA</div><div class="n">${eur(q.pr)}</div><div class="s">${q.es===q.pr?'prezzo già tondo':`esatto ${eur(q.es)} · arrotondato per eccesso a 0,50`}</div><div class="g"><span>Guadagno a pezzo <small>(senza IVA)</small></span><b>${G(q.g)}</b></div>`,
+  a:q.ag==null?'Scrivi il prezzo e vedi guadagno e ricarico.':q.ag<0?`A ${eur(cpN(cp.alt))} ${G(q.ag)} a pezzo`:`A ${eur(cpN(cp.alt))} guadagni <b>${eur(c2(q.ag))}</b> a pezzo · ricarico <b>${q.ar}%</b>`}}
+function cpAgg(){const q=cpRis();for(const[id,k]of[['cppz','pz'],['cpr','r'],['cpa','a']]){const e=$('#'+id);if(e)e.innerHTML=q[k]}}
+function cpForm(){if(cp.r==='')cp.r=cpP(db.cpr||100);const q=cpRis();
+ return `<label class="row"><span>Costo della confezione</span><input inputmode="decimal" id="cpc" placeholder="0,00" value="${esc(cp.c)}"></label>
+ <div class="opt">${pl([[0,'IVA compresa'],[1,'Senza IVA']],cp.s,'cps')}</div>
+ <label class="row"><span>Pezzi per confezione</span><input inputmode="numeric" id="cpz" placeholder="1" value="${esc(cp.pz)}"></label>
+ ${cp.s?`<div class="lbl">Imposta di consumo</div><div class="opt">${pl([[0,'No'],[1,'Sì']],cp.ic,'cpi')}</div>
+ ${cp.ic?`<label class="row"><span>Prezzo listino</span><input inputmode="decimal" id="cpl" placeholder="0,00" value="${esc(cp.li)}"></label><label class="row"><span>Netto imposte</span><input inputmode="decimal" id="cpn" placeholder="0,00" value="${esc(cp.ni)}"></label>`:''}`:''}
+ <p class="opv" id="cppz">${q.pz}</p>
+ <div class="lbl">IVA di vendita</div><div class="opt">${pl([[22,'22%'],[10,'10%'],[0,'No IVA']],cp.iv,'cpv')}</div>
+ <label class="row"><span>Ricarico %</span><input inputmode="decimal" id="cpk" placeholder="100" value="${esc(cp.r)}"></label>
+ <div class="cpr" id="cpr" aria-live="polite">${q.r}</div>
+ <label class="row" style="margin-top:16px"><span>Vendi a un altro prezzo?</span><input inputmode="decimal" id="cpx" placeholder="0,00" value="${esc(cp.alt)}"></label>
+ <p class="opv" id="cpa">${q.a}</p>`}
+const vCalc=()=>`<button type="button" class="btn ghost dbt cpb${cp.o?' op':''}" id="cpb" aria-expanded="${!!cp.o}"><span>Calcola prezzo<small>costo + ricarico = prezzo di vendita</small></span><i aria-hidden="true">›</i></button>
+ <div class="card cp" id="cpf"${cp.o?'':' hidden'}>${cp.o?cpForm():''}</div>`;
+const CPI={cpc:'c',cpz:'pz',cpl:'li',cpn:'ni',cpk:'r',cpx:'alt'};
+function cpRead(){for(const id in CPI){const e=$('#'+id);if(e)cp[CPI[id]]=e.value}}
 // ===== Spese =====
 // sf = spese fisse [{n nome, v importo IVA compresa, f 's' settimana | 'm' mese | 'a' anno, iva 0|10|22, da 'AAAA-MM-01' mese da cui contano}]
 // so = spese occasionali [{d giorno, n descrizione, v importo IVA compresa, iva}]
@@ -1016,7 +1057,8 @@ function vSpese(){const sf=sfL(),so=soL().map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
  <h2>Spese occasionali${ib('t-so')}</h2><p class="mute hint tip" id="t-so">Bollette, riparazioni, acquisti per il negozio: scrivi la spesa con la data in cui la paghi. Per eliminarla scorrila verso sinistra fino in fondo.</p>
  <div class="card spc">${ls}<button type="button" class="addr" id="addso"><i>+</i>Aggiungi spesa</button></div>
- ${vOrdini()}`}
+ ${vOrdini()}
+ ${vCalc()}`}
 // riquadro del Riepilogo: guadagno totale − spese = guadagno netto
 function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
  return `<h2>Spese e guadagno netto${ib('t-gn')}</h2><div class="card">
@@ -1040,7 +1082,7 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v71';
+const VER='casse-v72';
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1339,13 +1381,15 @@ function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
 // frecce ‹ ›: il contenuto sotto scorre di lato, come sfogliando
 function swGone(w,cb){if(!w||!w.isConnected){cb();return}w.style.height=w.offsetHeight+'px';void w.offsetHeight;w.classList.add('gone');w.style.height='0px';setTimeout(cb,matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
 swSu($('#app'));
-$('#app').addEventListener('input',e=>{const t=e.target;if(t.id==='ov'){of.v=t.value;const p=$('#opv');if(p)p.innerHTML=opv()}else if(t.id==='onm')of.n=t.value});
+$('#app').addEventListener('input',e=>{const t=e.target;if(CPI[t.id]){if(t.id==='cpz'){const c=t.value.replace(/\D/g,'').slice(0,5);if(c!==t.value)t.value=c}cp[CPI[t.id]]=t.value;cpAgg();return}if(t.id==='ov'){of.v=t.value;const p=$('#opv');if(p)p.innerHTML=opv()}else if(t.id==='onm')of.n=t.value});
 NV.addEventListener('click',e=>{if(nvSkip){nvSkip=false;return}const b=e.target.closest('button');if(!b)return;if(b.dataset.v===view){scrollTo({top:0,behavior:'smooth'});return}navVai(b.dataset.v)});
 $('#app').addEventListener('animationend',e=>{if(e.target.id==='app')e.target.classList.remove('enter')});
 const A=$('#app');
 A.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal'){const c=clean(/paste|Replacement|Drop/i.test(e.inputType||'')?pasted(t.value):t.value);if(c!==t.value)t.value=c}if(view==='chiusura'&&t.id!=='d')calc()});
 A.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.pf){const k=t.dataset.pf,v=pfVal(k,t.value);if(k==='iva'&&v&&!pivaOk(v)){campoErr(t,IVA_ERR);return}t.value=v;const p=db.prof||(db.prof={});if(v)p[k]=v;else delete p[k];if(save())toast('Salvato');return}
+ if(CPI[t.id]){if(t.id==='cpk'&&t.value!==''){t.value=cpP(cpN(t.value))}else if(t.inputMode==='decimal'){const v=/\d/.test(t.value)?Math.abs(num(t.value)):null;t.value=v==null?'':fi(v)}cp[CPI[t.id]]=t.value;
+  if(t.id==='cpk'){const v=cpN(t.value);if(t.value===''){t.value=cpP(db.cpr||100);cp.r=t.value}else if(v!==(db.cpr||100)){if(v===100)delete db.cpr;else db.cpr=v;save()}}cpAgg();return}
  if(t.id==='ov'){const v=/\d/.test(t.value)?Math.abs(num(t.value)):null;t.value=v?fi(v):'';of.v=t.value;$('#opv').innerHTML=opv();return}
  if(t.id==='od'){if(!t.value)t.value=of.d||todayK;of.d=t.value;return}
  if(t.id==='onm'){of.n=t.value;return}
@@ -1386,6 +1430,8 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   if(d.fr)x.f=d.fr;else x.iva=+d.iva;
   b.parentNode.querySelectorAll('button').forEach(y=>{y.classList.toggle('on',y===b);y.setAttribute('aria-pressed',y===b)});save();$('#sph').innerHTML=spHero();return}
  if(d.or!==undefined){ofRead();const l=ordR();of.r=d.or==='-1'?null:l[+d.or];$('#ordf').innerHTML=ordForm();return}
+ if(id==='cpb'){cpRead();cp.o=cp.o?0:1;b.classList.toggle('op',!!cp.o);b.setAttribute('aria-expanded',!!cp.o);const f=$('#cpf');f.hidden=!cp.o;f.innerHTML=cp.o?cpForm():'';if(cp.o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});return}
+ if(d.cps!==undefined||d.cpi!==undefined||d.cpv!==undefined){cpRead();if(d.cps!==undefined)cp.s=+d.cps;else if(d.cpi!==undefined)cp.ic=+d.cpi;else cp.iv=+d.cpv;$('#cpf').innerHTML=cpForm();return}
  if(d.os!==undefined){ofRead();of.s=+d.os;$('#ordf').innerHTML=ordForm();return}
  if(d.oe!==undefined){const o=(db.ord||[])[+d.oe];if(!o)return;of={e:+d.oe,d:o.d,n:o.n||'',r:o.r,v:fi(o.v),s:o.s?1:0};rOrd();$('#ordf').scrollIntoView({block:'center',behavior:'smooth'});return}
  if(id==='ocan'){ofReset();rOrd();return}

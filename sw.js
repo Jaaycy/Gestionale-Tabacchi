@@ -1,4 +1,5 @@
-const C='casse-v71',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='casse-v72',F=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+// casse-v72: in Spese, sotto Ordini merce, «Calcola prezzo»: costo della confezione (con o senza IVA), pezzi, imposta di consumo (listino − netto imposte), IVA 22/10/No, ricarico → prezzo per eccesso a 0,50 € e guadagno a pezzo; anche al contrario dal prezzo
 // casse-v71: tolto il riquadro «IVA da mettere da parte» dal Riepilogo (i conti IVA li fa la commercialista)
 // casse-v70: fondo del Riepilogo riordinato (Dettaglio e Report larghi, PDF e CSV affiancati), niente «Inserisci/Apri chiusura», chiusure di Mese e Anno a tendina (Anno: i mesi), ritorno all'altezza lasciata da Dettaglio e Report
 // casse-v69: pagina di benvenuto più chiara: presentazione nuova, campi centrati, Nome obbligatorio (gli altri facoltativi), frase privacy col lucchetto sotto «Apri bottega»
