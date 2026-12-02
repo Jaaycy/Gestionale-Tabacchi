@@ -57,6 +57,16 @@ h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-t
 .fq .ar{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 0 0 1px rgba(225,212,187,.10);color:var(--acc);transition:transform .28s var(--ease),scale .14s var(--ease)}
 .fq .ar svg{width:14px;height:14px}.fq .tg:active .ar{scale:.92}.fq .tg[aria-expanded=true] .ar{transform:rotate(90deg)}
 .fq .cl>div>p{margin:0 4px 16px 46px;color:var(--hm);font-size:15px;line-height:1.5}
+/* (casse-v79) Sicurezza e privacy */
+.spv{text-align:center;padding:22px 18px 18px;margin-bottom:12px}.spv .lk{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:radial-gradient(circle at 50% 35%,rgba(217,182,115,.22),rgba(217,182,115,.05) 70%);box-shadow:0 0 0 1px rgba(217,182,115,.35) inset}.spv .lk svg{width:26px;height:26px}
+.spv h3{font-family:TabbyG,serif;font-size:21px;font-weight:600;margin:0 0 6px;color:var(--hi)}.spv p{margin:0 auto;max-width:30ch;color:var(--hm);font-size:15px;line-height:1.5}
+.spv .ub{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:99px;background:rgba(217,182,115,.12);color:var(--acc);font-size:13.5px;font-weight:600}.spv .ub.ko{background:rgba(239,154,132,.12);color:var(--ko)}
+.spf .cl>div>div{padding:0 4px 8px 46px}.spf ul{list-style:none;margin:0 0 10px;padding:0}.spf li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.4}.spf li i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;margin-top:1px}.spf .no i{background:rgba(239,154,132,.16);color:var(--ko)}.spf .si i{background:rgba(159,211,169,.16);color:var(--ok)}.spf li small{display:block;color:var(--mute);font-size:13px}.spf h4{font-family:TabbyG,serif;font-size:17px;font-weight:600;margin:6px 0 4px;color:var(--hi)}.spf p{margin:0 0 12px;color:var(--hm);font-size:15px;line-height:1.5}
+.nsc{display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;font:inherit;color:var(--ink);background:none;border:0;text-align:left}.nsc span{flex:1;font-size:16px;font-weight:600}.nsc small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.tgl{flex:none;width:51px;height:31px;border-radius:99px;background:rgba(225,212,187,.14);position:relative;box-shadow:0 0 0 1px rgba(255,248,232,.16) inset;transition:background .2s}.tgl::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fbf4e6;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .25s var(--ease)}.nsc[aria-checked=true] .tgl{background:linear-gradient(180deg,rgba(214,176,104,.75),rgba(197,160,89,.6));box-shadow:0 0 0 1px rgba(255,236,190,.35) inset}.nsc[aria-checked=true] .tgl::after{transform:translateX(20px)}
+.dla{margin-top:18px;text-align:center}.dla .btn{width:100%;margin:0;color:var(--ko);background:rgba(239,154,132,.08);box-shadow:0 0 0 1px rgba(239,154,132,.32) inset}.dla p{font-size:13px;margin:8px 0 0}
+.eye{position:relative;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(14,28,58,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(255,248,232,.2) inset;transition:transform .14s}.eye:active{transform:scale(.92)}.eye[aria-pressed=true]{color:var(--acc);box-shadow:0 0 0 1px rgba(217,182,115,.45) inset}.eye svg{width:21px;height:21px}.eye::after{content:"";position:absolute;inset:-4px}
+.bn.nc>span{font-size:.6em;letter-spacing:.06em}
 .tg{flex:1;display:flex;align-items:center;gap:8px;font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:left}
 .tg::after{content:"›";font-size:22px;line-height:1;color:var(--mute);transition:transform .28s var(--ease)}
 .tg[aria-expanded=true]::after{transform:rotate(90deg)}
@@ -481,9 +491,11 @@ const K='tabacchi.v1',$=s=>document.querySelector(s);
 const c2=x=>Math.round((x||0)*100)/100;
 // Importo con punto delle migliaia sempre presente (anche 1.234,56) e 2 decimali; ng = segno meno da usare
 const grp=(x,ng='−')=>{x=c2(x);const[i,d]=Math.abs(x).toFixed(2).split('.');return(x<0?ng:'')+i.replace(/\B(?=(\d{3})+$)/g,'.')+','+d};
-const eur=n=>grp(n)+' €';
+// (casse-v79) «Nascondi le cifre»: non nella Chiusura, dove si scrivono gli importi
+const NC=()=>!!db.nc&&view!=='chiusura';
+const eur=n=>(NC()?'••••':grp(n))+' €',eurV=n=>grp(n)+' €';// eurV: sempre visibile (Calcola prezzo)
 // Importo grande: centesimi e simbolo € più piccoli
-const bigEur=n=>{const s=grp(n),k=s.length-3;return `<span class="bn${k>7?' l2':k>6?' l1':''}">${s.slice(0,k)}<small>${s.slice(k)} €</small></span>`};
+const bigEur=n=>{if(NC())return '<span class="bn nc"><span>••••</span><small> €</small></span>';const s=grp(n),k=s.length-3;return `<span class="bn${k>7?' l2':k>6?' l1':''}">${s.slice(0,k)}<small>${s.slice(k)} €</small></span>`};
 // Il punto è separatore delle migliaia; ma se c'è un solo punto seguito da 1 o 2 cifre (es. 12.50, tastiera col punto) è il decimale
 const num=s=>{s=String(s).trim();const n=parseFloat(/^-?\d*\.\d{1,2}$/.test(s)?s:s.replace(/\./g,'').replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100};
 // Testo incollato con punto e virgola insieme: l'ultimo dei due è il decimale (1,234.56 e 1.234,56 = 1234,56)
@@ -787,7 +799,7 @@ function serie(m,s,e,n){const a=iso(s),b=iso(e),v=Array(n).fill(0);
 function bLab(m,s,e,i){if(m==='anno')return new Date(s.getFullYear(),i,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
  const d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i);
  return d>e?null:d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
-const kfmt=v=>v>=1000?(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+'k':v.toLocaleString('it-IT',{maximumFractionDigits:0});
+const kfmt=v=>NC()?'':v>=1000?(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+'k':v.toLocaleString('it-IT',{maximumFractionDigits:0});
 function grafico(m,s,e,ps,pe){
  const n=m==='anno'?12:m==='mese'?Math.max(e.getDate(),pe.getDate()):7;
  const a=serie(m,s,e,n),p=serie(m,ps,pe,n);
@@ -871,7 +883,7 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
  const th=G1?'<th>Giorno</th><th>Anno prima</th>':'<th>Periodo<small>media</small></th><th>Anno prima<small>media</small></th>';
  const spiega=G1?'«Differenza in %» = di quanto il giorno è cambiato rispetto all\'anno prima; «—» quando non si può calcolare (anno prima a zero).'
   :`${t.n} chiusure registrate (anno prima: ${p.n}). Sotto ogni importo, in grigio, la media per chiusura (importo diviso per le chiusure registrate). «Differenza in %» = di quanto il periodo è cambiato rispetto all'anno prima; «—» quando non si può calcolare (nessuna chiusura o anno prima a zero).`;
- return `<h1>Riepilogo</h1>
+ return `<div class="hd"><h1>Riepilogo</h1><div class="hr"><button type="button" class="eye noprint" id="eye" aria-pressed="${!!db.nc}" aria-label="${db.nc?'Mostra le cifre':'Nascondi le cifre'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>${db.nc?'<path d="M4 20 20 4"/>':''}</svg></button></div></div>
  <div class="seg noprint"><i class="sg-ind" aria-hidden="true" style="transform:${segT(segPrev)}"></i>${['giorno','settimana','mese','anno'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
  <div class="ph">Tabaccheria – riepilogo ${L}</div>
@@ -1040,11 +1052,11 @@ function cpCalc(x){const iv=x.iv,c=cpN(x.c),pz=Math.max(1,Math.floor(cpN(x.pz))|
  const r=x.r===''?100:cpN(x.r),es=Math.round(cpz*(1+r/100)*(100+iv)),st=es<100?10:50,pr=Math.ceil(es/st)*st;
  const g=pr/(100+iv)-cpz,o={cpz,imp,es:es/100,pr:pr/100,g,st,rr:Math.round((pr/(100+iv)/cpz-1)*100)};
  const a=cpN(x.alt);if(a){const an=a*100/(100+iv);o.ag=an-cpz;o.ar=Math.round((an/cpz-1)*100)}return o}
-function cpRis(){const q=cpCalc(cp),G=v=>(v<0?'<span class="ko">perdi '+eur(c2(-v))+'</span>':eur(c2(v)));
+function cpRis(){const q=cpCalc(cp),G=v=>(v<0?'<span class="ko">perdi '+eurV(c2(-v))+'</span>':eurV(c2(v)));
  if(!q)return {pz:'—',r:`<div class="k">PREZZO DI VENDITA</div><div class="n">—</div><div class="s">arrotondato per eccesso a 0,50 € (sotto 1 € a 0,10)</div>`,a:''};
- return {pz:eur(c2(q.cpz)),im:q.imp?eur(c2(q.imp)):'—',
-  r:`<div class="k">PREZZO DI VENDITA</div><div class="n">${eur(q.pr)}</div><div class="s">${q.es===q.pr?'prezzo già tondo':`esatto ${eur(q.es)} · arrotondato per eccesso a ${q.st===10?'0,10':'0,50'}`}</div><div class="g"><span>Guadagno a pezzo <small>(senza IVA)</small></span><b>${G(q.g)}</b></div><div class="g g2"><span>Ricarico reale</span><b>${q.rr}%</b></div>`,
-  a:q.ag==null?'':q.ag<0?`A ${eur(cpN(cp.alt))} ${G(q.ag)} a pezzo`:`A ${eur(cpN(cp.alt))} guadagni <b>${eur(c2(q.ag))}</b> a pezzo · ricarico <b>${q.ar}%</b>`}}
+ return {pz:eurV(c2(q.cpz)),im:q.imp?eurV(c2(q.imp)):'—',
+  r:`<div class="k">PREZZO DI VENDITA</div><div class="n">${eurV(q.pr)}</div><div class="s">${q.es===q.pr?'prezzo già tondo':`esatto ${eurV(q.es)} · arrotondato per eccesso a ${q.st===10?'0,10':'0,50'}`}</div><div class="g"><span>Guadagno a pezzo <small>(senza IVA)</small></span><b>${G(q.g)}</b></div><div class="g g2"><span>Ricarico reale</span><b>${q.rr}%</b></div>`,
+  a:q.ag==null?'':q.ag<0?`A ${eurV(cpN(cp.alt))} ${G(q.ag)} a pezzo`:`A ${eurV(cpN(cp.alt))} guadagni <b>${eurV(c2(q.ag))}</b> a pezzo · ricarico <b>${q.ar}%</b>`}}
 function cpAgg(){const q=cpRis();for(const[id,k]of[['cppz','pz'],['cpim','im'],['cpr','r'],['cpa','a']]){const e=$('#'+id);if(e)e.innerHTML=q[k]}}
 function cpForm(){if(cp.r==='')cp.r=cpP(db.cpr||100);if(cp.rp==null){cp.rp=accK();cp.iv=ivaR(cp.rp)||22}const q=cpRis();
  return `<div class="cpsec" role="heading" aria-level="3"><span>Acquisto</span></div><label class="row"><span>Costo della confezione</span><input inputmode="decimal" id="cpc" placeholder="0,00" value="${esc(cp.c)}"></label>
@@ -1133,11 +1145,18 @@ const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v78';
+const VER='casse-v79';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabby calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabby calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabby confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabby il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabby la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria di come sei messa col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabby conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabby dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabby non si aggiorna: cosa faccio?", "Apri Tabby con internet acceso, chiudila dal selettore delle app (scorri verso l'alto) e riaprila. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const vFaq=()=>`<h2 id="hfq">Domande frequenti</h2><p class="fqi">Le spiegazioni che ti servono, scritte semplici.</p>${FAQ.map(([g,v],gi)=>`<div class="fgr">${g}</div>${v.map(([q,a],i)=>`<div class="card fq"><div class="row"><button type="button" class="tg" data-fq="${gi}-${i}" aria-expanded="false" aria-controls="fq${gi}-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fq${gi}-${i}" inert><div><p>${a}</p></div></div></div>`).join('')}`).join('')}`;
+// (casse-v79) Sicurezza e privacy: dove stanno i dati, cosa li cancella, cifre nascoste, cancella tutto
+const bkTxt=()=>{if(!db.bk)return['Nessun backup ancora',1];const g=Math.round((dK(todayK)-dK(db.bk))/864e5);return['Ultimo backup: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+', '+(g<1?'oggi':g===1?'ieri':g+' giorni fa'),g>30]};
+const SICT=[["Cosa cancella i dati, e cosa no",'<ul class="no"><li><i>✕</i><div>Togliere Tabby dalla schermata Home</div></li><li><i>✕</i><div>Cancellare i dati dei siti di Safari<small>Impostazioni › App › Safari › Cancella cronologia e dati</small></div></li><li><i>✕</i><div>Passare a un iPhone nuovo senza backup</div></li><li><i>✕</i><div>Ripristinare un backup vecchio<small>sostituisce i dati di adesso</small></div></li></ul><h4>Cosa non li tocca</h4><ul class="si"><li><i>✓</i><div>Aggiornare Tabby a una versione nuova</div></li><li><i>✓</i><div>Spegnere l\'iPhone o aggiornare iOS</div></li><li><i>✓</i><div>Restare senza internet</div></li></ul>'],["Come proteggere l'iPhone",'<p>La protezione vera è il codice dell\'iPhone: chi non lo conosce non apre Tabby. Tienilo attivo (Impostazioni › Face ID e codice) e metti il blocco automatico a 1 minuto (Impostazioni › Schermo e luminosità).</p><p>Il file di backup contiene tutti i tuoi importi: lascialo nel tuo iCloud Drive e non mandarlo a nessuno.</p>']];
+function vSic(){const[b,ko]=bkTxt();return `<h2 id="hsp">Sicurezza e privacy</h2><div class="card spv"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/></svg></div><h3>I tuoi conti stanno solo qui</h3><p>Su questo iPhone, dentro Tabby. Niente account e niente internet: nessuno, a parte te, può vederli.</p><span class="ub${ko?' ko':''}" id="ubk">${b}</span></div>
+ ${SICT.map(([q,a],i)=>`<div class="card fq spf"><div class="row"><button type="button" class="tg" data-fq="s-${i}" aria-expanded="false" aria-controls="fqs-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fqs-${i}" inert><div><div>${a}</div></div></div></div>`).join('')}
+ <div class="card"><button type="button" class="nsc" id="nsc" role="switch" aria-checked="${!!db.nc}"><span>Nascondi le cifre<small>Gli importi diventano •••• quando mostri il telefono. C'è anche l'occhio in Riepilogo.</small></span><b class="tgl" aria-hidden="true"></b></button></div>
+ <div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`}
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Giorno di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -1147,7 +1166,7 @@ function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div cla
  <p class="dsc">${{iva22:'Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',iva10:'Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',aggio:'Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.',inc:'Conta solo nell\'incasso, senza calcolo del guadagno.'}[nrT]}</p>
  <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>
  <h2 id="hbk">Backup</h2><div class="card pad"><p class="mute" style="margin-top:0">I dati sono solo su questo iPhone. A fine mese salva un backup in File (iCloud Drive).</p>
- <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>${vFaq()}
+ <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>${vSic()}${vFaq()}
  <p class="mute ver">Tabby · versione ${VER.replace('casse-v','')}</p>`}
 
 // grafico: le barre crescono dal basso; il colore è legato all'altezza, quindi la cima schiarisce mentre sale
@@ -1522,7 +1541,9 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   if(mode==='giorno')a.setDate(a.getDate()+k);else if(mode==='settimana')a.setDate(a.getDate()+7*k);else if(mode==='mese'){a.setDate(1);a.setMonth(a.getMonth()+k)}else{const g=a.getDate();a.setDate(1);a.setFullYear(a.getFullYear()+k);a.setDate(Math.min(g,new Date(a.getFullYear(),a.getMonth()+1,0).getDate()))}
   anchor=a;render()}
  else if(d.edit){cur=d.edit;view='chiusura';render()}
- else if(id==='print'){flushRest();pdfCrea()}
+ else if(id==='print'){flushRest();if(db.nc){db.nc=0;render();rollFine();pdfCrea();db.nc=1;render();rollFine()}else pdfCrea()}
+ else if(id==='eye'||id==='nsc'){db.nc=db.nc?0:1;save();render()}
+ else if(id==='cnc'){if(await ask({t:'Hai salvato un backup?',m:'Senza backup i dati cancellati non si possono più recuperare.',ok:'Sì, continua'})&&await ask({t:'Cancellare tutti i dati?',m:'Chiusure, spese, reparti e dati della tabaccheria spariscono da questo iPhone.',ok:'Cancella tutto',danger:1})){try{localStorage.removeItem(K)}catch(e){}location.reload()}}
  else if(id==='rep'){rpY=scrollY;repY=anchor.getFullYear();repM=-1;view='report';render()}
  else if(id==='back'){view='riepilogo';render();rpTorna()}
  else if(id==='det'){rpY=scrollY;view='dettaglio';render()}
@@ -1535,7 +1556,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   const np=$('#np');if(np)nrP=Math.abs(num(np.value))||nrP;
   if(n!==accK()){db.tipi=db.tipi||{};db.tipi[n]=nrT==='aggio'?{t:'aggio',p:nrP}:{t:nrT}}
   db.reparti.push(n);nrN='';save();render();toast('Reparto aggiunto')}
- else if(id==='bk')saveFile(`backup-tabby-${iso(new Date())}.json`,'application/json',JSON.stringify(db)).then(ok=>{if(ok){db.bk=todayK;delete db.bkx;save()}})});
+ else if(id==='bk')saveFile(`backup-tabby-${iso(new Date())}.json`,'application/json',JSON.stringify(db)).then(ok=>{if(ok){db.bk=todayK;delete db.bkx;save();const u=$('#ubk');if(u){u.textContent=bkTxt()[0];u.classList.remove('ko')}}})});
 
 // ===== (casse-v48) tendine a goccia, calendario di Tabby, suggerimenti morbidi, annullo al salvataggio =====
 function RM(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
