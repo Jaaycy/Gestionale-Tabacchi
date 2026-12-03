@@ -79,15 +79,15 @@ h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-t
 .cl.open>div{opacity:1}
 .ok,.ok b{color:var(--ok)}.ko,.ko b{color:var(--ko)}
 .btn{display:inline-block;font:inherit;font-weight:650;border:0;border-radius:14px;padding:13px 18px;margin:6px 6px 0 0;background:linear-gradient(180deg,rgba(214,176,104,.55),rgba(197,160,89,.38));color:var(--hi);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,236,190,.38) inset,0 1.5px 0 rgba(255,255,255,.45) inset,0 12px 24px -14px rgba(0,0,0,.6);transition:transform .14s var(--ease),filter .14s}
-.btn:active,.seg button:active,nav button:active,.ln:active{transform:scale(.96)}
+.btn:active,.seg button:active,.ps button:active,nav button:active,.ln:active{transform:scale(.96)}
 .btn:active{filter:brightness(1.1)}
 .ghost{background:rgba(225,212,187,.07);box-shadow:0 0 0 1px rgba(255,248,232,.16) inset,0 1.5px 0 rgba(255,255,255,.28) inset;color:var(--ink);border:0}#del{color:var(--ko)}
-.acts{display:flex;gap:10px;margin-top:20px}.acts .btn{margin:0;padding:15px 18px}.acts #save{flex:1}
+.acts{display:flex;gap:10px;margin-top:20px}.ps{margin:4px 0 14px}.ps .sg-ind{width:calc((100% - 12px) / 2)}.sr{margin-top:20px;padding:14px 16px}.srt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.srt span{color:var(--mute)}.srt b{font-size:22px}.srm{margin-top:6px;font-size:14px;color:var(--mute)}.sr+.acts{margin-top:12px}.acts .btn{margin:0;padding:15px 18px}.acts #save{flex:1}
 .x{font:inherit;border:0;background:none;color:var(--ko);padding:4px}
 .mute{color:var(--mute);font-size:15px;margin:8px 0}
-.seg{position:relative;display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06);border:0;touch-action:none;-webkit-user-select:none;user-select:none}
-.seg button{position:relative;z-index:1;-webkit-touch-callout:none;flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 4px;border:0;background:none;border-radius:12px;color:var(--mute);transition:background .25s,color .25s,transform .14s}
-.seg button.on{color:var(--hi);text-shadow:0 1px 0 rgba(40,24,14,.5)}
+.seg,.ps{position:relative;display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06);border:0;touch-action:none;-webkit-user-select:none;user-select:none}
+.seg button,.ps button{position:relative;z-index:1;-webkit-touch-callout:none;flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;padding:8px 4px;border:0;background:none;border-radius:12px;color:var(--mute);transition:background .25s,color .25s,transform .14s}
+.seg button.on,.ps button.on{color:var(--hi);text-shadow:0 1px 0 rgba(40,24,14,.5)}
 /* evidenziazione «vetro» che scivola (barra Giorno/Settimana/Mese/Anno e barra in basso) */
 .sg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:999px;pointer-events:none;background:linear-gradient(180deg,#9a6c48,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,226,186,.45),inset 0 -2px 0 rgba(40,24,14,.45),0 0 0 1px rgba(255,220,170,.22),0 3px 8px -2px rgba(0,0,0,.6),0 8px 16px -10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.34,1.45,.55,1)}
 .seg.drag .sg-ind{transition:none;filter:brightness(1.14)}
@@ -632,6 +632,7 @@ function vChiusura(){
   <label class="row last"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
  <p class="mute hint tip" id="t-lp">Da compilare 1 volta al mese, quando arrivano gli estratti conto LisPoint: copia il totale «Compensi» di LIS Pay (bollette, PagoPA) e di LIS Holding (ricariche).</p>
  ${pkCard(r)}
+ <div class="card sr" id="sr" hidden></div>
  <div class="acts"><button class="btn" id="save">Salva chiusura</button>${db.days[cur]?'<button class="btn ghost" id="del">Elimina</button>':''}</div>`}
 
 const g0=s=>num(($(s)||{}).value);
@@ -719,8 +720,20 @@ function calc(){const q=$('#q');if(!q)return;
  <div class="hs">Totale reparti ${eur(tr)}</div>
  <div class="tg2"><div class="tb"><span>Contanti</span><b${r.c<0?' class="neg"':''}>${eur(r.c)}</b></div><div class="tb"><span>POS + Satispay</span><b>${eur(el)}</b></div></div></div>`;
  const cn=$('#cn');if(cn)cn.innerHTML=r.c<0?`<span class="ko">Contanti incassati (senza fondo)</span><b class="ko">${eur(r.c)}</b>`:`<span>Contanti incassati (senza fondo)</span><b>${eur(r.c)}</b>`;
+ srRiga(inc);
  const p=$('#qp');if(p){p.className='pill'+(st==='ko'?' ko':st==='ok'?' al':'')+pop;p.textContent=st==='e'?'Da compilare':st==='ko'?eur(d):eur(inc)}}
 
+// (casse-v86) riga «Stasera» sopra Salva: incassato contro la media degli ultimi 4 giorni uguali (stesso giorno della settimana) con incassi
+const GP=[['delle tue ultime','domeniche','della tua ultima','domenica'],['dei tuoi ultimi','lunedì','del tuo ultimo','lunedì'],['dei tuoi ultimi','martedì','del tuo ultimo','martedì'],['dei tuoi ultimi','mercoledì','del tuo ultimo','mercoledì'],['dei tuoi ultimi','giovedì','del tuo ultimo','giovedì'],['dei tuoi ultimi','venerdì','del tuo ultimo','venerdì'],['dei tuoi ultimi','sabati','del tuo ultimo','sabato']];
+function srMedia(k){const v=[],d=new Date(k+'T12:00');for(let i=0;i<26&&v.length<4;i++){d.setDate(d.getDate()-7);const r=db.days[iso(d)];if(!r)continue;const x=c2((r.c||0)+(r.pos||0)+(r.sat||0));if(x>0)v.push(x)}
+ return v.length?{n:v.length,m:media(v.reduce((a,b)=>c2(a+b),0),v.length)}:null}
+function srRiga(inc){const el=$('#sr');if(!el)return;el.hidden=!(inc>0);if(el.hidden)return;
+ const M=srMedia(cur),g=GP[new Date(cur+'T12:00').getDay()],v=M&&varp(inc,M.m);
+ el.innerHTML=`<div class="srt"><span>Stasera</span><b>${eur(inc)}</b></div>${M?`<div class="srm">${v==null?'':`<span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span> `}sulla media ${M.n>1?g[0]+' '+M.n+' '+g[1]:g[2]+' '+g[3]} · ${eur(M.m)}</div>`:''}`}
+// (casse-v86) campi di ogni sera rimasti vuoti (solo per una chiusura nuova): Contanti, POS, Satispay, reparti, saldo Brightstar
+function vuoti(){if(db.days[cur])return [];const l=[['#ct','Contanti in cassa'],['#pos','POS'],['#sat','Satispay']].map(([q,n])=>[$(q),n]);
+ db.reparti.forEach(n=>l.push([document.querySelector(`[data-r="${CSS.escape(n)}"]`),n]));l.push([$('#bs'),'Saldo Brightstar']);
+ return l.filter(([i])=>i&&i.value.trim()==='')}
 function rng(m,a){const s=new Date(a.getFullYear(),a.getMonth(),a.getDate()),e=new Date(s);
  if(m==='giorno'){}
  else if(m==='settimana'){s.setDate(s.getDate()-(s.getDay()+6)%7);e.setTime(s.getTime());e.setDate(s.getDate()+6)}
@@ -1128,21 +1141,28 @@ function cpRead(){for(const id in CPI){const e=$('#'+id);if(e)cp[CPI[id]]=e.valu
 const mese1=k=>k.slice(0,8)+'01';
 const sfL=()=>{if(!db.sf)db.sf=[{n:'Affitto',v:null,f:'m',iva:0,da:mese1(todayK)},{n:'Canone LIS',v:null,f:'m',iva:22,da:mese1(todayK)}];return db.sf};
 const soL=()=>db.so||(db.so=[]);
+// (casse-v86) Spese personali (casa): db.pf fisse {n,v,f,da}, db.po occasionali {d,n,v}, senza IVA; mai nei conti della tabaccheria.
+// spP = pagina Spese su «Personali» (non salvato); spL = elenco mostrato in Spese
+const pfL=()=>db.pf||(db.pf=[]),poL=()=>db.po||(db.po=[]);let spP=false;
+const spL=t=>(t==='sf'?(spP?pfL:sfL):(spP?poL:soL))();
 const netto=(v,i)=>{const k=cents(v);return sgn(k,Math.round(Math.abs(k)*100/(100+(i||0)))/100)};
 const ggMese=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),ggAnno=d=>new Date(d.getFullYear(),1,29).getMonth()===1?366:365;
 // Spese del periodo [s,e]: le fisse si dividono per i giorni (mese intero = importo intero; settimana = importo ÷ 7 al giorno; anno = importo ÷ giorni dell'anno),
 // contano dal mese in cui sono state inserite e mai oltre il mese di oggi. sf/so senza IVA, iv = IVA (che si recupera), tot = sf + so.
 // Arrotondate al centesimo mese per mese: così la somma dei mesi è uguale all'anno.
-function spese(s,e){const fine=new Date(todayK.slice(0,4),+todayK.slice(5,7),0);let sf=0,sfl=0,so=0,sol=0;
- for(const x of sfL()){if(!x.v)continue;const n=netto(x.v,x.iva),l=c2(x.v);let qn=0,ql=0,mm=-1;
+function spese(s,e,F=sfL(),O=soL()){const fine=new Date(todayK.slice(0,4),+todayK.slice(5,7),0);let sf=0,sfl=0,so=0,sol=0;
+ for(const x of F){if(!x.v)continue;const n=netto(x.v,x.iva),l=c2(x.v);let qn=0,ql=0,mm=-1;
   const chiudi=()=>{sf=c2(sf+Math.round(qn*100)/100);sfl=c2(sfl+Math.round(ql*100)/100);qn=0;ql=0};
   for(let d=new Date(s);d<=e&&d<=fine;d.setDate(d.getDate()+1)){if(iso(d)<(x.da||''))continue;
    if(d.getMonth()!==mm){chiudi();mm=d.getMonth()}
    const g=x.f==='s'?7:x.f==='a'?ggAnno(d):ggMese(d);qn+=n/g;ql+=l/g}
   chiudi()}
- const a=iso(s),b=iso(e);for(const x of soL()){if(!x.v||x.d<a||x.d>b)continue;so=c2(so+netto(x.v,x.iva));sol=c2(sol+c2(x.v))}
+ const a=iso(s),b=iso(e);for(const x of O){if(!x.v||x.d<a||x.d>b)continue;so=c2(so+netto(x.v,x.iva));sol=c2(sol+c2(x.v))}
  return{sf,so,tot:c2(sf+so),iv:c2(sfl+sol-sf-so)}}
-function spHero(){const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e),m=d.toLocaleDateString('it-IT',{month:'long'});
+function spHero(){if(spP){const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e,pfL(),poL());
+  return `<span class="hl">Spese personali di ${d.toLocaleDateString('it-IT',{month:'long'})}</span><div class="big">${bigEur(q.tot)}</div><div class="hs">quello che paghi, senza calcoli dell'IVA</div>
+ <div class="tg2"><div class="tb"><span>Fisse</span><b>${eur(q.sf)}</b></div><div class="tb"><span>Occasionali</span><b>${eur(q.so)}</b></div></div>`}
+ const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e),m=d.toLocaleDateString('it-IT',{month:'long'});
  return `<span class="hl">Spese di ${m}</span><div class="big">${bigEur(q.tot)}</div>
  <div class="hv">+ ${eur(q.iv)} di IVA</div><div class="hs">senza IVA, perché l'IVA delle fatture la recuperi</div>
  <div class="tg2"><div class="tb"><span>Fisse</span><b>${eur(q.sf)}</b></div><div class="tb"><span>Occasionali</span><b>${eur(q.so)}</b></div></div>`}
@@ -1153,14 +1173,23 @@ const sw=(del,html)=>`<div class="sw"><button type="button" class="sw-del" data-
 // spese occasionali raggruppate per mese: aperti il mese di oggi e il più recente, gli altri con un tocco (spMo = scelta di Jackie)
 let spEd='',spMo={};
 const ivL=v=>v?'IVA '+v+'%':'No IVA',FRL={s:'Ogni settimana',m:'Ogni mese',a:'Ogni anno'};
-const spB=(t,x)=>(t==='sf'?FRL[x.f]+' · ':'')+ivL(x.iva);
+const spB=(t,x)=>spP?(t==='sf'?FRL[x.f]:''):(t==='sf'?FRL[x.f]+' · ':'')+ivL(x.iva);
 const spRow=(t,i,x,ph,opt)=>{const ed=spEd===t+':'+i;return sw(t+':'+i,`<div class="sp${ed?' ed':''}" data-t="${t}" data-i="${i}"><label class="row"><input class="l" data-k="n" placeholder="${ph}" value="${esc(x.n)}"><input inputmode="decimal" data-k="v" placeholder="0,00" value="${fi(x.v)}" style="--ch:${Math.max(4,fi(x.v).length)}"></label>
-  <div class="spm">${t==='so'?`<input type="date" class="dt" data-k="d" value="${x.d}">`:''}<button type="button" class="badge spt" aria-expanded="${ed}"><span>${spB(t,x)}</span><i aria-hidden="true">›</i></button></div><div class="opt">${opt}</div></div>`)};
-function vSpese(){const sf=sfL(),so=soL().map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]);
- const G=[];for(const[x,i]of so){const m=x.d.slice(0,7);if(!G.length||G[G.length-1].m!==m)G.push({m,r:[],t:0});const g=G[G.length-1];g.r.push(spRow('so',i,x,'Descrizione',ivaP(x.iva)));g.t=c2(g.t+c2(x.v))}
+  <div class="spm">${t==='so'?`<input type="date" class="dt" data-k="d" value="${x.d}">`:''}${opt?`<button type="button" class="badge spt" aria-expanded="${ed}"><span>${spB(t,x)}</span><i aria-hidden="true">›</i></button>`:''}</div><div class="opt">${opt}</div></div>`)};
+function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so').map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]);
+ const G=[];for(const[x,i]of so){const m=x.d.slice(0,7);if(!G.length||G[G.length-1].m!==m)G.push({m,r:[],t:0});const g=G[G.length-1];g.r.push(spRow('so',i,x,'Descrizione',P?'':ivaP(x.iva)));g.t=c2(g.t+c2(x.v))}
  let ls='';G.forEach((g,k)=>{const o=g.m in spMo?spMo[g.m]:k===0||g.m===todayK.slice(0,7),t=new Date(g.m+'-15T12:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
   ls+=`<button type="button" class="mm" data-smm="${g.m}" aria-expanded="${o}"><span>${t[0].toUpperCase()+t.slice(1)} <small>· ${g.r.length} ${g.r.length===1?'spesa':'spese'}</small></span><b>${eur(g.t)}</b><i aria-hidden="true">›</i></button><div class="mmc"${o?'':' hidden'}>${g.r.join('')}</div>`});
- return `<h1>Spese</h1><div class="ts hero" id="sph">${spHero()}</div>
+ const ps=svOn('ps')?`<div class="ps" role="group" aria-label="Spese della bottega o personali"><i class="sg-ind" aria-hidden="true" style="transform:${segT(+P)}"></i><button type="button" data-ps="0" class="${P?'':'on'}" aria-pressed="${!P}">Bottega</button><button type="button" data-ps="1" class="${P?'on':''}" aria-pressed="${P}">Personali</button></div>`:'';
+ if(P)return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
+ <h2>Spese fisse personali${ib('t-pf')}</h2><p class="mute hint tip" id="t-pf">Bollette, wifi e altre spese di casa che si ripetono: scrivile una volta sola, Tabby le conta ogni settimana, mese o anno. Per eliminarne una scorrila verso sinistra fino in fondo.</p>
+ <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr'))).join('')}
+  <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
+ <h2>Spese occasionali personali</h2>
+ <div class="card spc">${ls}<button type="button" class="addr" id="addso"><i>+</i>Aggiungi spesa</button></div>
+ <div class="acts"><button class="btn" id="ppdf">Crea PDF dell'anno</button></div>
+ <p class="mute">Le spese personali non entrano mai nel guadagno, nel pareggio, nel report, nel PDF della bottega né nei CSV.</p>`;
+ return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
  <h2>Spese fisse${ib('t-sf')}</h2><p class="mute hint tip" id="t-sf">Si scrivono una volta sola: Tabby le conta da sola ogni settimana, mese o anno, dal mese in cui le inserisci. Scegli l'IVA scritta sulla fattura (affitto da privato: No IVA). Per eliminare una spesa scorrila verso sinistra fino in fondo.</p>
  <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr')+ivaP(x.iva))).join('')}
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
@@ -1187,18 +1216,18 @@ function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:
 function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd='';
  if(w==='or'){const n=+x;(db.ord||[]).splice(n,1);if(of.e===n)ofReset();else if(of.e>n)of.e--;save();rOrd();toast('Ordine eliminato');return}
  if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k);swGone(sw0&&sw0.closest('.sw'),()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
- if(w==='sf'){const s0=sfL()[+x];if(s0&&s0.v){const sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k);
+ if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k);
   ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0&&sw0.closest('.sw'),()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
  if(w==='nt'){if(x.startsWith('cm:'))db.cmx=[...(db.cmx||[]),x.slice(3)].filter(g=>g>=addD(todayK,-10));else db.bkx=todayK;save();ntAgg();return}
- (w==='sf'?sfL():soL()).splice(+x,1);save();render();toast('Spesa eliminata')}
+ spL(w).splice(+x,1);save();render();toast('Spesa eliminata')}
 // (casse-v60) true se la spesa fissa conta già in mesi passati (cambiarla cambia anche quei mesi)
 const sfPassati=x=>(x.da||'')<mese1(todayK);
-const sfChiedi=(x,m)=>!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare «'+(x.n||'spesa fissa')+'»?',m:m+'\n\nCambia anche i mesi passati, dal mese in cui l\'hai inserita: il guadagno netto e il report dei mesi già chiusi si aggiornano.',ok:'Cambia',no:'Annulla'});
+const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare «'+(x.n||'spesa fissa')+'»?',m:m+'\n\nCambia anche i mesi passati, dal mese in cui l\'hai inserita: il guadagno netto e il report dei mesi già chiusi si aggiornano.',ok:'Cambia',no:'Annulla'});
 // scorri verso sinistra per eliminare
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v85';
+const VER='casse-v86';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabby calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabby calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabby confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabby il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabby la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria di come sei messa col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabby conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabby dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabby non si aggiorna: cosa faccio?", "Apri Tabby con internet acceso, chiudila dal selettore delle app (scorri verso l'alto) e riaprila. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1219,7 +1248,7 @@ function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div cla
  <p class="dsc">${{iva22:'Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',iva10:'Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',aggio:'Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.',inc:'Conta solo nell\'incasso, senza calcolo del guadagno.'}[nrT]}</p>
  <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>
  <h2 id="hsv">Servizi attivi${ib('t-sv')}</h2><p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti.</p>
- <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button></div>
+ <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>
  <h2 id="hbk">Backup</h2><div class="card pad"><p class="mute" style="margin-top:0">I dati sono solo su questo iPhone. A fine mese salva un backup in File (iCloud Drive).</p>
  <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>${vSic()}${vFaq()}
  <p class="mute ver">Tabby · versione ${VER.replace('casse-v','')}</p>`}
@@ -1407,6 +1436,16 @@ function pdfCrea(){
  const ph=root.querySelector('.ph'),nm=ph&&ph.firstChild?ph.firstChild.textContent:'tabby';
  const slug=nm.toLowerCase().replace(/^tabaccheria\s*–\s*/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  saveFile('tabby-'+(slug||'riepilogo')+'.pdf','application/pdf',d.out())}
+// (casse-v86) PDF delle spese personali dell'anno, mese per mese (fisse: la parte del mese; occasionali: con la data)
+function ppdf(){const y=+todayK.slice(0,4),nc=db.nc;db.nc=0;let h='',T=0;
+ for(let m=0;m<12;m++){const s=new Date(y,m,1),e=new Date(y,m+1,0),a=iso(s),b=iso(e),R=[];let t=0;
+  for(const x of pfL()){const v=spese(s,e,[x],[]).sf;if(v)R.push([x.n||'Spesa fissa',FRL[x.f],v])}
+  poL().filter(x=>x.v&&x.d>=a&&x.d<=b).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0).forEach(x=>R.push([x.n||'Spesa',new Date(x.d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}),c2(x.v)]));
+  if(!R.length)continue;R.forEach(r=>t=c2(t+r[2]));T=c2(T+t);const mn=s.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  h+=`<h2>${mn[0].toUpperCase()+mn.slice(1)}</h2><div class="card">${R.map(r=>`<div class="row"><span>${esc(r[0])}<small>${r[1]}</small></span><b>${eur(r[2])}</b></div>`).join('')}<div class="row gu"><span>Totale del mese</span><b>${eur(t)}</b></div></div>`}
+ const D=document.createElement('div');D.innerHTML=`<div class="ph">Spese personali ${y}<small>Spese di casa, fuori dai conti della tabaccheria. Importi in euro. Generato il ${new Date().toLocaleDateString('it-IT')}.</small></div><div class="ts hero"><span class="hl">Totale ${y}</span><div class="big">${eur(T)}</div></div>${h}`;db.nc=nc;
+ if(!T){toast('Nessuna spesa personale quest\'anno');return}
+ const d=pdfDoc(false);pdfDa(D,d);saveFile('tabby-spese-personali-'+y+'.pdf','application/pdf',d.out())}
 async function saveFile(name,type,text){
  const f=new File([type.includes('csv')?'\ufeff'+text:text],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true}catch(e){if(e.name==='AbortError')return false}}
@@ -1522,7 +1561,7 @@ A.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='od'){if(!t.value)t.value=of.d||todayK;of.d=t.value;return}
  if(t.id==='onm'){of.n=t.value;return}
  const sp=t.closest('.sp[data-t]');
- if(sp&&t.dataset.k){const x=(sp.dataset.t==='sf'?sfL():soL())[+sp.dataset.i];if(!x)return;const k=t.dataset.k;
+ if(sp&&t.dataset.k){const x=spL(sp.dataset.t)[+sp.dataset.i];if(!x)return;const k=t.dataset.k;
   if(k==='v'){const v=/\d/.test(t.value)?Math.abs(num(t.value)):null;if(sp.dataset.t==='sf'&&v!==x.v&&!(await sfChiedi(x,v?`Importo da ${eur(x.v)} a ${eur(v)}.`:`Importo da ${eur(x.v)} a vuoto: la spesa smette di contare.`))){t.value=fi(x.v);return}x.v=v;t.value=fi(v)}
   else if(k==='d'){if(!t.value){t.value=x.d;return}x.d=t.value;spMo[x.d.slice(0,7)]=true}
   else x.n=t.value.trim();
@@ -1557,7 +1596,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   // (casse-v48) si apre allungandosi e il resto della pagina scende morbido; si chiude allo stesso modo
   tipVai(t,on,nb);return}
  if(d.del){if(/^(rep|sf):/.test(d.del))delItem(d.del);else{hap();swGone(b.closest('.sw'),()=>delItem(d.del))}return}
- if((d.fr||d.iva!==undefined)&&b.closest('.sp[data-t]')){const sp=b.closest('.sp'),x=(sp.dataset.t==='sf'?sfL():soL())[+sp.dataset.i];if(!x)return;
+ if((d.fr||d.iva!==undefined)&&b.closest('.sp[data-t]')){const sp=b.closest('.sp'),x=spL(sp.dataset.t)[+sp.dataset.i];if(!x)return;
   const FR={s:'settimana',m:'mese',a:'anno'},IV=v=>v?'IVA '+v+'%':'No IVA';if(sp.dataset.t==='sf'&&(d.fr?d.fr!==x.f:+d.iva!==x.iva)&&!(await sfChiedi(x,d.fr?`Ogni ${FR[x.f]} → ogni ${FR[d.fr]}.`:`${IV(x.iva)} → ${IV(+d.iva)}.`)))return;
   if(d.fr)x.f=d.fr;else x.iva=+d.iva;
   b.parentNode.querySelectorAll('button').forEach(y=>{y.classList.toggle('on',y===b);y.setAttribute('aria-pressed',y===b)});const st=sp.querySelector('.spt span');if(st)st.textContent=spB(sp.dataset.t,x);save();$('#sph').innerHTML=spHero();return}
@@ -1573,15 +1612,18 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   const o={d:of.d||todayK,n:of.n.trim(),r:of.r,v};if(of.r!=null&&of.s)o.s=1;db.ord=db.ord||[];const ed=of.e>=0;if(ed)db.ord[of.e]=o;else db.ord.push(o);
   if(!save())return;hap();ofReset();rOrd();toast(ed?'Ordine modificato':'Ordine aggiunto');return}
  if(d.tp){nrN=($('#nn')||{}).value||'';const np=$('#np');if(np)nrP=Math.abs(num(np.value))||nrP;nrT=d.tp;render();return}
- if(id==='addsf'||id==='addso'){if(id==='addsf')sfL().push({n:'',v:null,f:'m',iva:0,da:mese1(todayK)});else{soL().push({d:todayK,n:'',v:null,iva:0});spMo[todayK.slice(0,7)]=true}spEd=(id==='addsf'?'sf:'+(sfL().length-1):'so:'+(soL().length-1));
-  save();render();const l=[...document.querySelectorAll(id==='addsf'?'.sp[data-t="sf"]':'.sp[data-t="so"]')].find(z=>+z.dataset.i===(id==='addsf'?sfL():soL()).length-1);
+ if(id==='addsf'||id==='addso'){if(id==='addsf')spL('sf').push({n:'',v:null,f:'m',iva:0,da:mese1(todayK)});else{spL('so').push({d:todayK,n:'',v:null,iva:0});spMo[todayK.slice(0,7)]=true}spEd=(id==='addsf'?'sf:'+(spL('sf').length-1):'so:'+(spL('so').length-1));
+  save();render();const l=[...document.querySelectorAll(id==='addsf'?'.sp[data-t="sf"]':'.sp[data-t="so"]')].find(z=>+z.dataset.i===spL(id==='addsf'?'sf':'so').length-1);
   if(l){l.scrollIntoView({block:'center'});l.querySelector('input.l').focus({preventScroll:true})}return}
  if(d.bs){bsS=+d.bs;document.querySelectorAll('[data-bs]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});calc();return}
+ if(d.ps){const P=d.ps==='1';if(P!==spP){spP=P;spEd='';render();const g=$('.ps .sg-ind');if(g&&!RM()){g.style.transform=segT(+!P);g.offsetWidth;g.style.transform=segT(+P)}}return}
+ if(id==='ppdf'){ppdf();return}
  if(id==='bell'){$('#ntp')?ntChiudi():ntApri();return}
  if(d.nt){const N=ntf(),x=(d.nt[0]==='r'?N.rec:N.fare)[+d.nt.slice(1)];if(x)ntVai(x);return}
  if(id==='avr'){view='chiusura';render();ntApri();return}
  if(id==='save'){const r=read();
   if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!r.og&&!r.ol&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null&&r.ku==null&&r.kp==null&&!g0('#ct')&&!Object.keys(r.rep).length){campoErr($('#ct'),'Inserisci almeno un importo');return}
+  const vz=vuoti();if(vz.length&&!(await ask({t:vz.length===1?'Manca un campo':`Mancano ${vz.length} campi`,m:`Non hai scritto: ${vz.map(x=>x[1]).join(', ')}.\nSe stasera era zero, scrivi 0.`,ok:'Salva lo stesso',no:'Scrivili'}))){const i=vz[0][0];i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return}
   if((r.ol||0)>(r.og||0)&&!(await ask({t:'Controlla Lotteria Italia',m:`«di cui Lotteria Italia» (${eur(r.ol)}) è più grande dell'Ordine Gratta e Vinci (${eur(r.og||0)}): l'ordine deve essere il totale, lotteria compresa.`,ok:'Salva comunque',no:'Correggi'})))return;
   if(r.c<0&&!(await ask({t:'Controlla il fondo cassa',m:`Il fondo cassa è più grande dei contanti in cassa: i contanti incassati risultano ${eur(r.c)}.`,ok:'Salva comunque',no:'Correggi'})))return;
   const old=db.days[cur];
