@@ -50,6 +50,8 @@ h2{margin:24px 6px 8px}
 .row input:focus{background:rgba(217,182,115,.1);box-shadow:inset 0 0 0 1.5px rgba(217,182,115,.55)}
 .row input.l{text-align:left;width:62%;font-weight:400}
 .sub span{color:var(--mute);padding-left:14px}
+/* (casse-v95) righe «di cui»: piccolo angolo oro che le aggancia alla riga sopra */
+.row.dc span{position:relative;padding-left:24px}.row.dc span::before{content:"";position:absolute;left:7px;top:.1em;width:9px;height:.55em;border:solid rgba(197,160,89,.6);border-width:0 0 1.5px 1.5px;border-bottom-left-radius:3px}
 .old span,.old input{color:var(--mute)}.old em{font-style:normal;font-size:12px;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:9px}
 /* (casse-v74) Domande frequenti */
 #hfq{font-family:TabettoSC,serif;font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:none;color:var(--acc);margin-bottom:0}
@@ -276,7 +278,7 @@ nav>svg.nv-bg{position:absolute;left:0;top:-18px;width:100%;height:calc(100% + 1
 nav>svg.nv-bg .f{fill:url(#nvg);stroke:none}nav>svg.nv-bg .o{fill:none;stroke:rgba(255,226,170,.30);stroke-width:2}nav>svg.nv-bg .h{fill:#fff;fill-opacity:.38;stroke:none}nav>svg.nv-bg .m1{fill:#fff;stroke:none}nav>svg.nv-bg .m2{fill:#000;stroke:none}nav>svg.nv-bg .gl{fill:url(#glw);stroke:none}
 nav button.tick svg{animation:tick .22s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tick{0%{transform:translateY(-3px) scale(.98)}55%{transform:translateY(-6px) scale(1.13)}100%{transform:translateY(-5px) scale(1.06)}}
-.seg button.tick{animation:stk .22s cubic-bezier(.3,1.6,.5,1)}
+.seg button.tick,.ps button.tick{animation:stk .22s cubic-bezier(.3,1.6,.5,1)}
 @keyframes stk{0%{transform:scale(.97)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
 /* (casse-v48) tendine: nascono dal pulsante come una goccia, la pagina dietro si scurisce e sfoca */
 .nscr{position:fixed;inset:-150px 0;z-index:58;touch-action:none;background:rgba(4,9,22,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:background .45s cubic-bezier(.32,.72,0,1),backdrop-filter .45s cubic-bezier(.32,.72,0,1),-webkit-backdrop-filter .45s cubic-bezier(.32,.72,0,1)}
@@ -629,7 +631,7 @@ function vChiusura(){
   <label class="row sub"><span>Importo saldo</span><input id="bs" aria-label="Importo del saldo Brightstar" inputmode="decimal" placeholder="0,00" value="${r.bs?fi(Math.abs(r.bs)):''}"></label>
   <label class="row"><span>Aggio Gioco Lotto</span><input id="ao" inputmode="decimal" placeholder="0,00" value="${r.ao!=null?fi(r.ao):r.eg!=null?fi(aggioLotto(r.eg)):''}"></label>
   <label class="row"><span>Ordine Gratta e Vinci</span><input id="og" inputmode="decimal" placeholder="0,00" value="${fi(r.og)}"></label>
-  <label class="row sub last"><span>di cui Lotteria Italia</span><input id="ol" inputmode="decimal" placeholder="0,00" value="${fi(r.ol)}"></label></div>
+  <label class="row sub dc last"><span>di cui Lotteria Italia</span><input id="ol" inputmode="decimal" placeholder="0,00" value="${fi(r.ol)}"></label></div>
  <p class="mute hint tip" id="t-bw">Saldo terminale della sera: ogni sera copia il saldo del terminale e scegli «Devo io» o «Mi devono» (promemoria di quanto ti addebiteranno, non è guadagno). Aggio Gioco Lotto: 1 volta a settimana, dall'estratto conto del Lotto (terminale o portale), riga «Aggio Gioco»: è il tuo guadagno sul Lotto (si scrive nella Chiusura del martedì, fine dell'estratto da mercoledì a martedì; se il martedì ${gx('sei chiuso','sei chiusa','non apri')}, nell'ultimo giorno aperto prima). Ordine Gratta e Vinci: nel giorno dell'ordine, quanto paghi, già senza aggio. «di cui Lotteria Italia»: solo se nell'ordine ci sono anche quei biglietti, quanto li hai pagati.</p>
  <h2 id="hl">LisPoint${ib('t-lp')}</h2><div class="card"><label class="row"><span>Compensi LIS Pay</span><input id="lp" inputmode="decimal" placeholder="0,00" value="${fi(r.lp)}"></label>
   <label class="row last"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
@@ -674,7 +676,7 @@ function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'long
  return {t:w?'Si scrive a fine settimana':m?'Si scrive a fine mese':'Si scrivono a fine periodo',m:righe.join('\n')+`\nLa campanella ti ci porta. Per salvare questa chiusura cancella ${c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0]}.`,ok:'Capito',no:false}}
 function dsCard(r){if(!svOn('ds')&&r.dsv==null&&r.dsa==null)return '';
  return `<h2 id="hds">Distributore 24/7${ib('t-ds')}</h2><div class="card"><label class="row"><span>Totale venduto</span><input id="dsv" inputmode="decimal" placeholder="0,00" value="${fi(r.dsv)}"></label>
-  <label class="row sub last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>
+  <label class="row sub dc last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>
  <p class="mute hint tip" id="t-ds">Una volta al mese, dal portale del distributore. Totale venduto: copia «Totale prodotti venduti». Di cui accessori: somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali (o, nel PDF del portale, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche). Si scrive nell'ultimo giorno aperto del mese.</p>`}
 function read(){const g=s=>num(($(s)||{}).value),rep={};
  document.querySelectorAll('[data-r]').forEach(i=>{if(i.value.trim()!=='')rep[i.dataset.r]=num(i.value)});
@@ -1265,7 +1267,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v94';
+const VER='casse-v95';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1533,6 +1535,7 @@ function navInd(i){if(i<0)return;IND.dataset.e=i;const g=nvGeo();nvGo(g.c0+i*g.s
 // mentre il dito scorre la goccia lo segue, con un piccolo scatto su ogni voce (come il dente di un ingranaggio che entra in sede)
 const detent=(p,st)=>{const t=p/st,n=Math.floor(t),f=t-n;return (n+f-.82*Math.sin(2*Math.PI*f)/(2*Math.PI))*st};
 function navFollow(x){const r=NV.getBoundingClientRect(),g=nvGeo();nvGo(g.c0+detent(Math.max(0,Math.min(3*g.st,x-r.left-g.c0)),g.st))}
+function psVai(P){const g0=$('.ps .sg-ind');if(P===spP){if(g0)g0.style.transform=segT(+P);return}const from=g0?g0.style.transform:segT(+!P);spP=P;spEd='';render();const g=$('.ps .sg-ind');if(g&&!RM()){g.style.transform=from;g.offsetWidth;g.style.transform=segT(+P)}}
 function tick(b){if(!b||RM())return;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');setTimeout(()=>b.classList.remove('tick'),240)}
 addEventListener('resize',()=>{nvWH=null;const i=navIdx(view);if(i<0)return;const g=nvGeo();if(nvRaf){cancelAnimationFrame(nvRaf);nvRaf=0;nvLast=0}nvX=nvT=g.c0+i*g.st;nvV=0;nvHh=NVH;nvHv=0;nvDraw(nvX,NVA,NVH)});
 const navAt=x=>{let k=0,dm=1e9;NB.forEach((b,i)=>{const r=b.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<dm){dm=d;k=i}});return k};
@@ -1553,17 +1556,17 @@ NV.addEventListener('pointerup',nvEnd);
 NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view))});
 let sgD=null,sgSkip=false;
 const sgAt=(sg,x)=>{let k=0,dm=1e9;sg.querySelectorAll('button').forEach((b,i)=>{const r=b.getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<dm){dm=d;k=i}});return k};
-$('#app').addEventListener('pointerdown',e=>{const sg=e.target.closest('.seg');if(!sg||e.button>0)return;sgD={sg,x:e.clientX,i:sgAt(sg,e.clientX),moved:false,id:e.pointerId}});
+$('#app').addEventListener('pointerdown',e=>{const sg=e.target.closest('.seg,.ps');if(!sg||e.button>0)return;sgD={sg,x:e.clientX,i:sgAt(sg,e.clientX),moved:false,id:e.pointerId}});
 $('#app').addEventListener('pointermove',e=>{if(!sgD||e.pointerId!==sgD.id)return;
  if(!sgD.moved&&Math.abs(e.clientX-sgD.x)<8)return;
  if(!sgD.moved){sgD.moved=true;sgD.sg.classList.add('drag');try{sgD.sg.setPointerCapture(e.pointerId)}catch(_){}}
- const g=sgD.sg.querySelector('.sg-ind'),r=sgD.sg.getBoundingClientRect(),w=(r.width-20)/4;if(g)g.style.transform=`translateX(${detent(Math.max(0,Math.min(3*(w+4),e.clientX-r.left-4-w/2)),w+4)}px)`;
+ const g=sgD.sg.querySelector('.sg-ind'),r=sgD.sg.getBoundingClientRect(),n=sgD.sg.querySelectorAll('button').length,w=(r.width-8-4*(n-1))/n;if(g)g.style.transform=`translateX(${detent(Math.max(0,Math.min((n-1)*(w+4),e.clientX-r.left-4-w/2)),w+4)}px)`;
  const i=sgAt(sgD.sg,e.clientX);if(i!==sgD.i||sgD.first===undefined){sgD.first=1;const bs=sgD.sg.querySelectorAll('button');if(i!==sgD.i){hap();tick(bs[i])}sgD.i=i;bs.forEach((b,k)=>b.classList.toggle('on',k===i))}});
 // (casse-v61) se cambia periodo la pillola non si sposta qui: render() rimette la barra vecchia nella pagina (e spostarla nel DOM ferma l'animazione), poi segInd() la fa scivolare
-function segVai(sg,i){sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));if(MODI[i]!==mode){mode=MODI[i];render();return}const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);segPrev=i}
+function segVai(sg,i){if(sg.classList.contains('ps')){psVai(i===1);return}sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));if(MODI[i]!==mode){mode=MODI[i];render();return}const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);segPrev=i}
 $('#app').addEventListener('pointerup',e=>{if(!sgD||e.pointerId!==sgD.id)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');
  if(d.moved){sgSkip=true;setTimeout(()=>sgSkip=false,400);segVai(d.sg,d.i)}});
-$('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,MODI.indexOf(mode))});
+$('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,d.sg.classList.contains('ps')?+spP:MODI.indexOf(mode))});
 const swDown=e=>{const c=e.target.closest('.sw-c');if(!c){if(!e.target.closest('.sw-del'))swClose();return}
  const w=c.parentNode;swClose(w);swD={w,c,x:e.clientX,y:e.clientY,o:w.classList.contains('open')?-92:0,on:false,id:e.pointerId,lx:e.clientX,lt:e.timeStamp,vx:0}};
 const swMove=e=>{if(!swD||e.pointerId!==swD.id)return;const dx=e.clientX-swD.x,dy=e.clientY-swD.y;
@@ -1656,7 +1659,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   save();render();const l=[...document.querySelectorAll(id==='addsf'?'.sp[data-t="sf"]':'.sp[data-t="so"]')].find(z=>+z.dataset.i===spL(id==='addsf'?'sf':'so').length-1);
   if(l){l.scrollIntoView({block:'center'});l.querySelector('input.l').focus({preventScroll:true})}return}
  if(d.bs){bsS=+d.bs;document.querySelectorAll('[data-bs]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});calc();return}
- if(d.ps){const P=d.ps==='1';if(P!==spP){spP=P;spEd='';render();const g=$('.ps .sg-ind');if(g&&!RM()){g.style.transform=segT(+!P);g.offsetWidth;g.style.transform=segT(+P)}}return}
+ if(d.ps){if(sgSkip){sgSkip=false;return}psVai(d.ps==='1');return}
  if(id==='ppdf'){ppdf();return}
  if(id==='bell'){$('#ntp')?ntChiudi():ntApri();return}
  if(d.nt){const N=ntf(),x=(d.nt[0]==='r'?N.rec:N.fare)[+d.nt.slice(1)];if(x)ntVai(x);return}
