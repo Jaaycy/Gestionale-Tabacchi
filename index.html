@@ -22,7 +22,7 @@
 var tbQ;try{var tbD=new Date(Date.now()-18e6);tbA=tbD.getFullYear()+'-'+(tbD.getMonth()+1)+'-'+tbD.getDate();var tbO=JSON.parse(localStorage.getItem('tabacchi.v1'));if(tbO&&tbO.av===tbA)tbQ=1}catch(e){}
 if(!navigator.webdriver&&!tbR)document.documentElement.classList.add('spl');if(tbQ)document.documentElement.classList.add('spq')</script>
 <style>
-:root{color-scheme:dark;--acc:#d9b673;--ink:#f1e9da;--mute:#b3ab99;--faint:#7d8197;--line:rgba(225,212,187,.10);--bg:#0c1a38;--card:rgba(225,212,187,.065);--cardS:#1b2843;--ok:#9fd3a9;--ko:#ef9a84;--hi:#fbf4e6;--hm:rgba(251,244,230,.74);--r:18px;--ease:cubic-bezier(.23,1,.32,1);--glass:0 0 0 1px rgba(225,212,187,.11) inset,0 1px 0 rgba(255,255,255,.14) inset,0 20px 40px -22px rgba(3,8,20,.75)}
+:root{color-scheme:dark;--acc:#d9b673;--ink:#f1e9da;--mute:#b3ab99;--faint:#7d8197;--line:rgba(225,212,187,.10);--card:rgba(225,212,187,.065);--cardS:#1b2843;--ok:#9fd3a9;--ko:#ef9a84;--hi:#fbf4e6;--hm:rgba(251,244,230,.74);--r:18px;--ease:cubic-bezier(.23,1,.32,1);--glass:0 0 0 1px rgba(225,212,187,.11) inset,0 1px 0 rgba(255,255,255,.14) inset,0 20px 40px -22px rgba(3,8,20,.75)}
 /* Tema Tabby (casse-v44): blu notte #0F2042, crema #E1D4BB, oro #C5A059, marrone #6F4E37. Vetro trasparente solo su totali, pulsanti e voce scelta; barra in basso marrone. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* casse-v46: lo sfondo arriva anche sotto la Dynamic Island / barra di stato (su iPhone gli elementi fissi con inset:0 si fermavano sotto la barra) */
@@ -38,9 +38,9 @@ main{display:flow-root;max-width:560px;margin:0 auto;padding:0 16px 24px;min-hei
 /* (casse-v52) entrata della pagina più corta e leggera (riquadri senza sfocatura: l'iPhone sposta un solo strato) */
 main.enter{animation:in .3s var(--ease)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
-h1{font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:22px 2px 14px;color:var(--ink)}
+h1{margin:22px 2px 14px;color:var(--ink)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+h2{margin:24px 6px 8px}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46px),var(--card);border:0;border-radius:var(--r);padding:2px 16px;box-shadow:var(--glass)}
 .pad{padding:14px 16px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);margin:0;width:100%}
@@ -102,7 +102,7 @@ h2{font-size:12.5px;margin:24px 6px 8px;color:var(--mute);font-weight:700;text-t
 .hs{font-size:14px;color:var(--mute);margin-top:4px}
 .ib svg{width:13px;height:13px;fill:currentColor;display:block}h2 .ib svg{width:12px;height:12px}
 /* pagina Spese */
-.sp{padding:12px 16px;border-bottom:1px solid var(--line)}
+.sp{border-bottom:1px solid var(--line)}
 .sp .row{padding:0;border:0}.sp .row input.l{font-weight:600}
 .opt{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center;justify-content:center}
 .pl{display:inline-flex;gap:2px;border-radius:999px;padding:3px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06)}
@@ -202,7 +202,7 @@ td+td{white-space:nowrap;padding-left:8px}td.v{font-size:14px;font-weight:600}td
 /* suggerimento sotto un campo (riga con classe nb, senza :has per i telefoni meno recenti): la riga sopra non ha linea, la linea di separazione va sotto il suggerimento */
 /* pallino «i»: tocca per mostrare o nascondere il suggerimento */
 .ib{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;padding:0;border-radius:50%;border:1.5px solid var(--mute);background:none;color:var(--mute);font:italic 700 12px/1 Georgia,"Times New Roman",serif;vertical-align:2px;text-transform:none;letter-spacing:0;transition:background .2s,color .2s,border-color .2s}
-.ib::after{content:"";position:absolute;inset:-11px}
+.ib::after{content:"";position:absolute}
 .ib[aria-expanded=true]{border-color:var(--acc);color:var(--acc);background:rgba(217,182,115,.14)}
 h2 .ib{width:18px;height:18px;font-size:11px;vertical-align:0}
 .tip{display:none}.tip.on{display:block}
@@ -214,7 +214,7 @@ h2 .ib{width:18px;height:18px;font-size:11px;vertical-align:0}
 .ts::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:50%;top:-40px;margin-left:-130px;background:radial-gradient(circle,rgba(255,226,170,.16),rgba(255,226,170,0) 62%);pointer-events:none}
 .ts::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 26%,rgba(255,255,255,0) 40%);pointer-events:none}
 .ts>*{position:relative;z-index:1}
-.ts .tl,.ts.hero .hl{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ecd09a}
+.ts .tl,.ts.hero .hl{display:block;color:#ecd09a}
 .ts .tv,.ts.hero .big{font-size:66px;font-weight:700;letter-spacing:-.045em;line-height:1;margin:12px 0 8px;color:var(--hi)}
 .ts .tv small,.ts.hero .big small{font-size:.42em;font-weight:500;letter-spacing:-.02em;color:var(--hm)}
 /* importi lunghi (es. totale dell'anno): numero un po' più piccolo, così sta su una riga */
@@ -222,12 +222,12 @@ h2 .ib{width:18px;height:18px;font-size:11px;vertical-align:0}
 .ts .tg2{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border-radius:14px;background:rgba(255,248,232,.05);box-shadow:0 0 0 1px rgba(255,248,232,.12) inset,0 1px 0 rgba(255,255,255,.14) inset}
 .ts .tb{padding:10px 6px;background:none;border:0}.ts .tb+.tb{border-left:1px solid rgba(251,244,230,.16)}
 .ts .tb span{display:block;font-size:12.5px;color:var(--hm)}.ts .tb b{font-size:19px;letter-spacing:-.01em;color:var(--hi)}.ts .tb b.neg{color:#f3b3a1}
-.ts .tr{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,244,230,.16);font-size:15px;color:var(--hm)}.ts .tr b{color:var(--hi)}
+.ts .tr{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,244,230,.16);font-size:15px;color:var(--hm)}.ts .tr b{color:var(--hi)}
 .ts{text-align:center}.ts .tb{text-align:center}.ts .tr{justify-content:center;gap:10px}
 .ts.hero{margin-bottom:14px}.ts .hs,.ts.hero .hs{color:var(--hm)}.ts .chip{background:rgba(255,248,232,.12);color:var(--hi)}.ts .chip.up{color:#bfe6c6}.ts .chip.dn{color:#f3b3a1}.ts .hq.ko{color:#f3b3a1}
 
 .ts.hero .hq{margin:2px 0 8px}
-.ts.ko{background:linear-gradient(155deg,rgba(239,154,132,.34),rgba(150,70,60,.26) 50%,rgba(90,40,40,.24));box-shadow:0 0 0 1px rgba(255,190,170,.30) inset,0 1.5px 0 rgba(255,255,255,.30) inset,0 22px 44px -22px rgba(10,10,25,.7)}
+.ts.ko{box-shadow:0 0 0 1px rgba(255,190,170,.30) inset,0 1.5px 0 rgba(255,255,255,.30) inset,0 22px 44px -22px rgba(10,10,25,.7)}
 .sg{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06)}
 .sg button{position:relative;z-index:0;font:inherit;font-size:14px;font-weight:600;padding:6px 11px;border:0;border-radius:999px;background:none;color:var(--mute);white-space:nowrap;transition:color .2s}
 .row input.bs{width:40%}
@@ -335,8 +335,8 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .hbr{padding:14px 16px 10px}
 .hr{margin:10px 0 12px}.hr:last-child{margin-bottom:4px}
 .hn{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}.hn b{font-weight:600;white-space:nowrap}
-.hb{display:flex;align-items:center;gap:8px;height:12px;margin:3px 0}.hb small{font-size:12px;color:var(--mute);white-space:nowrap}
-.hb i{display:block;height:100%;min-width:0;border-radius:4px;transform-origin:0 50%;animation:growx .7s var(--ease) both}
+.hb{display:flex;align-items:center;gap:8px}.hb small{color:var(--mute);white-space:nowrap}
+.hb i{display:block;min-width:0;border-radius:4px;transform-origin:0 50%;animation:growx .7s var(--ease) both}
 .hb .b1{background:linear-gradient(90deg,rgba(225,212,187,.25),rgba(225,212,187,.55) 70%,rgba(246,238,223,.9));box-shadow:inset 0 0 0 1px rgba(255,248,232,.35),inset 0 1px 0 rgba(255,255,255,.4)}.hb .b0{background:rgba(225,212,187,.08);box-shadow:inset 0 0 0 1px rgba(225,212,187,.18)}
 @keyframes growx{from{transform:scaleX(0)}}
 .hq{margin-top:8px;font-size:14px;font-weight:700}.hq.ok{color:var(--ok)}.hq.ko{color:var(--ko)}
@@ -353,8 +353,8 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .dv{padding:13px 0;border-bottom:1px solid var(--line)}.dv:last-child{border-bottom:0}
 .dn1{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}.dv.t .dn1>span:first-child{color:var(--acc);font-weight:750}
 .dn2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.dn2>div{min-width:0}
-.dn2 em{display:block;font-style:normal;font-size:12px;color:var(--mute)}.dn2 b{display:block;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15.5px}
-.dv.t .dn2 b{color:var(--acc);font-weight:750}.dn2 small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.dn2 em{display:block;font-style:normal;color:var(--mute)}.dn2 b{display:block;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15.5px}
+.dv.t .dn2 b{color:var(--acc);font-weight:750}.dn2 small{display:block;color:var(--mute);white-space:nowrap}
 .dn2>div+div{text-align:right}.dcf{margin:-2px 0 4px}
 .dbt{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:4px 0 12px;width:100%}.dbt+.dbt{margin-top:-2px}.rtab+.dbt{margin-top:22px}
 .mrow span small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.mrow b::after{content:'›';margin-left:8px;color:var(--acc);font-weight:600}
@@ -380,7 +380,7 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .tw td.z{color:var(--mute)}
 .ph small{display:block;font-size:11pt;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.ts{background:#fff!important;border:0!important;padding:0!important;text-align:left}.ts .big,.ts .tv{background:none!important;-webkit-text-fill-color:#000!important;color:#000}.ts.hero .hl,.ts.hero .hs{color:#444}.tip{display:block!important}.ib{display:none!important}:root{color-scheme:light;--ink:#000;--mute:#444;--line:#bbb;--bg:#fff;--card:#fff;--acc:#000}*{animation:none!important;box-shadow:none!important}body::before,body::after,.ts::before,.ts::after{display:none}.ts,.ts .tl,.ts.hero .hl,.ts .tb span,.ts .tb b,.ts .hs,.ts .tv small,.ts.hero .big small{color:#000!important}.ts .tg2{background:none}.ts{overflow:visible!important}.ts .tl,.ts.hero .hl{letter-spacing:.06em}.ts .tv,.ts.hero .big{font-size:26pt}.lg .s1{background:#000}.ts .chip{background:none}.card,.ts{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav,.noprint,#t{display:none!important}.ph{display:block;font-weight:700;font-size:20px;margin:0 0 10px}body{background:#fff;padding:0;font-size:12pt}.card{border:0;padding:0;background:#fff}h1{display:none}.hero{margin:0 0 10px}.big{font-size:22pt}.chip{background:none!important;padding:0}.ch .b1{fill:#000;stroke:none;filter:none}.ch .b0{stroke:none}.ch .b0,.lg .s0{fill:#bbb;background:#bbb}.ch .hit.sel{fill:transparent}.lg i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hb .b1{background:#000}.hb .b0{background:#bbb}.tw{overflow:visible;padding:0}.card.tw,.tw td:first-child{background:#fff}.tw table{font-size:8.5pt}.tw th{font-size:8pt;min-width:0}.tw th,.tw td{padding:3px 0 3px 6px}.tw td:first-child{position:static}h2{color:#000;margin:14pt 0 4pt;break-after:avoid;text-transform:none;letter-spacing:0;font-size:12pt}table{break-inside:avoid}}
+@media print{.ts{background:#fff!important;border:0!important;padding:0!important;text-align:left}.ts .big,.ts .tv{background:none!important;-webkit-text-fill-color:#000!important;color:#000}.ts.hero .hl,.ts.hero .hs{color:#444}.tip{display:block!important}.ib{display:none!important}:root{color-scheme:light;--ink:#000;--mute:#444;--line:#bbb;--card:#fff;--acc:#000}*{animation:none!important;box-shadow:none!important}body::before,body::after,.ts::before,.ts::after{display:none}.ts,.ts .tl,.ts.hero .hl,.ts .tb span,.ts .tb b,.ts .hs,.ts .tv small,.ts.hero .big small{color:#000!important}.ts .tg2{background:none}.ts{overflow:visible!important}.ts .tl,.ts.hero .hl{letter-spacing:.06em}.ts .tv,.ts.hero .big{font-size:26pt}.lg .s1{background:#000}.ts .chip{background:none}.card,.ts{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav,.noprint,#t{display:none!important}.ph{display:block;font-weight:700;font-size:20px;margin:0 0 10px}body{background:#fff;padding:0;font-size:12pt}.card{border:0;padding:0;background:#fff}h1{display:none}.hero{margin:0 0 10px}.big{font-size:22pt}.chip{background:none!important;padding:0}.ch .b1{fill:#000;stroke:none;filter:none}.ch .b0{stroke:none}.ch .b0,.lg .s0{fill:#bbb;background:#bbb}.ch .hit.sel{fill:transparent}.lg i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hb .b1{background:#000}.hb .b0{background:#bbb}.tw{overflow:visible;padding:0}.card.tw,.tw td:first-child{background:#fff}.tw table{font-size:8.5pt}.tw th{font-size:8pt;min-width:0}.tw th,.tw td{padding:3px 0 3px 6px}.tw td:first-child{position:static}h2{color:#000;margin:14pt 0 4pt;break-after:avoid;text-transform:none;letter-spacing:0;font-size:12pt}table{break-inside:avoid}}
 /* schermata d'avvio (casse-v44, annullo casse-v45): Tabby in Garamond, filetto oro, Sali e Tabacchi, gestionale di bottega; sotto, annullo oro timbrato a mano con la data di oggi a puntini. Scritta e timbro centrati insieme sullo schermo. Scritte già convertite in tracciati: niente font da scaricare */
 #spl{position:fixed;top:-150px;right:0;bottom:-150px;left:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 30% at 50% 47%,rgba(197,160,89,.16),transparent 70%),linear-gradient(180deg,#13264d 0%,#0c1a38 45%,#060d1e 100%);transition:opacity .45s ease}
 /* (casse-v50) foglia disegnata nella pagina: compare insieme al logo */
@@ -431,7 +431,7 @@ html.obon nav{opacity:0;pointer-events:none}html.obon body{overflow:hidden}
 #ob .card.lc{padding:2px 16px}
 #ob .lf.row{display:block;padding:10px 0 9px;gap:0}
 #ob .lf small{display:block;font-size:13px;color:var(--mute);margin-bottom:1px}
-#ob .lf input{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:600;padding:2px 0;outline:0;text-align:left;border-radius:6px}
+#ob .lf input{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:600;padding:2px 0;outline:0;border-radius:6px}
 #ob .lf input::placeholder{color:rgba(225,212,187,.28);font-weight:400}
 #ob .obr{display:flex;flex-wrap:wrap;gap:0 16px;border-bottom:1px solid var(--line)}#ob .obr>.lf{flex:1;min-width:0;border:0}
 #ob .card.lc>.obr:last-child{border-bottom:0}#ob .erm{text-align:center!important}#ob .obr>.erm{flex-basis:100%;order:9}
@@ -726,7 +726,6 @@ const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa
 function calc(){const q=$('#q');if(!q)return;
  const r=read(),tr=Object.values(r.rep).reduce((a,b)=>a+b,0),el=r.pos+r.sat,inc=r.c+el,d=Math.round((inc-tr)*100)/100;
  // stato: e = nessun importo inserito, ok = importi inseriti, ko = reparti oltre l'incassato (errore da controllare).
- // «Altro» non si mostra più (2026-11-22): i guadagni di tabacco, Brightstar e LisPoint hanno le loro schede
  const st=!r.c&&!r.pos&&!r.sat&&!Object.keys(r.rep).length?'e':d<0?'ko':'ok';
  const pop=lastQ!==null&&lastQ!==st?' pop':'';lastQ=st;
  const badge=st==='ko'?`<div class="qb ko${pop}"><i>!</i><div><span>Differenza</span><b>${eur(d)}</b><span class="qt">I reparti superano l'incassato di ${eur(-d)}: controlla gli importi copiati dal registratore e i contanti contati.</span></div></div>`
@@ -1249,7 +1248,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v90';
+const VER='casse-v91';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabby calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabby calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabby confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabby il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabby la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria di come sei messa col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabby conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabby dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabby non si aggiorna: cosa faccio?", "Apri Tabby con internet acceso, chiudila dal selettore delle app (scorri verso l'alto) e riaprila. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
