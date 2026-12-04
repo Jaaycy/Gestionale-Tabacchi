@@ -655,7 +655,7 @@ const chiuL=c=>Array.isArray(c)?c:c==null||c<0?[]:[c],chiuS=()=>chiuL(db.chiu);
 // dati di fine periodo (scelte di Jackie 04/12): si scrivono nel «giorno giusto» = ultimo giorno aperto del periodo
 // mese: distributore, LisPoint, UPS; settimana da mercoledì a martedì (estratto conto del Lotto): Aggio Gioco Lotto
 const giusto=k=>{for(let i=0,g=k;i<7;i++,g=addD(g,-1))if(!chiuS().includes(dK(g).getDay()))return g;return k};
-const mPrev=m=>{let y=+m.slice(0,4),n=+m.slice(5,7)-1;if(n<1){n=12;y--}return y+'-'+String(n).padStart(2,'0')},mFine=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0));
+const mFine=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0));
 const wIni=k=>addD(k,-((dK(k).getDay()+4)%7));
 const PER={ao:{w:1,f:['ao','eg']},lp:{w:0,f:['lp','lh']},ku:{w:0,f:['ku']},ds:{w:0,f:['dsv','dsa']}};
 const perDi=(k,w)=>{if(w){const a=wIni(k),b=addD(a,6);return {a,b,g:giusto(b)}}const m=k.slice(0,7),b=mFine(m);return {a:m+'-01',b,g:giusto(b)}};
@@ -698,7 +698,6 @@ function read(){const g=s=>num(($(s)||{}).value),rep={};
 // Ordine tabacco: 1 a settimana (Jackie), solo settimane passate. Un dato scritto anche 0 conta come fatto.
 let ntShow=false;
 const dK=k=>new Date(k+'T12:00'),addD=(k,n)=>{const d=dK(k);d.setDate(d.getDate()+n);return iso(d)},lun=k=>iso(rng('settimana',dK(k))[0]);
-const mNext=m=>{let y=+m.slice(0,4),n=+m.slice(5,7)+1;if(n>12){n=1;y++}return y+'-'+String(n).padStart(2,'0')};
 const mNome=d=>d.toLocaleDateString('it-IT',{month:'long'});
 function setL(a){const A=dK(a),B=dK(addD(a,6)),y=B.getFullYear()!==dK(todayK).getFullYear()?' '+B.getFullYear():'';
  return (A.getMonth()===B.getMonth()?`${A.getDate()}–${B.getDate()} ${mNome(B)}`:`${A.getDate()} ${mNome(A)} – ${B.getDate()} ${mNome(B)}`)+y}
@@ -1267,7 +1266,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v96';
+const VER='casse-v97';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1335,10 +1334,7 @@ function pgIn(els,dir,dx){els=els.length>1?pgVis(els):els;els.forEach(e=>{e.clas
 function pgPrima(M){const n={v:view,m:mode,a:+anchor,y:repY},o=pgK;pgK=n;if(!o||PGNO())return null;
  let anc=null,dir,dx=20;
  if(o.v!==n.v){if(SUB(o.v)||SUB(n.v)){dir=SUB(n.v)?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
- else if(n.v==='riepilogo'&&o.m!==n.m){anc='.seg';dir=Math.sign(MODI.indexOf(n.m)-MODI.indexOf(o.m))}
- else if(n.v==='riepilogo'&&o.a!==n.a){anc='.nav2';dir=Math.sign(n.a-o.a)}
  else if(n.v==='report'&&o.y!==n.y){anc='.nav2';dir=Math.sign(n.y-o.y)}
- else if(n.v==='dettaglio'&&o.a!==n.a){anc='.nav2';dir=Math.sign(n.a-o.a)}
  else return null;
  pgGhost(pgSotto(M,anc),dir,dx);return()=>pgIn(anc?pgSotto(M,anc):[M],dir,dx)}
 // (casse-v53) se la parte nuova è più corta, la pagina tiene l'altezza di prima finché il passaggio è finito; poi, se serve, risale morbida (niente salto in alto)
@@ -1364,8 +1360,12 @@ function rDiff(a,b,out){if(rFix(a,b))return;
 // (casse-v59) se un pezzo compare o sparisce (es. una nota in più in un mese), si confrontano i pezzi uguali dall'inizio e dalla fine:
 // girano solo le righe cambiate, il pezzo nuovo compare sfumando, e la pagina intera non gira più
 const rSame=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||x.className===y.className);
-function rAlign(ac,bc){if(ac.length===bc.length)return [ac.length,0];const m=Math.min(ac.length,bc.length);let i=0,j=0;while(i<m&&rSame(ac[i],bc[i]))i++;while(j<m-i&&rSame(ac[ac.length-1-j],bc[bc.length-1-j]))j++;return [i,j]}
-function rDiffKids(a,b,out){const ac=[...a.childNodes],bc=[...b.childNodes],[i,j]=rAlign(ac,bc);for(let k=0;k<i;k++)rDiff(ac[k],bc[k],out);for(let k=1;k<=j;k++)rDiff(ac[ac.length-k],bc[bc.length-k],out)}
+// (casse-v97) se il numero di pezzi cambia (es. Giorno → Mese) si accoppiano i pezzi uguali ovunque siano (sottosequenza comune più lunga):
+// così i riquadri che ci sono in tutte e due le pagine restano fermi e girano solo i numeri
+function rPair(ac,bc){if(ac.length===bc.length)return ac.map((x,k)=>[x,bc[k]]);const n=ac.length,m=bc.length,L=[];
+ for(let i=n;i>=0;i--){L[i]=new Uint16Array(m+1);if(i<n)for(let j=m-1;j>=0;j--)L[i][j]=rSame(ac[i],bc[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1])}
+ const P=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&rSame(ac[i],bc[j])){P.push([ac[i++],bc[j++]])}else if(j>=m||(i<n&&L[i+1][j]>=L[i][j+1]))P.push([ac[i++],null]);else P.push([null,bc[j++]])}return P}
+function rDiffKids(a,b,out){rPair([...a.childNodes],[...b.childNodes]).forEach(([x,y])=>{if(x&&y)rDiff(x,y,out)})}
 function morph(a,b){if(rFix(a,b))return;
  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
  if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
@@ -1375,33 +1375,37 @@ function morph(a,b){if(rFix(a,b))return;
  for(const at of [...b.attributes])if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
  morphKids(a,b)}
 let rIns=[];
-function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes],[i,j]=rAlign(ac,bc);
- for(let k=0;k<i;k++)morph(ac[k],bc[k]);for(let k=1;k<=j;k++)morph(ac[ac.length-k],bc[bc.length-k]);
- if(ac.length===bc.length)return;
- const ref=j?ac[ac.length-j]:null;for(let k=i;k<ac.length-j;k++)ac[k].remove();
- for(let k=i;k<bc.length-j;k++){a.insertBefore(bc[k],ref);if(bc[k].nodeType===1)rIns.push(bc[k])}}
+function morphKids(a,b){const P=rPair([...a.childNodes],[...b.childNodes]);
+ const V=P.map(([x,y])=>{if(x&&y){morph(x,y);return x.isConnected?x:y}if(x)x.remove();return null});
+ P.forEach(([x,y],k)=>{if(x)return;let r=null;for(let q=k+1;q<P.length&&!r;q++)r=V[q];a.insertBefore(y,r);if(y.nodeType===1)rIns.push(y)})}
 // a = contenitore vivo, b = nuovo contenuto (stesso tag, non ancora in pagina)
 function rollKids(a,b){if(RM()||!a.animate){morphKids(a,b);return}
  const ch=[];rDiffKids(a,b,ch);const set=new Set(ch.map(e=>rBlk(e,a)));
  if(a.id==='app'){set.delete(a);set.forEach(e=>{if(e.parentNode===a&&e.offsetHeight>400)set.delete(e)})}
  const T=[...set].filter(e=>e.isConnected&&![...set].some(o=>o!==e&&o.contains(e))).map(e=>({e,r:e.getBoundingClientRect(),c:e.cloneNode(true)}));
- rIns=[];morphKids(a,b);const dir=rollDir||1,anims=[],cl=[],rs=[];
+ const fl=e=>!e.closest('svg')||e.nodeName==='svg',R0=new Map();a.querySelectorAll('*').forEach(e=>{if(fl(e)){const r=e.getBoundingClientRect();if(r.height)R0.set(e,r.top)}});
+ rIns=[];morphKids(a,b);const dir=rollDir||1,anims=[],cl=[],rs=[],D=new Map(),F=[];
+ // (casse-v97) i pezzi rimasti ma spostati (es. compare l'avviso «Guadagno incompleto», un riquadro cambia altezza) scivolano al posto nuovo invece di saltare
+ const Dof=e=>{while(e&&e!==a){if(D.has(e))return D.get(e);e=e.parentNode}return 0};
+ a.querySelectorAll('*').forEach(e=>{if(!R0.has(e)||T.some(t=>t.e.contains(e)))return;const r=e.getBoundingClientRect();if(!r.height)return;
+  const pd=Dof(e.parentNode),d=R0.get(e)-r.top,dp=getComputedStyle(e).display;if(Math.abs(d-pd)<1||dp==='inline'||dp==='contents'||dp.startsWith('table'))return;D.set(e,d);F.push([e,d-pd])});
  rIns.forEach(e=>{if(e.isConnected)anims.push(e.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'}))});rIns=[];
  T.sort((x,y)=>x.r.top-y.r.top||x.r.left-y.r.left).forEach(({e,r,c},q)=>{if(!e.isConnected||!r.height)return;
   const p=e.parentNode;if(!p)return;if(getComputedStyle(e).display==='inline'){const d0=e.style.display;e.style.display='inline-block';c.style.display='inline-block';rs.push(()=>e.style.display=d0)}const n=e.getBoundingClientRect();
   c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.setAttribute('aria-hidden','true');
   Object.assign(c.style,{position:'absolute',left:'0px',top:'0px',margin:'0',width:r.width+'px',height:r.height+'px',boxSizing:'border-box',pointerEvents:'none',transition:'none'});
-  p.appendChild(c);const k=c.getBoundingClientRect();c.style.left=(r.left-k.left)+'px';c.style.top=(r.top-k.top)+'px';cl.push(c);
+  p.appendChild(c);const k=c.getBoundingClientRect();c.style.left=(r.left-k.left)+'px';c.style.top=(r.top-k.top-Dof(p))+'px';cl.push(c);
   const h=n.height||r.height,ho=r.height,o={duration:400,delay:Math.min(q,4)*20,easing:'cubic-bezier(.3,.9,.3,1)',fill:'both'};
   const up=dir>0;
   anims.push(c.animate([{transform:'translateY(0)',clipPath:'inset(0 -12px 0 -12px)',opacity:1},{opacity:.15,offset:.6},
    {transform:`translateY(${up?-ho:ho}px)`,clipPath:up?`inset(${ho}px -12px 0 -12px)`:`inset(0 -12px ${ho}px -12px)`,opacity:0}],o));
   anims.push(e.animate([{transform:`translateY(${up?h:-h}px)`,clipPath:up?`inset(0 -12px ${h}px -12px)`:`inset(${h}px -12px 0 -12px)`,opacity:0},{opacity:.85,offset:.5},
    {transform:'translateY(0)',clipPath:'inset(0 -12px 0 -12px)',opacity:1}],o))});
+ F.forEach(([e,d])=>anims.push(e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:400,easing:'cubic-bezier(.3,.9,.3,1)'})));
  if(!anims.length)return;
  let done=false;const fine=()=>{if(done)return;done=true;anims.forEach(x=>x.cancel());cl.forEach(x=>x.remove());rs.forEach(f=>f())};
  rolls.add(fine);Promise.all(anims.map(x=>x.finished)).then(()=>{rolls.delete(fine);fine()},()=>{})}
-function render(){if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&(view==='riepilogo'||view==='dettaglio')&&pgK&&pgK.v===view&&pgK.m===mode&&pgK.a!==+anchor&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=pgDopo&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
+function render(){if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&(view==='riepilogo'||view==='dettaglio')&&pgK&&pgK.v===view&&(pgK.m!==mode||pgK.a!==+anchor)&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=pgK.m!==mode?Math.sign(MODI.indexOf(mode)-MODI.indexOf(pgK.m))||1:Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=(pgDopo||mo)&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
  if(oldNav){const n=M.querySelector('.nav2');if(n&&n.querySelector('b')&&oldNav.querySelector('b')){oldNav.querySelector('b').innerHTML=n.querySelector('b').innerHTML;n.replaceWith(oldNav)}}
  if(oldSeg){const n=M.querySelector('.seg');if(n){oldSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));n.replaceWith(oldSeg)}}
  if(cRest){const tk=++cTok;setTimeout(()=>{if(tk===cTok)flushRest()},PGNO()?450:620)}
