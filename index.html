@@ -1501,7 +1501,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v110';
+const VER='casse-v111';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1605,13 +1605,14 @@ function pgGhost(els,dir,dx){els=pgVis(els);if(!els.length)return;const r=els[0]
 // (casse-v55) durante l'entrata niente sfocatura sotto i riquadri che si muovono (l'iPhone la ricalcolerebbe a ogni fotogramma)
 function pgIn(els,dir,dx){els=els.length>1?pgVis(els):els;els.forEach(e=>{e.classList.add('pga');setTimeout(()=>e.classList.remove('pga'),520)});els.forEach(e=>e.animate([{opacity:0,transform:`translateX(${dir*dx}px)`},{opacity:1,transform:'none'}],{duration:420,delay:80,easing:PGE,fill:'backwards'}))}
 // chiamata da render() prima di ridisegnare: decide se c'è un cambio da accompagnare e restituisce la funzione che fa entrare il nuovo
+let edgV=0; // 1 durante il cambio pagina chiesto dallo swipe indietro
 function pgPrima(M){const n={v:view,m:mode,a:+anchor,y:repY,s:impS},o=pgK;pgK=n;if(!o||PGNO())return null;
  let anc=null,dir,dx=20;
  if(n.v==='impostazioni'&&o.v===n.v&&o.s!==n.s){dir=n.s?1:-1;dx=44}
  else if(o.v!==n.v){if(SUB(o.v)||SUB(n.v)){dir=SUB(n.v)?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
  else if(n.v==='report'&&o.y!==n.y){anc='.nav2';dir=Math.sign(n.y-o.y)}
  else return null;
- pgGhost(pgSotto(M,anc),dir,dx);return()=>pgIn(anc?pgSotto(M,anc):[M],dir,dx)}
+ if(!edgV)pgGhost(pgSotto(M,anc),dir,dx);return()=>pgIn(anc?pgSotto(M,anc):[M],dir,dx)}
 // (casse-v53) se la parte nuova è più corta, la pagina tiene l'altezza di prima finché il passaggio è finito; poi, se serve, risale morbida (niente salto in alto)
 let pgT=0;
 function pgAltezza(M,h0){if(M.offsetHeight>=h0)return;clearTimeout(pgT);M.style.minHeight=h0+'px';
@@ -2093,14 +2094,21 @@ new MutationObserver(calPrep).observe($('#app'),{childList:true,subtree:true});
 // (casse-v77) Dettaglio e Report: scorrere dal bordo sinistro verso destra = «Torna al riepilogo» (la pagina segue il dito)
 // (casse-v77) importo delle spese largo quanto serve: il nome ha più spazio e non si taglia
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('.sp input[data-k=v]'))t.style.setProperty('--ch',Math.max(4,t.value.length))});
+// swipe dal bordo sinistro = indietro (Dettaglio, Report, voci di Impostazioni). casse-v111: la pagina segue il dito 1:1, senza sfocature mentre si muove;
+// lasciata oltre 1/3 dello schermo o con uno scatto veloce esce a destra dalla posizione in cui è, e la pagina di prima entra senza la copia fantasma (edgV)
 let edg=null;
-document.addEventListener('touchstart',e=>{const t=e.touches[0];edg=(view==='dettaglio'||view==='report'||view==='impostazioni'&&impS)&&e.touches.length===1&&t.clientX<30&&$('#back')&&!document.querySelector('.nscr')?{x:t.clientX,y:t.clientY,dx:0,on:0}:null},{passive:true});
-document.addEventListener('touchmove',e=>{if(!edg)return;const t=e.touches[0],dx=t.clientX-edg.x,dy=t.clientY-edg.y;
- if(!edg.on){if(Math.abs(dy)>10&&Math.abs(dy)>dx){edg=null;return}if(dx<10)return;edg.on=1}
- edg.dx=Math.max(0,dx);if(!RM())$('#app').style.transform=`translateX(${(edg.dx*.6).toFixed(1)}px)`},{passive:true});
-function edgFine(){if(!edg)return;const go=edg.on&&edg.dx>90,a=$('#app');edg=null;
- if(go){a.style.transform='';hap();$('#back').click();return}
- if(!a.style.transform)return;a.style.transition='transform .35s var(--ease)';a.style.transform='';setTimeout(()=>a.style.transition='',360)}
+document.addEventListener('touchstart',e=>{const t=e.touches[0];edg=(view==='dettaglio'||view==='report'||view==='impostazioni'&&impS)&&e.touches.length===1&&t.clientX<30&&$('#back')&&!document.querySelector('.nscr')?{x:t.clientX,y:t.clientY,dx:0,on:0,t:e.timeStamp,v:0}:null},{passive:true});
+document.addEventListener('touchmove',e=>{if(!edg)return;const t=e.touches[0];
+ if(!edg.on){const dx=t.clientX-edg.x,dy=t.clientY-edg.y;if(Math.abs(dy)>10&&Math.abs(dy)>dx){edg=null;return}if(dx<10)return;edg.on=1;edg.x=t.clientX;if(!RM())$('#app').classList.add('pga')}
+ if(e.cancelable)e.preventDefault(); // mentre il dito va di lato la pagina non scorre in su e in giù
+ const x=Math.max(0,t.clientX-edg.x),dt=e.timeStamp-edg.t;if(dt>0){edg.v=edg.v*.3+(x-edg.dx)/dt*.7;edg.t=e.timeStamp}edg.dx=x;
+ if(!RM())$('#app').style.transform=`translate3d(${x}px,0,0)`},{passive:false});
+function edgFine(){if(!edg)return;const{on,dx:x,v}=edg,a=$('#app');edg=null;if(!on)return;
+ const go=x>innerWidth/3||x>30&&v>.45,pulisci=()=>{a.style.transition=a.style.transform=a.style.opacity='';a.classList.remove('pga')};
+ if(go){hap();const back=()=>{pulisci();edgV=1;$('#back').click();edgV=0};if(RM()||!a.style.transform){back();return}
+  const T=Math.round(Math.max(110,Math.min(240,(innerWidth-x)/Math.max(v,1.4))));
+  a.style.transition=`transform ${T}ms cubic-bezier(.2,.7,.3,1),opacity ${T}ms linear`;a.style.transform=`translate3d(${innerWidth}px,0,0)`;a.style.opacity='0';setTimeout(back,T);return}
+ if(!a.style.transform){pulisci();return}a.style.transition='transform .26s cubic-bezier(.2,.8,.3,1)';a.style.transform='translate3d(0,0,0)';setTimeout(pulisci,270)}
 document.addEventListener('touchend',edgFine);document.addEventListener('touchcancel',edgFine);
 // casse-v61: pillole piccole (.pl/.sg) che scivolano con rimbalzo: ricorda la scelta vecchia al tocco, poi anima la nuova (anche dopo una conferma)
 let plP=null;const plG=()=>[...document.querySelectorAll('.pl,.sg')];
