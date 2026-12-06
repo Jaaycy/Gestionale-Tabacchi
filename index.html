@@ -550,8 +550,30 @@ html.spl .mnc,html.obon .mnc,body:has(.nscr) .mnc,body:has(.dlg) .mnc,body:has(#
 .mns .no{color:var(--ink);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .mns .si{color:#1b2843;background:linear-gradient(180deg,rgba(214,176,104,.95),rgba(197,160,89,.85));box-shadow:0 0 0 1px rgba(255,236,190,.4) inset,0 1.5px 0 rgba(255,255,255,.45) inset}
 body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+/* (casse-v99) Condividi che sboccia, tendina dei fornitori, finestra con la ✕ */
+.bl{display:flex;justify-content:space-between;padding:0 4px;height:0;transition:height .38s var(--ease)}
+.bl .bb{display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;padding:0;border:0;background:none;font:600 11.5px/1.1 ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--acc);opacity:0;transform:translate(var(--d),-46px) scale(.3);transition:transform .52s cubic-bezier(.34,1.4,.55,1),opacity .18s;-webkit-tap-highlight-color:transparent}
+.bl .bb i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#f3e7cf;background:linear-gradient(180deg,#8a5f3f,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,236,200,.35),inset 0 0 0 1px rgba(255,236,200,.12),0 8px 18px -8px rgba(0,0,0,.7);transition:transform .14s var(--ease)}
+.bl .bb:active i{transform:scale(.9)}
+.bl .bb svg{width:21px;height:21px}
+.lsg.op+.bl{height:78px}
+.lsg.op+.bl .bb{opacity:1;transform:none}
+.lsg.op .lsh{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.mfd{border-radius:14px;background:rgba(225,212,187,.07);border:1px solid rgba(225,212,187,.14);margin-bottom:10px;overflow:hidden}
+.mfd .h{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;background:none;font:inherit;font-size:16px;color:var(--mute);text-align:left;-webkit-tap-highlight-color:transparent}
+.mfd .h b{flex:1;min-width:0;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mfd .h svg{flex:none;width:16px;height:16px;color:var(--acc);transform:rotate(90deg);transition:transform .28s var(--ease)}
+.mfd .h[aria-expanded=true] svg{transform:rotate(-90deg)}
+.mfd .cl>div{max-height:236px;overflow-y:auto}
+.mfd .o{position:relative;display:block;width:100%;padding:11px 14px 11px 40px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.mfd .o:active{background:rgba(225,212,187,.06)}
+.mfd .o.on{color:#ecd09a;font-weight:600}
+.mfd .o.on::before{content:"";position:absolute;left:17px;top:50%;width:9px;height:5px;margin-top:-4px;border:2px solid #d9b673;border-top:0;border-right:0;transform:rotate(-45deg)}
+.dlg .bx{position:relative}
+.dlg button.x{position:absolute;right:12px;top:12px;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.dlg button.x svg{width:14px;height:14px}
 @media print{.mnc,.mns{display:none!important}body{padding:0}}
-@media (prefers-reduced-motion:reduce){.mnc,.mnc>*,.lsi,.lsc,.lsn{transition:none}}
+@media (prefers-reduced-motion:reduce){.mnc,.mnc>*,.lsi,.lsc,.lsn,.bl,.bl .bb,.mfd .h svg{transition:none}}
 </style>
 </head>
 <body>
@@ -659,7 +681,7 @@ const IC_DEL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
  IC_INF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d9b673" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v.01M12 11v6"/></svg>';
 function ask(o){if(window.__nd)return Promise.resolve(o.no===false?(alert(o.t+(o.m?'\n\n'+o.m:'')),true):confirm(o.t+(o.m?'\n\n'+o.m:'')));// solo per i test automatici
  return new Promise(res=>{const d=document.createElement('div');d.className='dlg';const one=o.no===false;
- d.innerHTML=`<div class="bx" role="alertdialog" aria-modal="true"><div class="ic${o.danger?'':' i'}">${o.danger?IC_DEL:IC_INF}</div><h3>${esc(o.t)}</h3>${o.m?`<p>${esc(o.m).replace(/\n/g,'<br>')}</p>`:''}<div class="bt${one?' one':''}">${one?'':`<button type="button" class="no">${esc(o.no||'Annulla')}</button>`}<button type="button" class="si${o.danger?'':' b'}">${esc(o.ok||'OK')}</button></div></div>`;
+ d.innerHTML=`<div class="bx" role="alertdialog" aria-modal="true">${o.x?'<button type="button" class="no x" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}<div class="ic${o.danger?'':' i'}">${o.danger?IC_DEL:IC_INF}</div><h3>${esc(o.t)}</h3>${o.m?`<p>${esc(o.m).replace(/\n/g,'<br>')}</p>`:''}<div class="bt${one?' one':''}">${one?'':`<button type="button" class="no">${esc(o.no||'Annulla')}</button>`}<button type="button" class="si${o.danger?'':' b'}">${esc(o.ok||'OK')}</button></div></div>`;
  let done=false;const end=v=>{if(done)return;done=true;if(v&&o.danger)hap();d.classList.add('out');setTimeout(()=>d.remove(),200);document.removeEventListener('keydown',kd);res(v)};
  const kd=e=>{if(e.key==='Escape')end(one);else if(e.key==='Enter')end(true)};
  d.addEventListener('click',e=>{if(e.target.closest('.si'))end(true);else if(e.target.closest('.no')||e.target===d)end(one)});
@@ -1201,7 +1223,7 @@ const lsDi=f=>(db.ls||[]).filter(x=>x.f===f);
 const LSP=new Map();// prodotti spuntati che stanno per sparire (tocco di nuovo = annulla)
 function lsIn(){const F=db.fo||[],L=db.ls||[];
  if(!F.length)return '<p class="lse">Prima aggiungi i fornitori da cui compri: ognuno avrà la sua lista.</p><button type="button" class="addr" id="lsgo"><i>+</i>Aggiungi un fornitore</button>';
- return F.map(f=>{const I=lsDi(f);return `<div class="lsg"><h3>${esc(f)}${I.length?`<small>${I.length} ${I.length===1?'prodotto':'prodotti'}</small>`:''}</h3>${I.length?`<button type="button" class="lsh" data-lsh="${esc(f)}">${SHI}Condividi</button>`:''}</div>`
+ return F.map(f=>{const I=lsDi(f),o=I.length&&LSO===f;return `<div class="lsg${o?' op':''}" data-g="${esc(f)}"><h3>${esc(f)}${I.length?`<small>${I.length} ${I.length===1?'prodotto':'prodotti'}</small>`:''}</h3>${I.length?`<button type="button" class="lsh" data-lsh="${esc(f)}" aria-expanded="${!!o}">${o?XI+'Chiudi':SHI+'Condividi'}</button>`:''}</div>${I.length?`<div class="bl"${o?'':' inert'}>${LSV.map(([k,t,ic],i)=>`<button type="button" class="bb" data-lsv="${k}" data-f="${esc(f)}" style="--d:${(3-i)*82+40}px;transition-delay:${(3-i)*40}ms"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></i>${t}</button>`).join('')}</div>`:''}`
   +I.map(x=>`<div class="lsi${LSP.has(x)?' via':''}"><button type="button" class="lsc" data-lsk="${L.indexOf(x)}" aria-label="Ordinato: ${esc(x.n)}" aria-pressed="${LSP.has(x)}"></button><span class="lsn">${esc(x.n)}${x.t?`<small>${esc(x.t)}</small>`:''}</span></div>`).join('')
   +`<button type="button" class="addr" data-lsa="${esc(f)}"><i>+</i>Aggiungi</button>`}).join('')}
 function rLs(){const c=$('#lsec');if(c)c.innerHTML=lsIn();document.querySelectorAll('[data-fo]').forEach(i=>{const k=lsDi(i.dataset.fo).length,c=i.parentNode.querySelector('.fcn');if(c)c.textContent=k?k+' da ordinare':''})}
@@ -1214,11 +1236,26 @@ function lsSpunta(b){const L=db.ls||[],x=L[+b.dataset.lsk],r=b.closest('.lsi');i
  LSP.set(x,setTimeout(()=>{LSP.delete(x);const i=(db.ls||[]).indexOf(x);if(i<0)return;db.ls.splice(i,1);save();
   const rr=r.isConnected?r:null;
   if(rr&&!RM()){rr.style.height=rr.offsetHeight+'px';void rr.offsetHeight;rr.classList.add('gone');rr.style.height='0px';setTimeout(rLs,300)}else rLs()},1100))}
+// (casse-v99) «Condividi» sboccia in 4 bollicine: WhatsApp, Messaggi, Mail aprono l'app con il testo pronto, Altro la finestra del telefono
+const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const LSV=[['wa','WhatsApp','<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.6 20.4l4.2-1.1A8.5 8.5 0 1 0 12 3.5z"/>'],['sm','Messaggi','<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/>'],['ml','Mail','<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.8 7l8.2 6.2L20.2 7"/>'],['al','Altro','<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>']];
+let LSO=null;// fornitore con le bollicine aperte (non salvato)
+function lsApri(f){LSO=LSO===f?null:f;document.querySelectorAll('.lsg[data-g]').forEach(g=>{const o=g.dataset.g===LSO,b=g.querySelector('.lsh'),bl=g.nextElementSibling;g.classList.toggle('op',o);
+ if(b){b.innerHTML=o?XI+'Chiudi':SHI+'Condividi';b.setAttribute('aria-expanded',o)}if(bl&&bl.classList.contains('bl'))bl.inert=!o})}
+const lsUrl=u=>{if(window.__lsu)window.__lsu(u);else location.href=u};// __lsu solo per i test automatici
+async function lsVia(k,f){if(LSO===f)lsApri(f);if(k==='al'){await lsShare(f);return}
+ const t=encodeURIComponent(lsTxt(f)),u=k==='wa'?'whatsapp://send?text='+t:k==='sm'?'sms:'+(/iPhone|iPad|Macintosh/.test(navigator.userAgent)?'&':'?')+'body='+t:'mailto:?subject='+encodeURIComponent('Ordine per '+f)+'&body='+t;
+ // l'app si è aperta se Tabetto è finito in secondo piano: al ritorno chiede se svuotare la lista; con WhatsApp mancante resta in primo piano
+ let via=0,bl=0;const fine=()=>{document.removeEventListener('visibilitychange',vh);removeEventListener('blur',bh);clearTimeout(tm)},
+  vh=()=>{if(document.visibilityState==='hidden')via=1;else if(via){fine();lsChiedi(f)}},bh=()=>{bl=1},
+  tm=setTimeout(()=>{if(via)return;fine();if(k==='wa'&&!bl)ask({t:'WhatsApp non è installato',m:'Su questo telefono non trovo WhatsApp. Puoi mandare la lista con Messaggi, Mail o «Altro».',ok:'Chiudi',no:false,x:1})},1500);
+ document.addEventListener('visibilitychange',vh);addEventListener('blur',bh);lsUrl(u)}
+async function lsChiedi(f){if(lsDi(f).length&&await ask({t:'Hai mandato l\'ordine?',m:'Svuoto la lista di «'+f+'»?',ok:'Svuota',no:'Lascia'})){db.ls=(db.ls||[]).filter(x=>x.f!==f);LSO=null;save();rLs();toast('Lista svuotata')}}
 const lsTxt=f=>`Da ordinare a ${f} · ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}\n\n`+lsDi(f).map(x=>'• '+x.n+(x.t?' ('+x.t+')':'')).join('\n');
 async function lsShare(f){const t=lsTxt(f);let ok=false;
  if(navigator.share){try{await navigator.share({text:t});ok=true}catch(e){if(e.name==='AbortError')return}}
  if(!ok){try{await navigator.clipboard.writeText(t);toast('Lista copiata: incollala dove vuoi')}catch(_){await info('Lista per '+f,t)}}
- if(lsDi(f).length&&await ask({t:'Hai mandato l\'ordine?',m:'Svuoto la lista di «'+f+'»?',ok:'Svuota',no:'Lascia'})){db.ls=(db.ls||[]).filter(x=>x.f!==f);save();rLs();toast('Lista svuotata')}}
+ await lsChiedi(f)}
 function foAdd(){const i=$('#fn'),n=(i.value||'').trim();if(!n){campoErr(i,'Scrivi il nome del fornitore');return}
  if((db.fo||[]).some(x=>x.toLowerCase()===n.toLowerCase())){campoErr(i,'Questo fornitore c\'è già');return}
  (db.fo||(db.fo=[])).push(n);if(!save())return;hap();render();toast('Fornitore aggiunto')}
@@ -1358,7 +1395,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v98';
+const VER='casse-v99';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1745,7 +1782,8 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   b.parentNode.querySelectorAll('button').forEach(y=>{y.classList.toggle('on',y===b);y.setAttribute('aria-pressed',y===b)});const st=sp.querySelector('.spt span');if(st)st.textContent=spB(sp.dataset.t,x);save();$('#sph').innerHTML=spHero();return}
  if(d.or!==undefined){ofRead();const l=ordR();of.r=d.or==='-1'?null:l[+d.or];$('#ordf').innerHTML=ordForm();return}
  if(d.lsk!==undefined){lsSpunta(b);return}
- if(d.lsh!==undefined){lsShare(d.lsh);return}
+ if(d.lsh!==undefined){lsApri(d.lsh);return}
+ if(d.lsv!==undefined){lsVia(d.lsv,d.f);return}
  if(d.lsa!==undefined){mnApri(d.lsa);return}
  if(id==='lsgo'){view='impostazioni';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render();foVai();return}
  if(id==='fadd'){foAdd();return}
@@ -1855,7 +1893,7 @@ MN.addEventListener('pointercancel',()=>{if(!mnD)return;mnD=null;MN.classList.re
 MN.addEventListener('click',()=>{if(MN._skip){MN._skip=0;return}if(MN.classList.contains('nas'))mnSalva(false);else mnApri()});
 const mnIn=()=>{const F=db.fo||[];
  if(!F.length)return '<h3 id="mnh">Cosa manca?</h3><p class="s">Prima aggiungi i fornitori da cui compri: ognuno avrà la sua lista.</p><div class="bt"><button type="button" class="b no" data-mn="x">Chiudi</button><button type="button" class="b si" data-mn="fo">Aggiungi fornitori</button></div>';
- return `<h3 id="mnh">Cosa manca?</h3><p class="s">Finisce nella lista del fornitore</p><div class="mnf">${pl(F.map(n=>[esc(n),esc(n)]),esc(mnF),'mf')}</div>
+ return `<h3 id="mnh">Cosa manca?</h3><p class="s">Finisce nella lista del fornitore</p><div class="mfd"><button type="button" class="h" data-mn="fd" aria-expanded="false" aria-controls="mfl">Fornitore <b id="mfn">${esc(mnF)}</b>${ARR}</button><div class="cl" id="mfl" inert><div>${F.map(n=>`<button type="button" class="o${n===mnF?' on':''}" data-mf="${esc(n)}" aria-pressed="${n===mnF}">${esc(n)}</button>`).join('')}</div></div></div>
  <label class="row"><input class="l" id="mnp" placeholder="Prodotto" maxlength="80" enterkeyhint="next" autocomplete="off" aria-label="Prodotto"></label>
  <label class="row"><input class="l nt" id="mnt" placeholder="Nota (facoltativa)" maxlength="80" enterkeyhint="done" autocomplete="off" aria-label="Nota"></label>
  <p class="ok" id="mnok" aria-live="polite"></p><div class="bt"><button type="button" class="b no" data-mn="x">Chiudi</button><button type="button" class="b si" data-mn="ok">Aggiungi alla lista</button></div>`};
@@ -1864,12 +1902,14 @@ function mnApri(f){if($('#mns'))return;const F=db.fo||[];if(f)mnF=f;if(!F.includ
  const p=$('#mns');dropIn(p,f?{left:innerWidth/2-20,top:p.getBoundingClientRect().bottom,width:40,height:40}:B,26);const i=$('#mnp');if(i)i.focus({preventScroll:true})}
 function mnChiudi(fast){const p=$('#mns');if(!p)return;const a=document.activeElement;if(a&&p.contains(a))a.blur();scrimVia(document.querySelector('.nscr.mn:not(.via)'),fast);p.id='';p.style.pointerEvents='none';
  if(fast)p.remove();else dropOut(p,MN.classList.contains('nas')?null:ntB(MN),26,()=>p.remove())}
+function mnFd(on){const h=document.querySelector('#mns [data-mn="fd"]'),c=$('#mfl');if(!h||!c)return;h.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on}
 function mnAdd(){const i=$('#mnp'),n=i.value.trim(),t=$('#mnt').value.trim();if(!n){campoErr(i,'Scrivi cosa manca');i.focus({preventScroll:true});return}
  if(!mnF)return;(db.ls||(db.ls=[])).push(t?{f:mnF,n,t}:{f:mnF,n});if(!save())return;hap();i.value='';$('#mnt').value='';$('#mnok').textContent='Aggiunto a '+mnF+': '+n;i.focus({preventScroll:true});rLs()}
 // porta a Impostazioni › Fornitori con il cursore sul nome nuovo
 function foVai(){const h=$('#hfo'),i=$('#fn');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70});if(i)i.focus({preventScroll:true})}
 document.addEventListener('click',async e=>{const p=e.target.closest('#mns');if(!p)return;const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mf!==undefined){mnF=b.dataset.mf;p.querySelectorAll('[data-mf]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});const i=$('#mnp');if(i)i.focus({preventScroll:true});return}
+ if(b.dataset.mf!==undefined){mnF=b.dataset.mf;p.querySelectorAll('[data-mf]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('#mfn').textContent=mnF;mnFd(false);const i=$('#mnp');if(i)i.focus({preventScroll:true});return}
+ if(b.dataset.mn==='fd'){mnFd(b.getAttribute('aria-expanded')!=='true');return}
  const m=b.dataset.mn;if(m==='x')mnChiudi();else if(m==='ok')mnAdd();
  else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'){if(!(await lascia()))return;view='impostazioni';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
