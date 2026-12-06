@@ -130,11 +130,28 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .sw{position:relative;overflow:hidden;margin:0 -16px;border-bottom:1px solid var(--line)}
 .sw-c>.sp,.sw-c>.row{border-bottom:0}
 .sw-c>.row{padding-left:16px;padding-right:16px}
-.sw-c{position:relative;z-index:1;background:transparent;touch-action:pan-y;transition:transform .42s cubic-bezier(.3,1.3,.5,1)}
-.sw.drag .sw-c{transition:none;will-change:transform}
-/* mentre scorre la riga diventa piena, così il pulsante Elimina sotto non si vede attraverso il vetro */
-.sw.drag .sw-c,.sw.open .sw-c,.sw.full .sw-c,.sw.gone .sw-c{background:var(--cardS)}
-.sw-del{position:absolute;top:0;right:0;bottom:0;width:92px;border:0;font:inherit;font-weight:700;color:#fff;background:linear-gradient(180deg,#e98a74,#c95e4a);display:flex;align-items:center;justify-content:center}
+.sw-c{position:relative;z-index:1}
+.sw.gone{transition:height .3s var(--ease),opacity .3s var(--ease);opacity:0}
+/* (casse-v104) tieni premuto per eliminare: riempimento cuoio lineare in 1 s (è il tempo che passa), se lasci prima torna indietro veloce */
+.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hdb{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:5px 0 4px;padding:0 14px;border:1px solid rgba(225,212,187,.16);border-radius:99px;background:rgba(225,212,187,.06);color:var(--mute);font:inherit;font-size:15px;font-weight:600}
+.hdb svg,.hdx svg{position:relative;width:17px;height:17px;margin:0;flex:none}
+.hdb span{position:relative}
+.hdb::before,.sw.hdr::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#8a5f3f,#6f4e37);transform:scaleX(0);transform-origin:left;transition:transform .22s cubic-bezier(.23,1,.32,1);pointer-events:none}
+.hdb.on::before,.sw.hdr.on::before{transform:none;transition:transform 1s linear}
+.hdb.on{color:#f3e7cf}
+.hdx{position:absolute;right:12px;top:50%;z-index:2;display:grid;place-items:center;width:30px;height:30px;margin-top:-15px;padding:0;border:0;border-radius:50%;color:var(--mute);background:rgba(225,212,187,.07);box-shadow:inset 0 0 0 1px rgba(225,212,187,.14)}
+.hdx::after{content:"";position:absolute;inset:-7px}
+.sw.hdr .sw-c>.row,.sw.hdr .it,.sw.hdr .sp>.row,.sw.hdr .spm{padding-right:54px}
+.hdl{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 54px;text-align:center;color:#f3e7cf;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s}
+.sw-c{transition:opacity .15s}
+.sw.hdr.on .sw-c{opacity:0}
+.sw.hdr.on .hdl{opacity:1;transition-delay:.1s}
+.sw.hdr.on .hdx{color:#f3e7cf;background:rgba(0,0,0,.18);box-shadow:none}
+/* un leggero tremolio nell'ultimo quarto di secondo */
+.hdb.on,.sw.hdr.on .hdl{animation:hdt .25s .75s linear}
+@keyframes hdt{20%{translate:-1px}40%{translate:1.2px}60%{translate:-1.2px}80%{translate:1px}}
+@media (prefers-reduced-motion:reduce){.hdb.on,.sw.hdr.on .hdl{animation:none}}
 .om .row{padding:7px 0;border:0}.om .row span{color:var(--mute);font-size:15px}
 .badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(217,182,115,.15);color:var(--acc);white-space:nowrap}
 .badge.g{background:rgba(179,171,153,.15);color:var(--mute)}.badge.a{background:rgba(159,211,169,.14);color:var(--ok)}
@@ -144,10 +161,6 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .newr .agp{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
 .newr .agp input{width:64px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:5px}
 
-/* (casse-v58) il rosso è sempre largo quanto la riga, dietro: la riga che scorre lo scopre esattamente fino al dito, senza buchi né allargamenti a scatti */
-.sw-del::before{content:"";position:absolute;top:0;bottom:0;right:100%;width:600px;background:inherit;pointer-events:none}
-.sw.gone{transition:height .3s var(--ease),opacity .3s var(--ease);opacity:0}
-.sw.gone .sw-c{transition:transform .2s var(--ease)}
 .dlg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(4,9,22,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s}
 .dlg.on{opacity:1}.dlg.out{opacity:0;pointer-events:none}
 .dlg .bx{width:100%;max-width:330px;border-radius:26px;padding:22px 20px 16px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(18,32,64,.95);border:1px solid rgba(225,212,187,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -20px rgba(0,0,0,.9);transform:scale(.92);transition:transform .28s cubic-bezier(.3,1.35,.5,1)}
@@ -179,7 +192,6 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .orow.ed{background:rgba(217,182,115,.09)}
 .of+h3.mm{border-top:1px solid var(--line);margin:0 -16px;padding:12px 16px 6px}
 .onone{text-align:center;color:var(--mute);font-size:13.5px;margin:0 -16px;padding:14px 0;border-top:1px solid var(--line)}
-.sw:not(.drag):not(.open):not(.full):not(.gone) .sw-del{visibility:hidden}
 .chip{display:inline-block;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(179,171,153,.14);color:var(--ink);margin-right:4px}
 .chip.up{background:rgba(159,211,169,.15);color:var(--ok)}.chip.dn{background:rgba(239,154,132,.15);color:var(--ko)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -799,12 +811,12 @@ function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Se
   if(Z.size)for(let p=perDi([...Z].sort()[0],w);p.a<PT.a;p=perDi(addD(p.b,1),w))if(!Z.has(p.a))rec.push({k,a:p.a,b:p.b,g:p.g,t,s:lab(p)});
   if(!Z.has(PT.a))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
  per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(svOn('ds'))per('ds','Distributore 24/7');
- // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta con lo swipe torna dopo 7 giorni
+ // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
  const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
- // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte con lo swipe non tornano
+ // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
  const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuS().includes(dK(g).getDay())&&!X.includes(g)){const l=dK(g).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
  return {rec,fare}}
-function ntPanel(N){const it=(x,c,i)=>x.k==='bk'?sw('nt:bk',it0(x,c,i)):x.k==='cm'?sw('nt:cm:'+x.a,it0(x,c,i)):it0(x,c,i),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
+function ntPanel(N){const it=(x,c,i)=>x.k==='bk'?sw('nt:bk',it0(x,c,i),1):x.k==='cm'?sw('nt:cm:'+x.a,it0(x,c,i),1):it0(x,c,i),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
  if(!N.rec.length&&!N.fare.length)return '<div class="ntf noprint" id="ntp"><p class="nt0">Tutto a posto: niente da copiare ✓</p></div>';
  return `<div class="ntf noprint" id="ntp">${N.rec.length?'<h3 class="r">Da recuperare</h3>'+N.rec.map((x,i)=>it(x,'r',i)).join(''):''}${N.fare.length?'<h3 class="g">Da fare</h3>'+N.fare.map((x,i)=>it(x,'g',i)).join(''):''}</div>`}
 // Riepilogo: avviso se nel periodo mostrato manca un dato passato (solo settimana, mese, anno)
@@ -1214,7 +1226,7 @@ function ordForm(){const l=ordR(),cur=of.r==null?-1:l.indexOf(of.r);
  <div class="lbl">Reparto</div><div class="opt">${pl([[-1,'Tabacco'],...l.map((n,k)=>[k,esc(n)])],cur,'or')}</div>
  ${of.r!=null?`<div class="opt">${pl([[0,'IVA compresa'],[1,'Senza IVA']],of.s?1:0,'os')}</div>`:''}
  <p class="opv" id="opv">${opv()}</p>
- <div class="bts">${of.e>=0?'<button type="button" class="addr g" id="ocan">Annulla</button><button type="button" class="addr" id="oadd">Salva modifiche</button>':'<button type="button" class="addr" id="oadd"><i>+</i>Aggiungi ordine</button>'}</div></div>`}
+ <div class="bts">${of.e>=0?'<button type="button" class="addr g" id="ocan">Annulla</button><button type="button" class="addr" id="oadd">Salva modifiche</button>':'<button type="button" class="addr" id="oadd"><i>+</i>Aggiungi ordine</button>'}</div>${of.e>=0?hdB('or:'+of.e):''}</div>`}
 function ordList(){const L=(db.ord||[]).map((o,i)=>[o,i]).sort((x,y)=>y[0].d.localeCompare(x[0].d)||y[1]-x[1]);if(!L.length)return '<p class="onone">Nessun ordine</p>';let mm='',h='';
  for(const[o,i]of L){const m=o.d.slice(0,7);if(m!==mm){mm=m;const t=new Date(o.d+'T12:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});h+=`<h3 class="mm">${t[0].toUpperCase()+t.slice(1)}</h3>`}
   const rn=o.r==null?'Tabacco':o.r,dt=new Date(o.d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
@@ -1278,7 +1290,7 @@ function foAdd(){const i=$('#fn'),n=(i.value||'').trim();if(!n){campoErr(i,'Scri
  if((db.fo||[]).some(x=>x.toLowerCase()===n.toLowerCase())){campoErr(i,'Questo fornitore c\'è già');return}
  (db.fo||(db.fo=[])).push(n);if(!save())return;hap();render();toast('Fornitore aggiunto')}
 const vForn=()=>`<h2 id="hfo">Fornitori${ib('t-fo')}</h2><p class="mute hint tip" id="t-fo">Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese. Tocca un nome per cambiarlo; per eliminare un fornitore scorrilo verso sinistra fino in fondo.</p>
- <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length;return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div>`)}).join('')}
+ <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length;return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="fn" placeholder="Nome del nuovo fornitore" maxlength="40" enterkeyhint="done" autocomplete="off"></label><button type="button" class="addr" id="fadd"><i>+</i>Aggiungi fornitore</button></div></div>`;
 // ===== Calcola prezzo (pagina Spese, casse-v72) =====
 // Solo calcolo al volo: non salva nulla, tranne l'ultimo ricarico (db.cpr, se diverso da 100).
@@ -1350,14 +1362,18 @@ function spHero(){if(spP){const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),
  <div class="tg2"><div class="tb"><span>Fisse</span><b>${eur(q.sf)}</b></div><div class="tb"><span>Occasionali</span><b>${eur(q.so)}</b></div></div>`}
 const pl=(o,cur,k)=>`<span class="pl">${o.map(([v,t])=>`<button type="button" data-${k}="${v}" class="${String(v)===String(cur)?'on':''}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</span>`;
 const ivaP=c=>pl([[0,'No IVA'],[10,'10%'],[22,'22%']],c,'iva');
-const sw=(del,html)=>`<div class="sw"><button type="button" class="sw-del" data-del="${del}" tabindex="-1">Elimina</button><div class="sw-c">${html}</div></div>`;
+// (casse-v104) x = cestino a destra (tienilo premuto: si riempie tutta la riga); senza x il pulsante largo hdB() sta dentro la voce aperta
+const HDT='Tieni premuto per eliminare',HDI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.5 7l.9 12.3h9.2l.9-12.3M10.2 10.5v5.5M13.8 10.5v5.5"/></svg>';
+const sw=(del,html,x)=>`<div class="sw${x?' hdr':''}" data-k="${del}"><div class="sw-c">${html}</div>${x?`<button type="button" class="hold hdx" data-del="${del}" aria-label="${HDT}">${HDI}</button><span class="hdl" aria-hidden="true">${HDT}</span>`:''}</div>`;
+const hdB=del=>`<button type="button" class="hold hdb" data-del="${del}">${HDI}<span>${HDT}</span></button>`;
+const swW=k=>[...document.querySelectorAll('.sw')].find(z=>z.dataset.k===k);
 // (casse-v77) righe compatte: nome e importo, sotto data e bollino; le pillole si aprono toccando il bollino (spEd = riga aperta)
 // spese occasionali raggruppate per mese: aperti il mese di oggi e il più recente, gli altri con un tocco (spMo = scelta di Jackie)
 let spEd='',spMo={};
 const ivL=v=>v?'IVA '+v+'%':'No IVA',FRL={s:'Ogni settimana',m:'Ogni mese',a:'Ogni anno'};
 const spB=(t,x)=>spP?(t==='sf'?FRL[x.f]:''):(t==='sf'?FRL[x.f]+' · ':'')+ivL(x.iva);
 const spRow=(t,i,x,ph,opt)=>{const ed=spEd===t+':'+i;return sw(t+':'+i,`<div class="sp${ed?' ed':''}" data-t="${t}" data-i="${i}"><label class="row"><input class="l" data-k="n" placeholder="${ph}" value="${esc(x.n)}"><input inputmode="decimal" data-k="v" placeholder="0,00" value="${fi(x.v)}" style="--ch:${Math.max(4,fi(x.v).length)}"></label>
-  <div class="spm">${t==='so'?`<input type="date" class="dt" data-k="d" value="${x.d}">`:''}${opt?`<button type="button" class="badge spt" aria-expanded="${ed}"><span>${spB(t,x)}</span><i aria-hidden="true">›</i></button>`:''}</div><div class="opt">${opt}</div></div>`)};
+  <div class="spm">${t==='so'?`<input type="date" class="dt" data-k="d" value="${x.d}">`:''}${opt?`<button type="button" class="badge spt" aria-expanded="${ed}"><span>${spB(t,x)}</span><i aria-hidden="true">›</i></button>`:''}</div>${opt?`<div class="opt">${opt}${hdB(t+':'+i)}</div>`:''}</div>`,!opt)};
 function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so').map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]);
  const G=[];for(const[x,i]of so){const m=x.d.slice(0,7);if(!G.length||G[G.length-1].m!==m)G.push({m,r:[],t:0});const g=G[G.length-1];g.r.push(spRow('so',i,x,'Descrizione',P?'':ivaP(x.iva)));g.t=c2(g.t+c2(x.v))}
  let ls='';G.forEach((g,k)=>{const o=g.m in spMo?spMo[g.m]:k===0||g.m===todayK.slice(0,7),t=new Date(g.m+'-15T12:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
@@ -1398,22 +1414,21 @@ function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:
 // elimina una voce (reparto, spesa fissa, spesa occasionale, ordine)
 function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd='';
  if(w==='or'){const n=+x;(db.ord||[]).splice(n,1);if(of.e===n)ofReset();else if(of.e>n)of.e--;save();rOrd();toast('Ordine eliminato');return}
- if(w==='fo'){const n=decodeURIComponent(x),q=lsDi(n).length,sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k),via=()=>swGone(sw0&&sw0.closest('.sw'),()=>{db.fo=(db.fo||[]).filter(z=>z!==n);db.ls=(db.ls||[]).filter(z=>z.f!==n);save();render();toast('Fornitore eliminato')});
+ if(w==='fo'){const n=decodeURIComponent(x),q=lsDi(n).length,sw0=swW(k),via=()=>swGone(sw0,()=>{db.fo=(db.fo||[]).filter(z=>z!==n);db.ls=(db.ls||[]).filter(z=>z.f!==n);save();render();toast('Fornitore eliminato')});
   if(!q){via();return}
   ask({t:'Eliminare «'+n+'»?',m:q===1?'Sparisce anche il prodotto della sua lista della spesa.':'Spariscono anche i '+q+' prodotti della sua lista della spesa.',ok:'Elimina',danger:1}).then(y=>{if(y)via();else swClose()});return}
- if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k);swGone(sw0&&sw0.closest('.sw'),()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
- if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=[...document.querySelectorAll('.sw-del')].find(z=>z.dataset.del===k);
-  ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0&&sw0.closest('.sw'),()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
+ if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=swW(k);swGone(sw0,()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
+ if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=swW(k);
+  ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0,()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
  if(w==='nt'){if(x.startsWith('cm:'))db.cmx=[...(db.cmx||[]),x.slice(3)].filter(g=>g>=addD(todayK,-10));else db.bkx=todayK;save();ntAgg();return}
  spL(w).splice(+x,1);save();render();toast('Spesa eliminata')}
 // (casse-v60) true se la spesa fissa conta già in mesi passati (cambiarla cambia anche quei mesi)
 const sfPassati=x=>(x.da||'')<mese1(todayK);
 const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cambiare «'+(x.n||'spesa fissa')+'»?',m:m+'\n\nCambia anche i mesi passati, dal mese in cui l\'hai inserita: il guadagno netto e il report dei mesi già chiusi si aggiornano.',ok:'Cambia',no:'Annulla'});
 // scorri verso sinistra per eliminare
-let swD=null;
-function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
+function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v103';
+const VER='casse-v104';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1426,7 +1441,7 @@ function vSic(){const[b,ko]=bkTxt();return `<h2 id="hsp">Sicurezza e privacy</h2
  <div class="card"><button type="button" class="nsc" id="nsc" role="switch" aria-checked="${!!db.nc}"><span>Nascondi le cifre<small>Gli importi diventano •••• quando mostri il telefono. C'è anche l'occhio in Riepilogo.</small></span><b class="tgl" aria-hidden="true"></b></button></div>
  <div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`}
 function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Come vuoi che Tabetto ti parli?</h2><div class="card gnc">${gnBox(db.ge)}</div><h2>Giorni di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
- <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`)}).join('')}
+ <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
  <div class="lbl">Come si calcola il guadagno?</div>
  <div class="opt">${pl([['iva22','IVA 22%'],['iva10','IVA 10%'],['aggio','Aggio'],['inc','Solo incasso']],nrT,'tp')}</div>
@@ -1719,22 +1734,16 @@ function segVai(sg,i){if(sg.classList.contains('ps')){psVai(i===1);return}sg.que
 $('#app').addEventListener('pointerup',e=>{if(!sgD||e.pointerId!==sgD.id)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');
  if(d.moved){sgSkip=true;setTimeout(()=>sgSkip=false,400);segVai(d.sg,d.i)}});
 $('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,d.sg.classList.contains('ps')?+spP:MODI.indexOf(mode))});
-const swDown=e=>{const c=e.target.closest('.sw-c');if(!c){if(!e.target.closest('.sw-del'))swClose();return}
- const w=c.parentNode;swClose(w);swD={w,c,x:e.clientX,y:e.clientY,o:w.classList.contains('open')?-92:0,on:false,id:e.pointerId,lx:e.clientX,lt:e.timeStamp,vx:0}};
-const swMove=e=>{if(!swD||e.pointerId!==swD.id)return;const dx=e.clientX-swD.x,dy=e.clientY-swD.y;
- if(!swD.on){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2){if(Math.abs(dy)>10)swD=null;return}swD.on=true;swD.w.classList.add('drag');try{swD.c.setPointerCapture(e.pointerId)}catch(_){}if(document.activeElement)document.activeElement.blur()}
- const W=swD.W||(swD.W=swD.w.offsetWidth),raw=swD.o+dx,o=raw>0?Math.min(24,raw*.25):Math.max(-W,raw),full=o<-W*.55;
- const dt=e.timeStamp-swD.lt;if(dt>0){swD.vx=swD.vx*.4+(e.clientX-swD.lx)/dt*.6;swD.lx=e.clientX;swD.lt=e.timeStamp}swD.cur=o;if(!swD.raf){const q=swD;q.raf=requestAnimationFrame(()=>{q.raf=0;if(q.w.classList.contains('drag'))q.c.style.transform=`translateX(${q.cur}px)`})}
- if(full!==swD.w.classList.contains('full')){swD.w.classList.toggle('full',full);hap()}};
-const swTe=()=>{if(swD&&swD.on)swEnd({pointerId:swD.id,pointerType:'touch'});if(swAct)swRun()};
-function swSu(el){el.addEventListener('pointerdown',swDown);el.addEventListener('pointermove',swMove);el.addEventListener('pointerup',e=>swEnd(e));el.addEventListener('pointercancel',e=>swEnd(e));el.addEventListener('touchend',swTe)}
-const swEnd=e=>{if(!swD||e.pointerId!==swD.id)return;const d=swD;swD=null;if(!d.on)return;if(d.raf){cancelAnimationFrame(d.raf);d.raf=0}d.w.classList.remove('drag');
- if(d.w.classList.contains('full')){const k=d.w.querySelector('.sw-del').dataset.del;d.c.style.transform=`translateX(-${d.w.offsetWidth}px)`;
-  // iPhone: Safari vibra solo dentro il «touchend» (dito alzato), quindi l'eliminazione parte da lì; mouse subito; riserva dopo 350 ms
-  swAct={k,w:d.w,t:setTimeout(swRun,350)};if(e.pointerType!=='touch')swRun();return}
- // colpetto veloce: apre o chiude anche con uno spostamento corto
- const c0=d.cur??d.o,open=d.vx<-.45?true:d.vx>.45?false:c0<-46;d.w.classList.toggle('open',open);d.c.style.transform=open?'translateX(-92px)':'';
- const k=ev=>{ev.stopPropagation();ev.preventDefault()};d.c.addEventListener('click',k,{capture:true,once:true});setTimeout(()=>d.c.removeEventListener('click',k,{capture:true}),400)};
+// (casse-v104) tieni premuto 1 s: poi elimina al dito alzato (Safari vibra solo dentro il «touchend»), riserva dopo 350 ms
+let hdD=null;
+const hdStop=()=>{if(!hdD)return;clearTimeout(hdD.t);hdD.el.classList.remove('on');hdD=null};
+const hdDown=e=>{const b=e.target.closest('.hold');if(!b||e.button>0||swAct)return;hdStop();if(document.activeElement)document.activeElement.blur();
+ const el=b.classList.contains('hdx')?b.closest('.sw'):b;el.classList.add('on');
+ hdD={el,id:e.pointerId,t:setTimeout(()=>{const k=b.dataset.del;hdD=null;swAct={k,w:swW(k),t:setTimeout(swRun,350)};if(e.pointerType!=='touch')swRun()},1000)}};
+const hdUp=e=>{if(hdD&&e.pointerId===hdD.id)hdStop()};
+// preventDefault: il tocco non diventa un «click» sulla finestra di conferma appena aperta
+const swTe=e=>{if(swAct){e.preventDefault();swRun()}};
+function swSu(el){el.addEventListener('pointerdown',hdDown);el.addEventListener('pointerup',hdUp);el.addEventListener('pointercancel',hdStop);el.addEventListener('touchend',swTe);el.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()})}
 let swAct=null;
 function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
  if(/^(rep|sf|fo):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
@@ -1793,7 +1802,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   const rw=t.previousElementSibling,nb=x=>{if(rw&&rw.classList.contains('row'))rw.classList.toggle('nb',x)};
   // (casse-v48) si apre allungandosi e il resto della pagina scende morbido; si chiude allo stesso modo
   tipVai(t,on,nb);return}
- if(d.del){if(/^(rep|sf|fo):/.test(d.del))delItem(d.del);else{hap();swGone(b.closest('.sw'),()=>delItem(d.del))}return}
+ if(d.del)return; // (casse-v104) si elimina solo tenendo premuto
  if((d.fr||d.iva!==undefined)&&b.closest('.sp[data-t]')){const sp=b.closest('.sp'),x=spL(sp.dataset.t)[+sp.dataset.i];if(!x)return;
   const FR={s:'settimana',m:'mese',a:'anno'},IV=v=>v?'IVA '+v+'%':'No IVA';if(sp.dataset.t==='sf'&&(d.fr?d.fr!==x.f:+d.iva!==x.iva)&&!(await sfChiedi(x,d.fr?`Ogni ${FR[x.f]} → ogni ${FR[d.fr]}.`:`${IV(x.iva)} → ${IV(+d.iva)}.`)))return;
   if(d.fr)x.f=d.fr;else x.iva=+d.iva;
