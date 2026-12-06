@@ -511,8 +511,9 @@ button.mm i{font-style:normal;color:var(--acc);transition:transform .25s var(--e
 .lsc::before{content:"";position:absolute;inset:-10px}
 .lsi.via .lsc{background:linear-gradient(180deg,#d6b068,#b8924d);box-shadow:none}
 .lsi.via .lsc::after{content:"";width:9px;height:5px;border:2.2px solid #1b2843;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
-.lsi.via .lsn{opacity:.5;text-decoration:line-through;text-decoration-color:rgba(217,182,115,.8)}
-.lsi.gone{overflow:hidden;opacity:0;padding-top:0;padding-bottom:0;transition:height .3s var(--ease),padding .3s var(--ease),opacity .2s}
+.lsi.via .lsn{opacity:.55}
+.lsw{background:linear-gradient(#d9b673,#d9b673) left 58%/0 1.6px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .32s var(--ease)}
+.lsi.via .lsw{background-size:100% 1.6px}
 .lsn{flex:1;min-width:0;font-size:16.5px;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;transition:opacity .2s}
 .lsn small{display:block;font:italic 500 15.5px/1.3 TabettoG,serif;color:#c8b896;margin-top:1px}
 .ls .addr{padding:8px 0 12px;justify-content:flex-start;font-size:15.5px}
@@ -532,7 +533,7 @@ button.mm i{font-style:normal;color:var(--acc);transition:transform .25s var(--e
 .mnc.drag{transition:opacity .2s}
 .mnc:not(.nas):active{filter:brightness(1.08)}
 html.spl .mnc,html.obon .mnc,body:has(.nscr) .mnc,body:has(.dlg) .mnc,body:has(#app input:focus) .mnc{opacity:0;pointer-events:none}
-.mns{position:fixed;z-index:60;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:420px;margin:0 auto;border-radius:26px;padding:18px 18px 14px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(18,32,64,.97);border:1px solid rgba(225,212,187,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -20px rgba(0,0,0,.9)}
+.mns{position:fixed;z-index:60;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));transition:top .38s var(--ease);max-width:420px;margin:0 auto;border-radius:26px;padding:18px 18px 14px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(18,32,64,.97);border:1px solid rgba(225,212,187,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -20px rgba(0,0,0,.9)}
 .mns h3{margin:0 0 2px;text-align:center;font:600 25px/1.2 TabettoG,serif;color:var(--ink)}
 .mns .s{margin:0 0 12px;text-align:center;font:italic 500 16px/1.35 TabettoG,serif;color:var(--mute)}
 .mnf{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -18px 12px;padding:2px 18px}
@@ -543,10 +544,16 @@ html.spl .mnc,html.obon .mnc,body:has(.nscr) .mnc,body:has(.dlg) .mnc,body:has(#
 .mns .row input.l{display:block;width:100%;font-weight:400;box-sizing:border-box;font:inherit;font-size:17px;color:var(--ink);background:rgba(225,212,187,.07);border:1px solid rgba(225,212,187,.14);border-radius:14px;padding:12px 14px;text-align:left}
 .mns .row input.nt{font-size:16px;padding:10px 14px}
 .mns input::placeholder{color:#7d8197}
-.mns .ok{min-height:18px;margin:2px 0 6px;text-align:center;font-size:13.5px;color:var(--ok)}
+.mns .ok{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.mns .bt{margin-top:6px}
+:root{--sat:env(safe-area-inset-top)}
 .mns .bt{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
 .mns .b{font:inherit;font-weight:700;font-size:15.5px;padding:13px 6px;border-radius:16px;border:0;-webkit-tap-highlight-color:transparent}
 .mns .b:active{transform:scale(.97)}
+.mns .si{position:relative;overflow:hidden}
+.mnst{position:absolute;inset:0;display:grid;border-radius:inherit;background:linear-gradient(180deg,#5d402d,#3a281c);box-shadow:inset 0 0 0 1px rgba(197,160,89,.35),inset 0 1px 0 rgba(255,235,200,.18);pointer-events:none}
+.mnst svg{width:100%;height:100%}
+.mnst .bd,.mnst .md{transform-box:view-box;transform-origin:center}
 .mns .no{color:var(--ink);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .mns .si{color:#1b2843;background:linear-gradient(180deg,rgba(214,176,104,.95),rgba(197,160,89,.85));box-shadow:0 0 0 1px rgba(255,236,190,.4) inset,0 1.5px 0 rgba(255,255,255,.45) inset}
 body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
@@ -573,7 +580,7 @@ body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 .dlg button.x{position:absolute;right:12px;top:12px;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .dlg button.x svg{width:14px;height:14px}
 @media print{.mnc,.mns{display:none!important}body{padding:0}}
-@media (prefers-reduced-motion:reduce){.mnc,.mnc>*,.lsi,.lsc,.lsn,.bl,.bl .bb,.mfd .h svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.mnc,.mnc>*,.lsi,.lsc,.lsn,.bl,.bl .bb,.mfd .h svg,.mns{transition:none}}
 </style>
 </head>
 <body>
@@ -1224,7 +1231,7 @@ const LSP=new Map();// prodotti spuntati che stanno per sparire (tocco di nuovo 
 function lsIn(){const F=db.fo||[],L=db.ls||[];
  if(!F.length)return '<p class="lse">Prima aggiungi i fornitori da cui compri: ognuno avrà la sua lista.</p><button type="button" class="addr" id="lsgo"><i>+</i>Aggiungi un fornitore</button>';
  return F.map(f=>{const I=lsDi(f),o=I.length&&LSO===f;return `<div class="lsg${o?' op':''}" data-g="${esc(f)}"><h3>${esc(f)}${I.length?`<small>${I.length} ${I.length===1?'prodotto':'prodotti'}</small>`:''}</h3>${I.length?`<button type="button" class="lsh" data-lsh="${esc(f)}" aria-expanded="${!!o}">${o?XI+'Chiudi':SHI+'Condividi'}</button>`:''}</div>${I.length?`<div class="bl"${o?'':' inert'}>${LSV.map(([k,t,ic],i)=>`<button type="button" class="bb" data-lsv="${k}" data-f="${esc(f)}" style="--d:${(3-i)*82+40}px;transition-delay:${(3-i)*40}ms"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></i>${t}</button>`).join('')}</div>`:''}`
-  +I.map(x=>`<div class="lsi${LSP.has(x)?' via':''}"><button type="button" class="lsc" data-lsk="${L.indexOf(x)}" aria-label="Ordinato: ${esc(x.n)}" aria-pressed="${LSP.has(x)}"></button><span class="lsn">${esc(x.n)}${x.t?`<small>${esc(x.t)}</small>`:''}</span></div>`).join('')
+  +I.map(x=>`<div class="lsi${LSP.has(x)?' via':''}"><button type="button" class="lsc" data-lsk="${L.indexOf(x)}" aria-label="Ordinato: ${esc(x.n)}" aria-pressed="${LSP.has(x)}"></button><span class="lsn"><span class="lsw">${esc(x.n)}</span>${x.t?`<small>${esc(x.t)}</small>`:''}</span></div>`).join('')
   +`<button type="button" class="addr" data-lsa="${esc(f)}"><i>+</i>Aggiungi</button>`}).join('')}
 function rLs(){const c=$('#lsec');if(c)c.innerHTML=lsIn();document.querySelectorAll('[data-fo]').forEach(i=>{const k=lsDi(i.dataset.fo).length,c=i.parentNode.querySelector('.fcn');if(c)c.textContent=k?k+' da ordinare':''})}
 const vLista=()=>`<h2 id="hls">Lista della spesa${ib('t-ls')}</h2><p class="mute hint tip" id="t-ls">Segna cosa manca, anche dal pulsante «+ Manca» che trovi in ogni pagina (se ti dà fastidio, spingilo verso destra: resta una linguetta). Quando l'hai ordinato tocca il cerchietto e il prodotto sparisce. «Condividi» manda la lista al fornitore con WhatsApp, Mail o Messaggi.</p>
@@ -1234,8 +1241,18 @@ function lsSpunta(b){const L=db.ls||[],x=L[+b.dataset.lsk],r=b.closest('.lsi');i
  if(LSP.has(x)){clearTimeout(LSP.get(x));LSP.delete(x);r.classList.remove('via');b.setAttribute('aria-pressed','false');return}
  hap();r.classList.add('via');b.setAttribute('aria-pressed','true');
  LSP.set(x,setTimeout(()=>{LSP.delete(x);const i=(db.ls||[]).indexOf(x);if(i<0)return;db.ls.splice(i,1);save();
-  const rr=r.isConnected?r:null;
-  if(rr&&!RM()){rr.style.height=rr.offsetHeight+'px';void rr.offsetHeight;rr.classList.add('gone');rr.style.height='0px';setTimeout(rLs,300)}else rLs()},1100))}
+  document.querySelectorAll('[data-lsk]').forEach(z=>{const k=+z.dataset.lsk;if(k>i)z.dataset.lsk=k-1});// gli altri cerchietti puntano ancora al prodotto giusto
+  if(!r.isConnected||RM()){rLs();return}lsTogli(r,x.f)},1100))}
+// (casse-v100) la riga scivola via e si richiude; se il fornitore resta senza prodotti, «Condividi» e il conteggio sfumano invece di sparire di scatto
+function lsTogli(r,f){const E='cubic-bezier(.23,1,.32,1)',n=lsDi(f).length,g=[...document.querySelectorAll('.lsg[data-g]')].find(z=>z.dataset.g===f);
+ r.style.overflow='hidden';r.style.pointerEvents='none';
+ r.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(16px)'}],{duration:240,easing:E,fill:'forwards'});
+ r.animate([{height:r.offsetHeight+'px'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopColor:'transparent'}],{duration:340,delay:110,easing:E,fill:'forwards'}).onfinish=()=>{r.remove();const c=document.querySelector('#lsec');if(c&&!c.contains(document.querySelector('.lsi'))&&!(db.fo||[]).length)rLs()};
+ if(!g)return;const sm=g.querySelector('h3 small');
+ if(n){if(sm)sm.textContent=n+' '+(n===1?'prodotto':'prodotti');return}
+ if(LSO===f)LSO=null;const bl=g.nextElementSibling,via=[sm,g.querySelector('.lsh')].filter(Boolean);
+ via.forEach(e=>{e.style.pointerEvents='none';e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.95)'}],{duration:220,delay:120,easing:E,fill:'forwards'}).onfinish=()=>e.remove()});
+ if(bl&&bl.classList.contains('bl'))bl.remove()}
 // (casse-v99) «Condividi» sboccia in 4 bollicine: WhatsApp, Messaggi, Mail aprono l'app con il testo pronto, Altro la finestra del telefono
 const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const LSV=[['wa','WhatsApp','<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.6 20.4l4.2-1.1A8.5 8.5 0 1 0 12 3.5z"/>'],['sm','Messaggi','<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/>'],['ml','Mail','<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.8 7l8.2 6.2L20.2 7"/>'],['al','Altro','<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>']];
@@ -1395,7 +1412,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 let swD=null;
 function swClose(x){document.querySelectorAll('.sw.open,.sw.full').forEach(w=>{if(w!==x){w.classList.remove('open','full');w.querySelector('.sw-c').style.transform=''}})}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v99';
+const VER='casse-v100';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1896,15 +1913,30 @@ const mnIn=()=>{const F=db.fo||[];
  return `<h3 id="mnh">Cosa manca?</h3><p class="s">Finisce nella lista del fornitore</p><div class="mfd"><button type="button" class="h" data-mn="fd" aria-expanded="false" aria-controls="mfl">Fornitore <b id="mfn">${esc(mnF)}</b>${ARR}</button><div class="cl" id="mfl" inert><div>${F.map(n=>`<button type="button" class="o${n===mnF?' on':''}" data-mf="${esc(n)}" aria-pressed="${n===mnF}">${esc(n)}</button>`).join('')}</div></div></div>
  <label class="row"><input class="l" id="mnp" placeholder="Prodotto" maxlength="80" enterkeyhint="next" autocomplete="off" aria-label="Prodotto"></label>
  <label class="row"><input class="l nt" id="mnt" placeholder="Nota (facoltativa)" maxlength="80" enterkeyhint="done" autocomplete="off" aria-label="Nota"></label>
- <p class="ok" id="mnok" aria-live="polite"></p><div class="bt"><button type="button" class="b no" data-mn="x">Chiudi</button><button type="button" class="b si" data-mn="ok">Aggiungi alla lista</button></div>`};
+ <p class="ok" id="mnok" aria-live="polite"></p><div class="bt"><button type="button" class="b no" data-mn="x">Chiudi</button><button type="button" class="b si" data-mn="ok"><span class="lb">Aggiungi alla lista</span></button></div>`};
+// (casse-v100) «Cosa manca?» sta al centro dello spazio visibile: sopra la tastiera quando c'è, al centro dello schermo quando si chiude
+function mnPos(){const p=$('#mns');if(!p)return;const v=window.visualViewport,h=v?v.height:innerHeight,o=v?v.offsetTop:0,sa=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
+ p.style.top=Math.round(Math.max(o+Math.max(12,sa+8),o+(h-p.offsetHeight)/2))+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',mnPos);visualViewport.addEventListener('scroll',mnPos)}
+// (casse-v100) prodotto aggiunto: il pulsante diventa per un attimo carta blu notte e riceve l'annullo oro «Segnato» a onde, come le cartoline di bottega
+function mnFx(){const b=document.querySelector('#mns [data-mn="ok"]');if(!b||RM())return;const o=b.querySelector('.mnst');if(o)o.remove();
+ const dt=new Date(),dd=String(dt.getDate()).padStart(2,'0')+' · '+String(dt.getMonth()+1).padStart(2,'0');
+ // (casse-v100) fascetta da sigaro: il pulsante diventa cuoio, la fascetta crema e oro si avvolge dal centro, l'ovale blu con «Segnato» si posa sopra
+ b.insertAdjacentHTML('beforeend',`<span class="mnst" aria-hidden="true"><svg viewBox="0 0 192 47" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="mnbd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e6ca"/><stop offset="1" stop-color="#d6c5a0"/></linearGradient></defs><g class="bd"><rect x="-40" y="14.5" width="272" height="18" fill="url(#mnbd)"/><path d="M-40 16.3H232M-40 30.7H232" stroke="#b08a3e" stroke-width=".8"/><path d="M-40 18H232M-40 29H232" stroke="#b08a3e" stroke-width=".4" stroke-dasharray="1 1.6"/><g fill="#6F4E37" font-family="TabettoSC,serif" font-weight="700" font-size="5.6" letter-spacing="1.2" text-anchor="middle"><text x="27" y="25.6">TABETTO</text><text x="165" y="25.6">${dd}</text></g></g><g class="md"><ellipse cx="96" cy="23.5" rx="41" ry="19.5" fill="#0F2042" stroke="#c9a45c" stroke-width="1.5"/><ellipse cx="96" cy="23.5" rx="37" ry="16" fill="none" stroke="#c9a45c" stroke-width=".55"/><text x="96" y="28.4" text-anchor="middle" fill="#e2c27e" font-family="TabettoG,serif" font-style="italic" font-weight="500" font-size="16.5">Segnato</text></g></svg></span>`);
+ const st=b.lastElementChild,bd=st.querySelector('.bd'),md=st.querySelector('.md'),lb=b.querySelector('.lb'),E='cubic-bezier(.23,1,.32,1)';
+ lb.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(3px)',offset:.12},{opacity:0,filter:'blur(3px)',offset:.84},{opacity:1,filter:'blur(0)'}],{duration:1300});
+ st.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.82},{opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>st.remove();
+ bd.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:320,delay:90,easing:E,fill:'both'});
+ md.animate([{transform:'scale(1.25)',opacity:0},{transform:'scale(.96)',opacity:1,offset:.62},{transform:'scale(1)',opacity:1}],{duration:340,delay:200,easing:'cubic-bezier(.3,.6,.4,1)',fill:'both'});
+ b.animate([{transform:'none'},{transform:'scale(.97)',offset:.45},{transform:'none'}],{duration:240,delay:380,easing:E})}
 function mnApri(f){if($('#mns'))return;const F=db.fo||[];if(f)mnF=f;if(!F.includes(mnF))mnF=F[0]||null;const B=ntB(MN);
  scrim('mn',()=>mnChiudi());document.body.insertAdjacentHTML('beforeend',`<div class="mns noprint" id="mns" role="dialog" aria-modal="true" aria-labelledby="mnh">${mnIn()}</div>`);
- const p=$('#mns');dropIn(p,f?{left:innerWidth/2-20,top:p.getBoundingClientRect().bottom,width:40,height:40}:B,26);const i=$('#mnp');if(i)i.focus({preventScroll:true})}
+ const p=$('#mns');mnPos();dropIn(p,f?{left:innerWidth/2-20,top:p.getBoundingClientRect().bottom,width:40,height:40}:B,26);const i=$('#mnp');if(i)i.focus({preventScroll:true})}
 function mnChiudi(fast){const p=$('#mns');if(!p)return;const a=document.activeElement;if(a&&p.contains(a))a.blur();scrimVia(document.querySelector('.nscr.mn:not(.via)'),fast);p.id='';p.style.pointerEvents='none';
  if(fast)p.remove();else dropOut(p,MN.classList.contains('nas')?null:ntB(MN),26,()=>p.remove())}
-function mnFd(on){const h=document.querySelector('#mns [data-mn="fd"]'),c=$('#mfl');if(!h||!c)return;h.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on}
+function mnFd(on){const h=document.querySelector('#mns [data-mn="fd"]'),c=$('#mfl');if(!h||!c)return;h.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on;setTimeout(mnPos,320)}
 function mnAdd(){const i=$('#mnp'),n=i.value.trim(),t=$('#mnt').value.trim();if(!n){campoErr(i,'Scrivi cosa manca');i.focus({preventScroll:true});return}
- if(!mnF)return;(db.ls||(db.ls=[])).push(t?{f:mnF,n,t}:{f:mnF,n});if(!save())return;hap();i.value='';$('#mnt').value='';$('#mnok').textContent='Aggiunto a '+mnF+': '+n;i.focus({preventScroll:true});rLs()}
+ if(!mnF)return;(db.ls||(db.ls=[])).push(t?{f:mnF,n,t}:{f:mnF,n});if(!save())return;hap();i.value='';$('#mnt').value='';$('#mnok').textContent='Aggiunto a '+mnF+': '+n;i.focus({preventScroll:true});rLs();mnFx()}
 // porta a Impostazioni › Fornitori con il cursore sul nome nuovo
 function foVai(){const h=$('#hfo'),i=$('#fn');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-70});if(i)i.focus({preventScroll:true})}
 document.addEventListener('click',async e=>{const p=e.target.closest('#mns');if(!p)return;const b=e.target.closest('button');if(!b)return;
