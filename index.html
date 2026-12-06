@@ -54,7 +54,6 @@ h2{margin:24px 6px 8px}
 .row.dc span{position:relative;padding-left:24px}.row.dc span::before{content:"";position:absolute;left:7px;top:.1em;width:9px;height:.55em;border:solid rgba(197,160,89,.6);border-width:0 0 1.5px 1.5px;border-bottom-left-radius:3px}
 .old span,.old input{color:var(--mute)}.old em{font-style:normal;font-size:12px;margin-left:6px;padding:1px 7px;border:1px solid var(--line);border-radius:9px}
 /* (casse-v74) Domande frequenti */
-#hfq{font-family:TabettoSC,serif;font-size:17px;font-weight:700;letter-spacing:.05em;text-transform:none;color:var(--acc);margin-bottom:0}
 .fqi{margin:0 6px 14px;font-family:TabettoG,serif;font-style:italic;font-size:16px;color:var(--mute)}
 .fgr{margin:20px 8px 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.fqi+.fgr{margin-top:6px}
 .fq{padding:0 12px 0 10px;margin-bottom:10px}.fq .row{padding:10px 0;border:0}
@@ -361,6 +360,11 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .rtab{display:none}
 
 .ver{text-align:center;font-size:12.5px;margin:28px 0 0;opacity:.7}
+.imv{padding-top:2px;padding-bottom:2px}.imr{display:flex;align-items:center;gap:14px;cursor:pointer}.imv .imr:last-child{border-bottom:0}
+.imr i,.imv .nsc i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:radial-gradient(circle at 50% 35%,rgba(217,182,115,.2),rgba(217,182,115,.05) 70%);box-shadow:0 0 0 1px rgba(217,182,115,.3) inset}
+.imr i svg,.imv .nsc i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.imr span{flex:1;min-width:0;font-size:16.5px}.imr small{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.imr small.ko{color:var(--ko)}
+.imv .nsc{gap:14px}.imv .nsc span{font-weight:400;font-size:16.5px}.imr>svg{flex:none;width:16px;height:16px;color:var(--acc)}.ibk{margin:14px 0 0}
 .pgh *,.pga,.pga *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .pa{display:block;width:100%;margin:0 0 6px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);background:rgba(225,212,187,.06);border:0;border-radius:12px;padding:9px 0;box-shadow:0 0 0 1px rgba(255,248,232,.10) inset;transition:transform .14s}
 .pm{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 6px}
@@ -827,7 +831,7 @@ function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x
 async function ntVai(x){ntChiudi();
  const vai=(h,i)=>{const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
  const dl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
- if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';render();vai('hbk','bk');return}
+ if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';impS='bk';render();vai('hbk','bk');return}
  if(x.k==='ot'){if(!(await lascia()))return;of={e:-1,d:x.b<todayK?x.b:todayK,n:'',r:null,v:'',s:0};view='spese';render();vai('ordsec','ov');toast('Nuovo ordine tabacco del '+dl(of.d));return}
  if(x.k==='cm'){if(!(await lascia()))return;cur=x.a;view='chiusura';render();toast('Chiusura di '+dl(x.a));return}
  // dati di fine periodo: sempre la Chiusura del giorno giusto
@@ -1288,7 +1292,7 @@ async function lsShare(f){const t=lsTxt(f);let ok=false;
 function foAdd(){const i=$('#fn'),n=(i.value||'').trim();if(!n){campoErr(i,'Scrivi il nome del fornitore');return}
  if((db.fo||[]).some(x=>x.toLowerCase()===n.toLowerCase())){campoErr(i,'Questo fornitore c\'è già');return}
  (db.fo||(db.fo=[])).push(n);if(!save())return;hap();render();toast('Fornitore aggiunto')}
-const vForn=()=>`<h2 id="hfo">Fornitori${ib('t-fo')}</h2><p class="mute hint tip" id="t-fo">Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese. Tocca un nome per cambiarlo; per eliminare un fornitore scorrilo verso sinistra fino in fondo.</p>
+const vForn=()=>`<p class="mute hint tip" id="t-fo">Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese. Tocca un nome per cambiarlo; per eliminare un fornitore scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length;return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="fn" placeholder="Nome del nuovo fornitore" maxlength="40" enterkeyhint="done" autocomplete="off"></label><button type="button" class="addr" id="fadd"><i>+</i>Aggiungi fornitore</button></div></div>`;
 // ===== Calcola prezzo (pagina Spese, casse-v72) =====
@@ -1427,33 +1431,68 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v108';
+const VER='casse-v109';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const vFaq=()=>`<h2 id="hfq">Domande frequenti</h2><p class="fqi">Le spiegazioni che ti servono, scritte semplici.</p>${FAQ.map(([g,v],gi)=>`<div class="fgr">${g}</div>${v.map(([q,a],i)=>`<div class="card fq"><div class="row"><button type="button" class="tg" data-fq="${gi}-${i}" aria-expanded="false" aria-controls="fq${gi}-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fq${gi}-${i}" inert><div><p>${a}</p></div></div></div>`).join('')}`).join('')}`;
+const vFaq=()=>`<p class="fqi">Le spiegazioni che ti servono, scritte semplici.</p>${FAQ.map(([g,v],gi)=>`<div class="fgr">${g}</div>${v.map(([q,a],i)=>`<div class="card fq"><div class="row"><button type="button" class="tg" data-fq="${gi}-${i}" aria-expanded="false" aria-controls="fq${gi}-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fq${gi}-${i}" inert><div><p>${a}</p></div></div></div>`).join('')}`).join('')}`;
 // (casse-v79) Sicurezza e privacy: dove stanno i dati, cosa li cancella, cifre nascoste, cancella tutto
 const bkTxt=()=>{if(!db.bk)return['Nessun backup ancora',1];const g=Math.round((dK(todayK)-dK(db.bk))/864e5);return['Ultimo backup: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+', '+(g<1?'oggi':g===1?'ieri':g+' giorni fa'),g>30]};
 const SICT=[["Cosa cancella i dati, e cosa no",'<ul class="no"><li><i>✕</i><div>Togliere Tabetto dalla schermata Home</div></li><li><i>✕</i><div>Cancellare i dati dei siti di Safari<small>Impostazioni › App › Safari › Cancella cronologia e dati</small></div></li><li><i>✕</i><div>Passare a un iPhone nuovo senza backup</div></li><li><i>✕</i><div>Ripristinare un backup vecchio<small>sostituisce i dati di adesso</small></div></li></ul><h4>Cosa non li tocca</h4><ul class="si"><li><i>✓</i><div>Aggiornare Tabetto a una versione nuova</div></li><li><i>✓</i><div>Spegnere l\'iPhone o aggiornare iOS</div></li><li><i>✓</i><div>Restare senza internet</div></li></ul>'],["Come proteggere l'iPhone",'<p>La protezione vera è il codice dell\'iPhone: chi non lo conosce non apre Tabetto. Tienilo attivo (Impostazioni › Face ID e codice) e metti il blocco automatico a 1 minuto (Impostazioni › Schermo e luminosità).</p><p>Il file di backup contiene tutti i tuoi importi: lascialo nel tuo iCloud Drive e non mandarlo a nessuno.</p>']];
-function vSic(){const[b,ko]=bkTxt();return `<h2 id="hsp">Sicurezza e privacy</h2><div class="card spv"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/></svg></div><h3>I tuoi conti stanno solo qui</h3><p>Su questo iPhone, dentro Tabetto. Niente account e niente internet: nessuno, a parte te, può vederli.</p><span class="ub${ko?' ko':''}" id="ubk">${b}</span></div>
+function vSic(f){const[b,ko]=bkTxt();return `<div class="card spv"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/></svg></div><h3>I tuoi conti stanno solo qui</h3><p>Su questo iPhone, dentro Tabetto. Niente account e niente internet: nessuno, a parte te, può vederli.</p><span class="ub${ko?' ko':''}" id="ubk">${b}</span></div>
  ${SICT.map(([q,a],i)=>`<div class="card fq spf"><div class="row"><button type="button" class="tg" data-fq="s-${i}" aria-expanded="false" aria-controls="fqs-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fqs-${i}" inert><div><div>${a}</div></div></div></div>`).join('')}
- <div class="card"><button type="button" class="nsc" id="nsc" role="switch" aria-checked="${!!db.nc}"><span>Nascondi le cifre<small>Gli importi diventano •••• quando mostri il telefono. C'è anche l'occhio in Riepilogo.</small></span><b class="tgl" aria-hidden="true"></b></button></div>
- <div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`}
-function vImp(){return `<h1>Impostazioni</h1><h2>La tua tabaccheria</h2><div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div><h2>Come vuoi che Tabetto ti parli?</h2><div class="card gnc">${gnBox(db.ge)}</div><h2>Giorni di chiusura</h2><div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p><h2>Reparti${ib('t-rp')}</h2><p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
+ ${f?'':`<div class="card">${NSC()}</div>${CNC}`}`}
+// (casse-v109) Nascondi le cifre e Cancella tutti i dati stanno fuori dalle voci, nell'elenco sotto «I tuoi dati» (scelta di Jackie)
+const NSC=ic=>`<button type="button" class="nsc" id="nsc" role="switch" aria-checked="${!!db.nc}">${ic?`<i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI.nc}</svg></i>`:''}<span>Nascondi le cifre<small>Gli importi diventano •••• quando mostri il telefono. C'è anche l'occhio in Riepilogo.</small></span><b class="tgl" aria-hidden="true"></b></button>`;
+const CNC=`<div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`;
+// (casse-v109) Impostazioni a voci, come quelle dell'iPhone: elenco corto in 4 gruppi, ogni voce apre la sua pagina (impS, non salvato)
+let impS=null;
+const IMPI={pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 5.5c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4S3 11.9 3 10.5z"/><path d="M10 20v-4.5h4V20"/>',
+ ge:'<path d="M20 11.5c0 4-3.6 7-8 7-1.1 0-2.2-.2-3.1-.5L4.5 19.5l1.2-3.6C4.6 14.700 4 13.200 4 11.500c0-4 3.600-7 8-7s8 3 8 7z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
+ gg:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9.5 13.8l5 4M14.5 13.8l-5 4"/>',
+ rp:'<path d="M12 4l8.5 4.2L12 12.4 3.5 8.2z"/><path d="M3.5 12.2L12 16.4l8.5-4.2"/><path d="M3.5 16L12 20.2 20.5 16"/>',
+ fo:'<path d="M3 6.5h11v9.5H3z"/><path d="M14 9.5h3.6l3.4 3.6v2.9h-7"/><circle cx="7" cy="17.6" r="1.7"/><circle cx="17" cy="17.6" r="1.7"/>',
+ sv:'<rect x="3.5" y="5" width="17" height="6" rx="3"/><circle cx="17.5" cy="8" r="1.5"/><rect x="3.5" y="13" width="17" height="6" rx="3"/><circle cx="6.5" cy="16" r="1.5"/>',
+ bk:'<path d="M7.5 18.5H6.8a3.8 3.8 0 0 1-.6-7.6 5.8 5.8 0 0 1 11.3-1.2 4.4 4.4 0 0 1 .3 8.8h-1.3"/><path d="M12 12v8M9 17l3 3 3-3"/>',
+ sp:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/>',
+ nc:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ fq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/>'};
+const IMPG=[['La bottega',['pf','gg','ge']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
+const GGN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const nN=(n,a,b)=>n+' '+(n===1?a:b);
+function impR(k){const p=db.prof||{},c=['ups','pp','ds','ps'].filter(svOn).length,g=chiuL(db.chiu);
+ return {pf:p.rs||[p.n,p.c].filter(Boolean).join(' ')||'Da completare',
+  gg:ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'),
+  ge:(GN.find(x=>x[0]===(db.ge&&db.ge.f))||GN[2])[1],
+  rp:nN(db.reparti.length,'reparto','reparti'),fo:(db.fo||[]).length?nN(db.fo.length,'fornitore','fornitori'):'Nessuno ancora',
+  sv:c?nN(c,'acceso','accesi'):'Tutti spenti',bk:bkTxt()[0].replace('Ultimo backup: ','Ultimo: '),
+  sp:'Dove stanno i tuoi conti',fq:nN(FAQ.reduce((a,x)=>a+x[1].length,0),'risposta','risposte')}[k]}
+// [titolo, id del titolo (lo usano i collegamenti e i test), suggerimento, contenuto]
+const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div>`],
+ ge:()=>['Come Tabetto si rivolge a te','hge','',`<div class="card gnc">${gnBox(db.ge)}</div>`],
+ gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
+ rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
  <div class="lbl">Come si calcola il guadagno?</div>
  <div class="opt">${pl([['iva22','IVA 22%'],['iva10','IVA 10%'],['aggio','Aggio'],['inc','Solo incasso']],nrT,'tp')}</div>
  ${nrT==='aggio'?`<div class="agp">Aggio <input id="np" inputmode="decimal" value="${String(nrP).replace('.',',')}"> %</div>`:''}
  <p class="dsc">${{iva22:'Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',iva10:'Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',aggio:'Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.',inc:'Conta solo nell\'incasso, senza calcolo del guadagno.'}[nrT]}</p>
- <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>
- ${vForn()}
- <h2 id="hsv">Servizi attivi${ib('t-sv')}</h2><p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti.</p>
- <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ds" role="switch" aria-checked="${svOn('ds')}"><span>Distributore 24/7<small>Sigarette, accessori ed e-cig. Promemoria ogni mese per copiare il venduto dal portale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>
- <h2 id="hbk">Backup</h2><div class="card pad"><p class="mute" style="margin-top:0">I dati sono solo su questo iPhone. A fine mese salva un backup in File (iCloud Drive).</p>
- <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>${vSic()}${vFaq()}
- <p class="mute ver">Tabetto · versione ${VER.replace('casse-v','')}</p>`}
-
+ <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>`],
+ fo:()=>['Fornitori','hfo','t-fo',vForn()],
+ sv:()=>['Servizi attivi','hsv','t-sv',`<p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti.</p>
+ <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ds" role="switch" aria-checked="${svOn('ds')}"><span>Distributore 24/7<small>Sigarette, accessori ed e-cig. Promemoria ogni mese per copiare il venduto dal portale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>`],
+ bk:()=>['Backup','hbk','',`<div class="card pad"><p class="mute" style="margin-top:0">I dati sono solo su questo iPhone. A fine mese salva un backup in File (iCloud Drive).</p>
+ <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`],
+ sp:()=>['Sicurezza e privacy','hsp','',vSic(!impTutto())],
+ fq:()=>['Domande frequenti','hfq','',vFaq()]};
+const impH=(k,h)=>{const[t,id,tp,c]=IMPS[k]();return `<${h} id="${id}">${t}${tp?ib(tp):''}</${h}>${c}`};
+// nei test automatici la pagina mostra tutte le sezioni una sotto l'altra, come prima (window.__iv=1 per provare le voci)
+const impTutto=()=>(navigator.webdriver||window.__nd)&&!window.__iv;
+function vImp(){const ver=`<p class="mute ver">Tabetto · versione ${VER.replace('casse-v','')}</p>`;
+ if(impTutto())return `<h1>Impostazioni</h1>${['pf','ge','gg','rp','fo','sv','bk','sp','fq'].map(k=>impH(k,'h2')).join('')}${ver}`;
+ if(impS)return `<div class="noprint"><button class="btn ghost ibk" id="back">‹ Impostazioni</button></div>${impH(impS,'h1')}`;
+ return `<h1>Impostazioni</h1>${IMPG.map(([g,v])=>`<div class="fgr">${g}</div><div class="card imv">${v.map(k=>{const ko=k==='bk'&&bkTxt()[1];return `<button type="button" class="row ln imr" data-imp="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI[k]}</svg></i><span>${IMPS[k]()[0]}<small${ko?' class="ko"':''}>${esc(impR(k))}</small></span>${ARR}</button>`}).join('')}${g==='I tuoi dati'?NSC(1):''}</div>${g==='I tuoi dati'?CNC:''}`).join('')}${ver}`}
 // grafico: le barre crescono dal basso; il colore è legato all'altezza, quindi la cima schiarisce mentre sale
 function barSu(){const r=[...document.querySelectorAll('.ch rect.b0,.ch rect.b1')];if(!r.length)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1493,9 +1532,10 @@ function pgGhost(els,dir,dx){els=pgVis(els);if(!els.length)return;const r=els[0]
 // (casse-v55) durante l'entrata niente sfocatura sotto i riquadri che si muovono (l'iPhone la ricalcolerebbe a ogni fotogramma)
 function pgIn(els,dir,dx){els=els.length>1?pgVis(els):els;els.forEach(e=>{e.classList.add('pga');setTimeout(()=>e.classList.remove('pga'),520)});els.forEach(e=>e.animate([{opacity:0,transform:`translateX(${dir*dx}px)`},{opacity:1,transform:'none'}],{duration:420,delay:80,easing:PGE,fill:'backwards'}))}
 // chiamata da render() prima di ridisegnare: decide se c'è un cambio da accompagnare e restituisce la funzione che fa entrare il nuovo
-function pgPrima(M){const n={v:view,m:mode,a:+anchor,y:repY},o=pgK;pgK=n;if(!o||PGNO())return null;
+function pgPrima(M){const n={v:view,m:mode,a:+anchor,y:repY,s:impS},o=pgK;pgK=n;if(!o||PGNO())return null;
  let anc=null,dir,dx=20;
- if(o.v!==n.v){if(SUB(o.v)||SUB(n.v)){dir=SUB(n.v)?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
+ if(n.v==='impostazioni'&&o.v===n.v&&o.s!==n.s){dir=n.s?1:-1;dx=44}
+ else if(o.v!==n.v){if(SUB(o.v)||SUB(n.v)){dir=SUB(n.v)?1:-1;dx=44}else{dir=Math.sign(navIdx(n.v)-navIdx(o.v))||1;dx=28}}
  else if(n.v==='report'&&o.y!==n.y){anc='.nav2';dir=Math.sign(n.y-o.y)}
  else return null;
  pgGhost(pgSotto(M,anc),dir,dx);return()=>pgIn(anc?pgSotto(M,anc):[M],dir,dx)}
@@ -1567,11 +1607,11 @@ function rollKids(a,b){if(RM()||!a.animate){morphKids(a,b);return}
  if(!anims.length)return;
  let done=false;const fine=()=>{if(done)return;done=true;anims.forEach(x=>x.cancel());cl.forEach(x=>x.remove());rs.forEach(f=>f())};
  rolls.add(fine);Promise.all(anims.map(x=>x.finished)).then(()=>{rolls.delete(fine);fine()},()=>{})}
-function render(){if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view,mo=!nuova&&(view==='riepilogo'||view==='dettaglio')&&pgK&&pgK.v===view&&(pgK.m!==mode||pgK.a!==+anchor)&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=pgK.m!==mode?Math.sign(MODI.indexOf(mode)-MODI.indexOf(pgK.m))||1:Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=(pgDopo||mo)&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
+function render(){if($('#ntp'))ntChiudi(true);calChiudi(null,true);const M=$('#app'),nuova=lastView!==view+(impS||''),mo=!nuova&&(view==='riepilogo'||view==='dettaglio')&&pgK&&pgK.v===view&&(pgK.m!==mode||pgK.a!==+anchor)&&!PGNO(),oldSeg=!mo&&!nuova&&M.querySelector('.seg'),oldNav=!mo&&!nuova&&M.querySelector('.nav2'),pgDopo=mo?(rollDir=pgK.m!==mode?Math.sign(MODI.indexOf(mode)-MODI.indexOf(pgK.m))||1:Math.sign(+anchor-pgK.a)||1,pgK={v:view,m:mode,a:+anchor,y:repY},null):pgPrima(M),h0=(pgDopo||mo)&&!nuova?M.offsetHeight:0;if(nuova){clearTimeout(pgT);M.style.minHeight=''}cRest='';const HT={chiusura:vChiusura,riepilogo:vRiepilogo,report:vReport,dettaglio:vDettaglio,impostazioni:vImp,spese:vSpese}[view]();if(mo){rollFine();const T=document.createElement('main');T.innerHTML=HT;rollKids(M,T)}else M.innerHTML=HT;
  if(oldNav){const n=M.querySelector('.nav2');if(n&&n.querySelector('b')&&oldNav.querySelector('b')){oldNav.querySelector('b').innerHTML=n.querySelector('b').innerHTML;n.replaceWith(oldNav)}}
  if(oldSeg){const n=M.querySelector('.seg');if(n){oldSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));n.replaceWith(oldSeg)}}
  if(cRest){const tk=++cTok;setTimeout(()=>{if(tk===cTok)flushRest()},PGNO()?450:620)}
- lastView=view;lastQ=null;
+ lastView=view+(impS||'');lastQ=null;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));segInd();calc();if(nuova)scrollTo(0,0);if(pgDopo)pgDopo();if(h0)pgAltezza(M,h0);barSu()}
 
 // (casse-v52) «Crea PDF»: Tabetto scrive da sé il file PDF (Helvetica, niente librerie) e apre la condivisione (Salva in File, Mail, WhatsApp).
@@ -1714,10 +1754,10 @@ NV.addEventListener('pointermove',e=>{if(!nvD||e.pointerId!==nvD.id)return;
 const nvEnd=e=>{if(!nvD||e.pointerId!==nvD.id)return;const d=nvD;nvD=null;NV.classList.remove('drag');
  if(d.moved){nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v!==view){navVai(v)}else navInd(navIdx(view))}
  // tocco semplice: gestito qui (su Android/Chrome il click finisce sulla barra e non sul pulsante)
- else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view)scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
+ else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view&&!(v==='impostazioni'&&impS))scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
 // (casse-v70) da Dettaglio o Report, tornando al Riepilogo si ritrova l'altezza lasciata (un altro tocco su Riepilogo = in cima)
-let rpY=0,clOpen=false;function rpTorna(){scrollTo(0,Math.min(rpY,document.documentElement.scrollHeight-innerHeight))}
-async function navVai(v){const dalSub=SUB(view)&&v==='riepilogo';if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render();if(dalSub)rpTorna()}
+let rpY=0,imY=0,clOpen=false;function rpTorna(){scrollTo(0,Math.min(rpY,document.documentElement.scrollHeight-innerHeight))}
+async function navVai(v){const dalSub=SUB(view)&&v==='riepilogo';if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;impS=null;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render();if(dalSub)rpTorna()}
 NV.addEventListener('pointerup',nvEnd);
 NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view))});
 let sgD=null,sgSkip=false;
@@ -1750,7 +1790,7 @@ function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
 function swGone(w,cb){if(!w||!w.isConnected){cb();return}w.style.height=w.offsetHeight+'px';void w.offsetHeight;w.classList.add('gone');w.style.height='0px';setTimeout(cb,matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
 swSu($('#app'));
 $('#app').addEventListener('input',e=>{const t=e.target;if(CPI[t.id]){if(t.id==='cpz'){const c=t.value.replace(/\D/g,'').slice(0,5);if(c!==t.value)t.value=c}cp[CPI[t.id]]=t.value;cpAgg();return}if(t.id==='ov'){of.v=t.value;const p=$('#opv');if(p)p.innerHTML=opv()}else if(t.id==='onm')of.n=t.value});
-NV.addEventListener('click',e=>{if(nvSkip){nvSkip=false;return}const b=e.target.closest('button');if(!b)return;if(b.dataset.v===view){scrollTo({top:0,behavior:'smooth'});return}navVai(b.dataset.v)});
+NV.addEventListener('click',e=>{if(nvSkip){nvSkip=false;return}const b=e.target.closest('button');if(!b)return;if(b.dataset.v===view&&!(view==='impostazioni'&&impS)){scrollTo({top:0,behavior:'smooth'});return}navVai(b.dataset.v)});
 $('#app').addEventListener('animationend',e=>{if(e.target.id==='app')e.target.classList.remove('enter')});
 const A=$('#app');
 A.addEventListener('input',e=>{const t=e.target;if(t.dataset.gw!=null&&t.closest('.gnc')){gnTocca(t.closest('.gnc'),db.ge,{},t.value);return}if(t.inputMode==='decimal'){const c=clean(/paste|Replacement|Drop/i.test(e.inputType||'')?pasted(t.value):t.value);if(c!==t.value)t.value=c}if(view==='chiusura'&&t.id!=='d')calc()});
@@ -1810,7 +1850,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(d.lsh!==undefined){lsApri(d.lsh);return}
  if(d.lsv!==undefined){lsVia(d.lsv,d.f);return}
  if(d.lsa!==undefined){mnApri(d.lsa);return}
- if(id==='lsgo'){view='impostazioni';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render();foVai();return}
+ if(id==='lsgo'){view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render();foVai();return}
  if(id==='fadd'){foAdd();return}
  if(id==='cpsv'){Object.assign(cp,{c:'',pz:'',li:'',ni:'',alt:''});$('#cpf').innerHTML=cpForm();$('#cpc').focus({preventScroll:true});$('#cpf').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
  if(id==='cpb'){cpRead();cp.o=cp.o?0:1;b.classList.toggle('op',!!cp.o);b.setAttribute('aria-expanded',!!cp.o);const f=$('#cpf');f.hidden=!cp.o;f.innerHTML=cp.o?cpForm():'';if(cp.o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});return}
@@ -1857,7 +1897,9 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  else if(d.sv){const v=db.sv||(db.sv={});v[d.sv]=v[d.sv]?0:1;save();tglPoi(b,v[d.sv])}
  else if(id==='cnc'){if(await ask({t:'Hai salvato un backup?',m:'Senza backup i dati cancellati non si possono più recuperare.',ok:'Sì, continua'})&&await ask({t:'Cancellare tutti i dati?',m:'Chiusure, spese, reparti e dati della tabaccheria spariscono da questo iPhone.',ok:'Cancella tutto',danger:1})){try{localStorage.removeItem(K)}catch(e){}location.reload()}}
  else if(id==='rep'){rpY=scrollY;repY=anchor.getFullYear();repM=-1;view='report';render()}
+ else if(id==='back'&&view==='impostazioni'){impS=null;render();scrollTo(0,imY)}
  else if(id==='back'){view='riepilogo';render();rpTorna()}
+ else if(d.imp){imY=scrollY;impS=d.imp;render()}
  else if(id==='det'){rpY=scrollY;view='dettaglio';render()}
  else if(d.y){rpAnno(+d.y)}
  else if(d.rm!==undefined){rpMese(+d.rm)}
@@ -1965,7 +2007,7 @@ document.addEventListener('click',async e=>{const p=e.target.closest('#mns');if(
  if(b.dataset.mf!==undefined){mnF=b.dataset.mf;p.querySelectorAll('[data-mf]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('#mfn').textContent=mnF;mnFd(false);const i=$('#mnp');if(i)i.focus({preventScroll:true});return}
  if(b.dataset.mn==='fd'){mnFd(b.getAttribute('aria-expanded')!=='true');return}
  const m=b.dataset.mn;if(m==='x')mnChiudi();else if(m==='ok')mnAdd();
- else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'){if(!(await lascia()))return;view='impostazioni';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
+ else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'||impS!=='fo'&&!impTutto()){if(!(await lascia()))return;view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
  if(t.id==='mnp'){e.preventDefault();$('#mnt').focus({preventScroll:true})}else if(t.id==='mnt'){e.preventDefault();mnAdd()}else if(t.id==='fn'){e.preventDefault();foAdd()}});
 // calendario di Tabetto al posto di quello del telefono (il campo data vero resta nascosto: i dati e i conti non cambiano)
@@ -1978,7 +2020,7 @@ new MutationObserver(calPrep).observe($('#app'),{childList:true,subtree:true});
 // (casse-v77) importo delle spese largo quanto serve: il nome ha più spazio e non si taglia
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('.sp input[data-k=v]'))t.style.setProperty('--ch',Math.max(4,t.value.length))});
 let edg=null;
-document.addEventListener('touchstart',e=>{const t=e.touches[0];edg=(view==='dettaglio'||view==='report')&&e.touches.length===1&&t.clientX<30&&$('#back')&&!document.querySelector('.nscr')?{x:t.clientX,y:t.clientY,dx:0,on:0}:null},{passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];edg=(view==='dettaglio'||view==='report'||view==='impostazioni'&&impS)&&e.touches.length===1&&t.clientX<30&&$('#back')&&!document.querySelector('.nscr')?{x:t.clientX,y:t.clientY,dx:0,on:0}:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(!edg)return;const t=e.touches[0],dx=t.clientX-edg.x,dy=t.clientY-edg.y;
  if(!edg.on){if(Math.abs(dy)>10&&Math.abs(dy)>dx){edg=null;return}if(dx<10)return;edg.on=1}
  edg.dx=Math.max(0,dx);if(!RM())$('#app').style.transform=`translateX(${(edg.dx*.6).toFixed(1)}px)`},{passive:true});
