@@ -19,7 +19,11 @@
 <title>Tabetto</title>
 <script>var tbR,tbA;try{tbR=sessionStorage.getItem('tbR');sessionStorage.removeItem('tbR')}catch(e){}
 // (casse-v81) avvio animato solo alla prima apertura del giorno (il giorno nuovo comincia alle 5); (casse-v82) le altre aperture: avvio fermo di 1 secondo (spq)
-var tbQ;try{var tbD=new Date(Date.now()-18e6);tbA=tbD.getFullYear()+'-'+(tbD.getMonth()+1)+'-'+tbD.getDate();var tbO=JSON.parse(localStorage.getItem('tabacchi.v1'));if(tbO&&tbO.av===tbA)tbQ=1}catch(e){}
+var tbQ,tbO;try{var tbD=new Date(Date.now()-18e6);tbA=tbD.getFullYear()+'-'+(tbD.getMonth()+1)+'-'+tbD.getDate();tbO=JSON.parse(localStorage.getItem('tabacchi.v1'));if(tbO&&tbO.av===tbA)tbQ=1}catch(e){}
+// (casse-v110) tema: db.tm 'c' chiaro, 's' scuro, altrimenti automatico (segue l'iPhone)
+var tbM=matchMedia('(prefers-color-scheme: light)');function tmSet(t){var l=t==='c'||(t!=='s'&&tbM.matches);document.documentElement.classList.toggle('lt',l);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#5a3e2b':'#13264d'}
+tmSet(tbO&&tbO.tm);
+if(tbM.addEventListener)tbM.addEventListener('change',function(){var o;try{o=JSON.parse(localStorage.getItem('tabacchi.v1'))}catch(e){}tmSet(o&&o.tm)});
 if(!navigator.webdriver&&!tbR)document.documentElement.classList.add('spl');if(tbQ)document.documentElement.classList.add('spq')</script>
 <style>
 :root{color-scheme:dark;--acc:#d9b673;--ink:#f1e9da;--mute:#b3ab99;--faint:#7d8197;--line:rgba(225,212,187,.10);--card:rgba(225,212,187,.065);--cardS:#1b2843;--ok:#9fd3a9;--ko:#ef9a84;--hi:#fbf4e6;--hm:rgba(251,244,230,.74);--r:18px;--ease:cubic-bezier(.23,1,.32,1);--glass:0 0 0 1px rgba(225,212,187,.11) inset,0 1px 0 rgba(255,255,255,.14) inset,0 20px 40px -22px rgba(3,8,20,.75)}
@@ -401,6 +405,72 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .tw td.z{color:var(--mute)}
 .ph small{display:block;font-size:11pt;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* (casse-v110) tasti che si schiacciano; tema chiaro «carta» solo a schermo (il PDF resta bianco e nero) */
+/* tema scuro: resta com'è, in più il tasto che si schiaccia */
+.btn:active,.ghost:active,.nav2 button:active,.hdx:active,.dtb:active,.pa:active,.pm button:active,.bell:active,.eye:active,.dlg .no:active,.mns .no:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px rgba(225,212,187,.12);filter:none}
+@media screen{
+/* Tema chiaro «carta» (prova): luce dall'alto, rilievo leggero */
+.lt{color-scheme:light;background:#efe6d3;--acc:#8a6420;--ink:#2b2017;--mute:#6e6150;--faint:#9b8f7c;--line:rgba(111,78,55,.13);--card:#f8f2e6;--cardS:#f6efe1;--ok:#3f7d4c;--ko:#b24a30;--hm:rgba(43,32,23,.78);
+ --rl:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(111,78,55,.10),0 1px 2px rgba(74,50,28,.10),0 8px 18px -10px rgba(74,50,28,.30);
+ --pit:inset 0 2px 4px rgba(74,50,28,.20),inset 0 0 0 1px rgba(111,78,55,.12),0 1px 0 rgba(255,255,255,.75);
+ --glass:var(--rl)}
+.lt body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(70% 30% at 50% 18%,rgba(255,250,238,.9),transparent 70%),linear-gradient(180deg,#f3ebdb 0%,#ece2cd 50%,#e4d7bd 100%)}
+.lt body::after{filter:brightness(.42) sepia(.6);opacity:.5}
+.lt body{padding-top:env(safe-area-inset-top)}
+/* striscia cuoio sotto l'ora e la batteria: le scritte dell'iPhone restano bianche */
+html.lt::after{content:"";position:fixed;z-index:60;left:0;right:0;top:0;height:env(safe-area-inset-top);background:linear-gradient(180deg,#5a3e2b,#6f4e37);box-shadow:0 1px 0 rgba(255,226,186,.25) inset,0 2px 6px rgba(74,50,28,.25);pointer-events:none}
+.lt .card{background:linear-gradient(180deg,#fbf7ee,#f5eddd);box-shadow:var(--rl)}
+.lt .row input::placeholder{color:rgba(111,78,55,.38)}
+.lt .row input:focus{background:rgba(197,160,89,.12);box-shadow:inset 0 0 0 1.5px rgba(138,100,32,.55)}
+/* incavi: pillole, barra Giorno/Mese, cerchietti */
+.lt .seg,.lt .ps,.lt .pl,.lt .sg,.lt .fq .ar,.lt .ggd button:not(.lon),.lt .ggn:not(.lon),.lt .pbar,.lt .cpbox{background:linear-gradient(180deg,rgba(111,78,55,.11),rgba(111,78,55,.05));box-shadow:var(--pit)}
+.lt .seg button.on,.lt .ps button.on,.lt .pl button.on,.lt .sg button.on{color:#fbf4e6}
+/* pulsanti in rilievo */
+.lt .ghost,.lt .nav2 button,.lt .hdx,.lt .hdb,.lt .dtb:not(.sm),.lt .pa:not(.on),.lt .pm button:not(.on),.lt .mfd,.lt .eye,.lt .bell,.lt .cal .ar,.lt .dlg .no,.lt .mns .no,.lt .av{background:linear-gradient(180deg,#fdfaf3,#f1e7d4);box-shadow:var(--rl)}
+.lt .bell,.lt .eye{-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
+.lt .btn{background:linear-gradient(180deg,#d8b46c,#b88f45);color:#2b1d10;box-shadow:0 1px 0 rgba(255,244,214,.75) inset,0 -1px 0 rgba(90,60,20,.25) inset,0 1px 2px rgba(74,50,28,.18),0 8px 16px -8px rgba(74,50,28,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lt .btn.ghost{background:linear-gradient(180deg,#fdfaf3,#f1e7d4);color:var(--ink);box-shadow:var(--rl)}
+.lt .dla .btn{background:linear-gradient(180deg,#fdf6f0,#f6e5dc);color:var(--ko);box-shadow:var(--rl)}
+.lt .tgl{background:rgba(111,78,55,.16);box-shadow:var(--pit)}
+.lt .tgl::after{background:linear-gradient(180deg,#fff,#f3ebdc);box-shadow:0 1px 1px rgba(74,50,28,.2),0 3px 6px rgba(74,50,28,.25)}
+.lt .nsc[aria-checked=true] .tgl{background:linear-gradient(180deg,#c9a35b,#a8823c)}
+.lt .addr i,.lt .badge,.lt .pill.al,.lt .ib[aria-expanded=true],.lt .lsh{background:rgba(197,160,89,.18)}
+.lt .spv .lk,.lt .imr i,.lt .imv .nsc i{background:radial-gradient(circle at 50% 30%,#fffaf0,#efe2c6);box-shadow:var(--rl)}
+.lt .spv h3,.lt .pb .pq b{color:var(--ink)}
+.lt .chip,.lt .pill,.lt .badge.g,.lt .qb:not(.ok):not(.ko):not(.al){background:rgba(111,78,55,.09)}
+.lt .chip.up,.lt .pill.ok,.lt .badge.a{background:rgba(63,125,76,.12)}
+.lt .chip.dn,.lt .pill.ko{background:rgba(178,74,48,.11)}
+.lt .qb.ok i,.lt .qb.ko i,.lt .qb.al i{color:#fbf4e6}
+/* riquadri del totale: cuoio pieno con rilievo */
+.lt .ts{background:linear-gradient(170deg,#9a6e4c,#7a5539 48%,#5f412c)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 rgba(255,230,190,.45) inset,0 -2px 0 rgba(40,24,14,.25) inset,0 1px 2px rgba(74,50,28,.25),0 14px 26px -14px rgba(60,38,20,.6)}
+.lt .ts.ko{background:linear-gradient(170deg,#a5634f,#84473a 50%,#683530)!important}
+.lt .ts::after{background:linear-gradient(180deg,rgba(255,240,215,.14),rgba(255,240,215,0) 40%)}
+.lt .ts .tg2{background:rgba(40,24,14,.16);box-shadow:inset 0 1px 3px rgba(30,18,8,.35),0 1px 0 rgba(255,236,200,.18)}
+/* finestre: carta */
+.lt .dlg{background:rgba(60,40,22,.32)}
+.lt .dlg .bx,.lt .ntf,.lt .cal,.lt .mns{background:linear-gradient(180deg,#fcf8f0,#f3eadb);border:1px solid rgba(111,78,55,.14);box-shadow:inset 0 1px 0 #fff,0 30px 60px -20px rgba(60,38,20,.5)}
+.lt .ntf .it,.lt .ntf .sw{border-top-color:rgba(111,78,55,.10)}
+.lt .orow:active,.lt .ntf .it:active{background:rgba(111,78,55,.06)}
+.lt .cal .ch2h b{color:var(--ink)}.lt .cal .gd button.o{color:rgba(43,32,23,.3)}.lt .cal .gd button.t{color:#8a6420}.lt .cal .ft button{color:#8a6420}
+.lt .cal .gd button.s{background:linear-gradient(180deg,#9a6e4c,#6f4e37);color:#fbf4e6}
+.lt .mns .row input.l{background:#fff;border-color:rgba(111,78,55,.18)}
+.lt .nscr.on{background:rgba(60,40,22,.25)}
+.lt #t{background:rgba(52,36,24,.94);color:#fbf4e6}
+/* grafici */
+.lt .ch .b0,.lt .lg .s0,.lt .hb .b0{fill:rgba(111,78,55,.10);stroke:rgba(111,78,55,.2);background:rgba(111,78,55,.10)}
+.lt .ch .b1{stroke:rgba(255,255,255,.6)}
+.lt .lg .s1,.lt .rpgb i{background:linear-gradient(180deg,#a87a52,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,236,200,.4)}
+.lt .hb .b1{background:linear-gradient(90deg,#c9a77e,#8f6a4b 70%,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,236,200,.4)}
+.lt .lsg h3,.lt .mfd .o.on{color:#8a6420}.lt .lsn small{color:var(--mute)}
+.lt .sp .dt,.lt .of .dt{color-scheme:light}
+.lt nav{box-shadow:0 1px 0 rgba(255,236,200,.3) inset,0 14px 28px -12px rgba(60,38,20,.55)}
+/* al tocco il pulsante si schiaccia: scende di 1 px e l'ombra sparisce */
+.lt .btn:active,.lt .ghost:active,.lt .nav2 button:active,.lt .hdx:active,.lt .dtb:active,.lt .pa:active,.lt .pm button:active,.lt .bell:active,.lt .eye:active,.lt .dlg .no:active,.lt .mns .no:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 4px rgba(74,50,28,.25),0 0 0 1px rgba(111,78,55,.12);filter:none}
+.lt .ts{--mute:rgba(251,244,230,.74);--hm:rgba(251,244,230,.78);--ink:#f6eedf;--ok:#bfe6c6;--ko:#f3b3a1}
+.lt .salu{color:#8a6420}
+.lt .ts .chip{background:rgba(255,248,232,.14)}
+.lt .bdg{box-shadow:0 0 0 2px #f3ebdb}
+}
 @media print{.ts{background:#fff!important;border:0!important;padding:0!important;text-align:left}.ts .big,.ts .tv{background:none!important;-webkit-text-fill-color:#000!important;color:#000}.ts.hero .hl,.ts.hero .hs{color:#444}.tip{display:block!important}.ib{display:none!important}:root{color-scheme:light;--ink:#000;--mute:#444;--line:#bbb;--card:#fff;--acc:#000}*{animation:none!important;box-shadow:none!important}body::before,body::after,.ts::before,.ts::after{display:none}.ts,.ts .tl,.ts.hero .hl,.ts .tb span,.ts .tb b,.ts .hs,.ts .tv small,.ts.hero .big small{color:#000!important}.ts .tg2{background:none}.ts{overflow:visible!important}.ts .tl,.ts.hero .hl{letter-spacing:.06em}.ts .tv,.ts.hero .big{font-size:26pt}.lg .s1{background:#000}.ts .chip{background:none}.card,.ts{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav,.noprint,#t{display:none!important}.ph{display:block;font-weight:700;font-size:20px;margin:0 0 10px}body{background:#fff;padding:0;font-size:12pt}.card{border:0;padding:0;background:#fff}h1{display:none}.hero{margin:0 0 10px}.big{font-size:22pt}.chip{background:none!important;padding:0}.ch .b1{fill:#000;stroke:none;filter:none}.ch .b0{stroke:none}.ch .b0,.lg .s0{fill:#bbb;background:#bbb}.ch .hit.sel{fill:transparent}.lg i,.hb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hb .b1{background:#000}.hb .b0{background:#bbb}.tw{overflow:visible;padding:0}.card.tw,.tw td:first-child{background:#fff}.tw table{font-size:8.5pt}.tw th{font-size:8pt;min-width:0}.tw th,.tw td{padding:3px 0 3px 6px}.tw td:first-child{position:static}h2{color:#000;margin:14pt 0 4pt;break-after:avoid;text-transform:none;letter-spacing:0;font-size:12pt}table{break-inside:avoid}}
 /* schermata d'avvio (casse-v44, annullo casse-v45): Tabetto in Garamond, filetto oro, Sali e Tabacchi, gestionale di bottega; sotto, annullo oro timbrato a mano con la data di oggi a puntini. Scritta e timbro centrati insieme sullo schermo. Scritte già convertite in tracciati: niente font da scaricare */
 #spl{position:fixed;top:-150px;right:0;bottom:-150px;left:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 30% at 50% 47%,rgba(197,160,89,.16),transparent 70%),linear-gradient(180deg,#13264d 0%,#0c1a38 45%,#060d1e 100%);transition:opacity .45s ease}
@@ -461,7 +531,7 @@ html.obon nav{opacity:0;pointer-events:none}html.obon body{overflow:hidden}
 .ggd button{width:38px;height:38px;border-radius:50%;font-size:14px;font-weight:650;padding:0}
 .ggn{display:block;width:100%;margin:2px 0 14px;border-radius:999px;padding:10px;font-size:15px;font-weight:600}
 /* (casse-v93) come vuoi che Tabetto ti parli */
-.gnc{padding:2px 16px}.gnd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0 12px}.gnd .ggn,.gnx .ggn{margin:0}.gna[hidden]{display:none}.gna .obr{border-top:1px solid var(--line)}
+.gnc{padding:2px 16px}.gnd.tmd{grid-template-columns:1fr 1fr 1fr}.gnd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0 12px}.gnd .ggn,.gnx .ggn{margin:0}.gna[hidden]{display:none}.gna .obr{border-top:1px solid var(--line)}
 .gnx{display:flex;gap:6px;padding:4px 0 14px}.gnx .ggn{padding:7px 4px;font-size:13.5px}.gnt{margin:10px 0 8px;text-align:center;font-size:13.5px;color:var(--mute)}.gnt b{color:var(--ink)}
 .ggd button:active,.ggn:active{transform:scale(.94)}
 .ggd button.lon,.ggn.lon{color:#fbf4e6;background:linear-gradient(180deg,#8d6646,#5f412b);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -2px 0 rgba(0,0,0,.25) inset}
@@ -1431,7 +1501,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v109';
+const VER='casse-v110';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1447,7 +1517,7 @@ const NSC=ic=>`<button type="button" class="nsc" id="nsc" role="switch" aria-che
 const CNC=`<div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`;
 // (casse-v109) Impostazioni a voci, come quelle dell'iPhone: elenco corto in 4 gruppi, ogni voce apre la sua pagina (impS, non salvato)
 let impS=null;
-const IMPI={pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 5.5c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4S3 11.9 3 10.5z"/><path d="M10 20v-4.5h4V20"/>',
+const IMPI={tm:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>',pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 5.5c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4S3 11.9 3 10.5z"/><path d="M10 20v-4.5h4V20"/>',
  ge:'<path d="M20 11.5c0 4-3.6 7-8 7-1.1 0-2.2-.2-3.1-.5L4.5 19.5l1.2-3.6C4.6 14.700 4 13.200 4 11.500c0-4 3.600-7 8-7s8 3 8 7z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
  gg:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9.5 13.8l5 4M14.5 13.8l-5 4"/>',
  rp:'<path d="M12 4l8.5 4.2L12 12.4 3.5 8.2z"/><path d="M3.5 12.2L12 16.4l8.5-4.2"/><path d="M3.5 16L12 20.2 20.5 16"/>',
@@ -1457,12 +1527,14 @@ const IMPI={pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 
  sp:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/>',
  nc:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
  fq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/>'};
-const IMPG=[['La bottega',['pf','gg','ge']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
+const TMN={c:'Chiaro',s:'Scuro',a:'Automatico'};
+const IMPG=[['La bottega',['pf','gg','ge','tm']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
 const GGN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const nN=(n,a,b)=>n+' '+(n===1?a:b);
 function impR(k){const p=db.prof||{},c=['ups','pp','ds','ps'].filter(svOn).length,g=chiuL(db.chiu);
  return {pf:p.rs||[p.n,p.c].filter(Boolean).join(' ')||'Da completare',
   gg:ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'),
+  tm:TMN[db.tm]||TMN.a,
   ge:(GN.find(x=>x[0]===(db.ge&&db.ge.f))||GN[2])[1],
   rp:nN(db.reparti.length,'reparto','reparti'),fo:(db.fo||[]).length?nN(db.fo.length,'fornitore','fornitori'):'Nessuno ancora',
   sv:c?nN(c,'acceso','accesi'):'Tutti spenti',bk:bkTxt()[0].replace('Ultimo backup: ','Ultimo: '),
@@ -1470,6 +1542,7 @@ function impR(k){const p=db.prof||{},c=['ups','pp','ds','ps'].filter(svOn).lengt
 // [titolo, id del titolo (lo usano i collegamenti e i test), suggerimento, contenuto]
 const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div>`],
  ge:()=>['Come Tabetto si rivolge a te','hge','',`<div class="card gnc">${gnBox(db.ge)}</div>`],
+ tm:()=>['Aspetto','htm','',`<div class="card gnc"><div class="gnd tmd">${Object.entries(TMN).map(([a,l])=>{const on=(db.tm||'a')===a;return `<button type="button" class="ggn${on?' lon':''}" data-tm="${a}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div><p class="mute hint">Automatico segue l'iPhone: chiaro o scuro come hai scelto in Impostazioni › Schermo e luminosità.</p>`],
  gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
  rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
@@ -1490,7 +1563,7 @@ const impH=(k,h)=>{const[t,id,tp,c]=IMPS[k]();return `<${h} id="${id}">${t}${tp?
 // nei test automatici la pagina mostra tutte le sezioni una sotto l'altra, come prima (window.__iv=1 per provare le voci)
 const impTutto=()=>(navigator.webdriver||window.__nd)&&!window.__iv;
 function vImp(){const ver=`<p class="mute ver">Tabetto · versione ${VER.replace('casse-v','')}</p>`;
- if(impTutto())return `<h1>Impostazioni</h1>${['pf','ge','gg','rp','fo','sv','bk','sp','fq'].map(k=>impH(k,'h2')).join('')}${ver}`;
+ if(impTutto())return `<h1>Impostazioni</h1>${['pf','ge','gg','tm','rp','fo','sv','bk','sp','fq'].map(k=>impH(k,'h2')).join('')}${ver}`;
  if(impS)return `<div class="noprint"><button class="btn ghost ibk" id="back">‹ Impostazioni</button></div>${impH(impS,'h1')}`;
  return `<h1>Impostazioni</h1>${IMPG.map(([g,v])=>`<div class="fgr">${g}</div><div class="card imv">${v.map(k=>{const ko=k==='bk'&&bkTxt()[1];return `<button type="button" class="row ln imr" data-imp="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI[k]}</svg></i><span>${IMPS[k]()[0]}<small${ko?' class="ko"':''}>${esc(impR(k))}</small></span>${ARR}</button>`}).join('')}${g==='I tuoi dati'?NSC(1):''}</div>${g==='I tuoi dati'?CNC:''}`).join('')}${ver}`}
 // grafico: le barre crescono dal basso; il colore è legato all'altezza, quindi la cima schiarisce mentre sale
@@ -1833,6 +1906,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   document.querySelectorAll('.sp[data-t]').forEach(z=>{const o=z===sp&&spEd===k;z.classList.toggle('ed',o);const t=z.querySelector('.spt');if(t)t.setAttribute('aria-expanded',o)});return}
  if(d.smm){const o=b.getAttribute('aria-expanded')!=='true';spMo[d.smm]=o;b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o;return}
  if(d.fq){const on=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-fq]').forEach(x=>{const o=x===b&&on,c=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-expanded',o);c.classList.toggle('open',o);c.inert=!o});return}
+ if(d.tm){db.tm=d.tm;tmSet(d.tm);b.parentNode.querySelectorAll('[data-tm]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save())toast('Salvato');return}
  if((d.gs||d.gf)&&b.closest('.gnc')){db.ge=gnTocca(b.closest('.gnc'),db.ge,d);if(save())toast('Salvato');return}
  if(d.chiu!==undefined&&b.closest('.ggc')){db.chiu=ggTocca(db.chiu,+d.chiu);ggSet(b.closest('.ggc'),db.chiu);if(save())toast('Salvato');return}
  if(d.tip){const t=document.getElementById(d.tip);if(!t)return;const on=!t.classList.contains('on')||!!t._chiude;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Nascondi suggerimento':'Mostra suggerimento');
