@@ -809,22 +809,23 @@ function vChiusura(){
  return `${saluto()}<div class="hd"><h1>Chiusura</h1><div class="hr"><span class="pill" id="qp"></span><button type="button" class="bell noprint" id="bell" aria-label="Notifiche${nn?': '+nn+' da fare':''}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>${nn?`<span class="bdg">${nn>9?'9+':nn}</span>`:''}</button></div></div>
  <div id="q"></div>
  <div class="card" style="margin-top:14px"><label class="row"><span>Data</span><input id="d" type="date" value="${cur}"></label></div>
- <h2>Cassa</h2><div class="card">
+ <h2>Cassa${ib('t-ca')}</h2><div class="card">
   <div class="row"><button class="tg" id="tg" aria-expanded="${cfOpen}">Contanti in cassa</button><input id="ct" aria-label="Contanti in cassa, fondo compreso" inputmode="decimal" placeholder="0,00" value="${db.days[cur]?fi(c2((r.c||0)+(r.f||0)-ucT(r))):''}"></div>
   <div id="cf" class="cl${cfOpen?' open':''}"${cfOpen?'':' inert'}><div><label class="row sub"><span>Fondo cassa</span><input id="f" inputmode="decimal" placeholder="0,00" value="${fi(r.f!=null?r.f:db.fondo)}"></label>${svOn('uc')||(r.uc||[]).length?`<div id="ucl">${(r.uc||[]).map(ucRow).join('')}</div><button type="button" class="addr uca" id="uca"><i>+</i>Uscita dalla cassa</button>`:''}<div class="row sub" id="cn"></div></div></div>
   <label class="row"><span>POS</span><input id="pos" inputmode="decimal" placeholder="0,00" value="${fi(r.pos)}"></label>
   <label class="row"><span>Satispay</span><input id="sat" inputmode="decimal" placeholder="0,00" value="${fi(r.sat)}"></label></div>
+ <p class="mute hint tip" id="t-ca">Contanti in cassa: conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo e ti mostra i contanti incassati.${svOn('uc')||(r.uc||[]).length?'<br>Uscita dalla cassa: se hai pagato qualcosa con i soldi della cassa (es. il corriere), scrivilo qui. Tabetto li rimette nell\'incasso, così i conti tornano. La spesa va scritta anche in Spese.':''}</p>
  <h2>Incassi per reparto${ib('t-rep')}</h2><div class="card">${rep}</div>
- <p class="mute hint tip" id="t-rep">Copia i totali dallo scontrino di chiusura del registratore.</p>
+ <p class="mute hint tip" id="t-rep">Ogni sera copia il totale di ogni reparto dallo scontrino di chiusura del registratore. Il tabacco non va qui: il suo guadagno si calcola dagli ordini in Spese.</p>
  <h2 id="hb">Brightstar${ib('t-bw')}</h2><div class="card"><div class="row"><span>Saldo terminale della sera</span><span class="sg" role="group" aria-label="Saldo terminale della sera"><button type="button" data-bs="1" class="${bsS>0?'on':''}" aria-pressed="${bsS>0}">Devo io</button><button type="button" data-bs="-1" class="${bsS<0?'on':''}" aria-pressed="${bsS<0}">Mi devono</button></span></div>
   <label class="row sub"><span>Importo saldo</span><input id="bs" aria-label="Importo del saldo Brightstar" inputmode="decimal" placeholder="0,00" value="${r.bs?fi(Math.abs(r.bs)):''}"></label>
   <label class="row"><span>Aggio Gioco Lotto</span><input id="ao" inputmode="decimal" placeholder="0,00" value="${r.ao!=null?fi(r.ao):r.eg!=null?fi(aggioLotto(r.eg)):''}"></label>
   <label class="row"><span>Ordine Gratta e Vinci</span><input id="og" inputmode="decimal" placeholder="0,00" value="${fi(r.og)}"></label>
   <label class="row sub dc last"><span>di cui Lotteria Italia</span><input id="ol" inputmode="decimal" placeholder="0,00" value="${fi(r.ol)}"></label></div>
- <p class="mute hint tip" id="t-bw">Saldo terminale della sera: ogni sera copia il saldo del terminale e scegli «Devo io» o «Mi devono» (promemoria di quanto ti addebiteranno, non è guadagno). Aggio Gioco Lotto: 1 volta a settimana, dall'estratto conto del Lotto (terminale o portale), riga «Aggio Gioco»: è il tuo guadagno sul Lotto (si scrive nella Chiusura del martedì, fine dell'estratto da mercoledì a martedì; se il martedì ${gx('sei chiuso','sei chiusa','non apri')}, nell'ultimo giorno aperto prima). Ordine Gratta e Vinci: nel giorno dell'ordine, quanto paghi, già senza aggio. «di cui Lotteria Italia»: solo se nell'ordine ci sono anche quei biglietti, quanto li hai pagati.</p>
+ <p class="mute hint tip" id="t-bw">Saldo terminale della sera: ogni sera copia il saldo del terminale e scegli «Devo io» o «Mi devono». Serve solo a ricordarti quanto ti addebiteranno: non è guadagno.<br>Aggio Gioco Lotto (una volta a settimana, il martedì): copia la riga «Aggio Gioco» dell'estratto conto del Lotto, dal terminale o dal portale. È quello che guadagni sul Lotto; se il martedì ${gx('sei chiuso','sei chiusa','non apri')}, scrivilo nell'ultimo giorno aperto prima.<br>Ordine Gratta e Vinci (nel giorno dell'ordine): quanto paghi, come scritto sull'ordine.<br>di cui Lotteria Italia: solo se nell'ordine ci sono anche quei biglietti, la parte pagata per loro.</p>
  <h2 id="hl">LisPoint${ib('t-lp')}</h2><div class="card"><label class="row"><span>Compensi LIS Pay</span><input id="lp" inputmode="decimal" placeholder="0,00" value="${fi(r.lp)}"></label>
   <label class="row last"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
- <p class="mute hint tip" id="t-lp">1 volta al mese, nell'ultimo giorno aperto del mese: dagli estratti conto LisPoint copia il totale «Compensi» di LIS Pay (bollette, PagoPA) e di LIS Holding (ricariche).</p>
+ <p class="mute hint tip" id="t-lp">Una volta al mese, nell'ultimo giorno aperto. Dagli estratti conto LisPoint copia il totale «Compensi»:<br>LIS Pay = bollette, PagoPA, bollo auto, MAV/RAV, F24.<br>LIS Holding = ricariche.</p>
  ${csCard(r)}
  ${pkCard(r)}
  ${dsCard(r)}
@@ -839,11 +840,11 @@ const CSP=[['Western Union',0],['MoneyGram',0],['Ria',0],['Mooney',0],['PayTippe
 const csL=()=>(db.cs||[]).filter(x=>!x.x),csN=r=>!!r.cm&&Object.keys(r.cm).length>0,csT=t=>(db.cs||[]).filter(x=>!x.x||t.cs[x.i]),csI=x=>x.iva?' (con IVA)':'';
 function csCard(r){const m=r.cm||{},L=(db.cs||[]).filter(x=>!x.x||m[x.i]!=null);if(!L.length)return '';
  return `<h2 id="hcs">Altri servizi${ib('t-cs')}</h2><div class="card">${L.map((x,j)=>`<label class="row${j===L.length-1?' last':''}"><span>${esc(x.n)}${csI(x)}</span><input data-cm="${esc(x.i)}" inputmode="decimal" placeholder="0,00" value="${fi(m[x.i])}"></label>`).join('')}</div>
- <p class="mute hint tip" id="t-cs">1 volta al mese, nell'ultimo giorno aperto del mese: dall'estratto conto di ogni servizio copia il totale dei compensi del mese. Se la cifra ha l'IVA, Tabetto toglie da solo il 22%.</p>`}
+ <p class="mute hint tip" id="t-cs">Una volta al mese, nell'ultimo giorno aperto. Dall'estratto conto di ogni servizio copia il totale dei compensi del mese. Per i servizi segnati «con IVA» Tabetto toglie da solo il 22%.</p>`}
 function csR(t){const L=csT(t);if(!L.length)return '';
  return `<h2>Altri servizi${ib('t-css')}</h2><div class="card">${L.map(x=>`<div class="row"><span>${esc(x.n)}${csI(x)}</span><b>${eur((t.cs[x.i]||{}).v||0)}</b></div>`).join('')}
  <div class="row gu"><span>Guadagno</span><b>${eur(t.gs)}</b></div></div>
- <p class="mute hint tip" id="t-css">Compensi dagli estratti conto mensili: contano nel giorno in cui li scrivi.${L.some(x=>x.iva)?' Le cifre con IVA contano senza il 22% (cifra ÷ 1,22).':''}</p>`}
+ <p class="mute hint tip" id="t-css">Compensi copiati una volta al mese: sono guadagno e contano nel giorno in cui li scrivi.${L.some(x=>x.iva)?' Per quelli «con IVA» conta la cifra senza IVA (÷ 1,22).':''}</p>`}
 function csAdd(){const i=$('#csn'),n=(i.value||'').trim().slice(0,30);if(!n){campoErr(i,'Scrivi il nome del servizio');return}
  const L=db.cs||(db.cs=[]),o=L.find(x=>x.n.toLowerCase()===n.toLowerCase());
  if(o&&!o.x){campoErr(i,'Questo servizio c\'è già');return}
@@ -855,7 +856,7 @@ const ucT=r=>c2((r.uc||[]).reduce((a,x)=>a+(+x.v||0),0)),ucRow=x=>`<div class="r
 function pkCard(r){const u=svOn('ups')||r.ku!=null,p=svOn('pp')||r.kp!=null;if(!u&&!p)return '';
  const f=(id,l,v,last)=>`<label class="row${last?' last':''}"><span>${l}</span><input id="${id}" inputmode="decimal" placeholder="0,00" value="${fi(v)}"></label>`;
  return `<h2 id="hpk">Compensi pacchi${ib('t-pk')}</h2><div class="card">${u?f('ku','Compensi UPS',r.ku,!p):''}${p?f('kp','Compensi ProntoPacco',r.kp,1):''}</div>
- <p class="mute hint tip" id="t-pk">Scrivi la cifra della mail UPS o della fattura ProntoPacco, IVA compresa: Tabetto toglie da solo il 22% e conta il resto come guadagno. UPS si scrive nell'ultimo giorno aperto del mese, ProntoPacco nel giorno della fattura.</p>`}
+ <p class="mute hint tip" id="t-pk">UPS: nell'ultimo giorno aperto del mese, la cifra della mail.<br>ProntoPacco: nel giorno della fattura, il totale della fattura.<br>Scrivi le cifre con l'IVA: Tabetto toglie da solo il 22% e il resto è guadagno.</p>`}
 // (casse-v89) Distributore automatico 24/7: 1 volta al mese dal portale; (casse-v92) scheda sempre visibile con l'interruttore acceso
 const dsOn=t=>svOn('ds')||!!(t.ds||t.dsa);
 // (casse-v92) giorni di chiusura: db.chiu numero (vecchio), -1 nessuno, oppure elenco di giorni 0 domenica … 6 sabato
@@ -885,7 +886,7 @@ function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'long
 function dsCard(r){if(!svOn('ds')&&r.dsv==null&&r.dsa==null)return '';
  return `<h2 id="hds">Distributore 24/7${ib('t-ds')}</h2><div class="card"><label class="row"><span>Totale venduto</span><input id="dsv" inputmode="decimal" placeholder="0,00" value="${fi(r.dsv)}"></label>
   <label class="row sub dc last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>
- <p class="mute hint tip" id="t-ds">Una volta al mese, dal portale del distributore. Totale venduto: copia «Totale prodotti venduti». Di cui accessori: somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali (o, nel PDF del portale, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche). Si scrive nell'ultimo giorno aperto del mese.</p>`}
+ <p class="mute hint tip" id="t-ds">Una volta al mese, nell'ultimo giorno aperto, dal portale del distributore.<br>Totale venduto: copia «Totale prodotti venduti».<br>di cui accessori: somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali. Se hai solo il PDF, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche.</p>`}
 function read(){const g=s=>num(($(s)||{}).value),rep={},cm={};
  document.querySelectorAll('[data-r]').forEach(i=>{if(i.value.trim()!=='')rep[i.dataset.r]=num(i.value)});
  // altri servizi: come LisPoint, anche 0 conta come scritto
@@ -1035,7 +1036,7 @@ function cardX(t){return repX(t).map((n,j)=>{const x=t.xr[n]||{v:0,vn:0,a:0,an:0
  if(y.t==='aggio')return `<h2>${esc(n)} (aggio ${String(y.p).replace('.',',')}%)${ib(id)}</h2><div class="card">
  <div class="row"><span>Incassato</span><b>${eur(x.v)}</b></div>
  <div class="row gu"><span>Guadagno</span><b>${eur(x.g)}</b></div></div>
- <p class="mute hint tip" id="${id}">Guadagno = incassato del reparto × ${String(y.p).replace('.',',')}%, giorno per giorno.</p>`;
+ <p class="mute hint tip" id="${id}">Su questo reparto guadagni una percentuale fissa (aggio): guadagno = incassato × ${String(y.p).replace('.',',')}%. Es. incassi 100 € → guadagni ${String(y.p).replace('.',',')} €.</p>`;
  const i=y.t==='iva10'?10:22;
  return `<h2>${esc(n)} (IVA ${i}%)${ib(id)}</h2><div class="card">
  <div class="row"><span>Venduti (IVA compresa)</span><b>${eur(x.v)}</b></div>
@@ -1043,13 +1044,13 @@ function cardX(t){return repX(t).map((n,j)=>{const x=t.xr[n]||{v:0,vn:0,a:0,an:0
  <div class="row"><span>Acquisti (IVA compresa)</span><b>${eur(x.a)}</b></div>
  <div class="row sub"><span>Acquisti senza IVA</span><b>${eur(x.an)}</b></div>
  <div class="row gu"><span>Guadagno</span><b>${eur(x.g)}</b></div></div>
- <p class="mute hint tip" id="${id}">Senza IVA = importo ÷ ${i===10?'1,10':'1,22'}. Guadagno = venduti senza IVA − acquisti senza IVA. Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).</p>`}).join('')}
+ <p class="mute hint tip" id="${id}">Come gli Accessori: l'IVA non è tuo guadagno, quindi senza IVA = importo ÷ ${i===10?'1,10':'1,22'}.<br>Guadagno = venduti senza IVA − acquisti senza IVA.<br>Gli acquisti si scrivono in Spese › Ordini merce, scegliendo questo reparto.</p>`}).join('')}
 function cardTab(t){
  return `<h2>Tabacco e Monopolio${ib('t-tab')}</h2><div class="card">
  <div class="row"><span>Ordini pagati</span><b>${eur(t.ot)}</b></div>
  <div class="row"><span>Valore di vendita</span><b>${eur(t.ov)}</b></div>
  <div class="row gu"><span>Guadagno</span><b>${eur(t.ag)}</b></div></div>
- <p class="mute hint tip" id="t-tab">Dagli ordini del periodo: valore di vendita = ordine ÷ 0,9; guadagno = valore − ordine (il tuo 10%). L'ordine conta nel giorno in cui lo segni. Non cambia incassato e reparti.</p>
+ <p class="mute hint tip" id="t-tab">Si calcola dagli ordini di tabacco segnati in Spese, nel giorno dell'ordine. Guadagni il 10% di quello che vendi:<br>valore di vendita = ordine ÷ 0,9<br>guadagno = valore − ordine.<br>Es. ordine 900 € → vendi 1.000 € → guadagni 100 €.</p>
  <h2>${esc(accK())} (IVA 22%)${ib('t-acc')}</h2><div class="card">
  <div class="row"><span>Venduti (IVA compresa)</span><b>${eur(t.av)}</b></div>${t.dsa?`
  <div class="row sub"><span>di cui dal distributore</span><b>${eur(t.dsa)}</b></div>`:''}
@@ -1058,7 +1059,7 @@ function cardTab(t){
  <div class="row sub"><span>Acquisti senza IVA</span><b>${eur(t.aan)}</b></div>
  <div class="row gu"><span>Guadagno</span><b>${eur(t.ga)}</b></div>
  <div class="row sub"><span>IVA da versare (vendite − acquisti)</span><b>${eur(c2(t.av-t.avn-(t.aa-t.aan)))}</b></div></div>
- <p class="mute hint tip" id="t-acc">Senza IVA = importo ÷ 1,22 (l'IVA degli acquisti si recupera). Guadagno = venduti senza IVA − acquisti senza IVA. Gli acquisti contano nel giorno in cui li segni.</p>
+ <p class="mute hint tip" id="t-acc">L'IVA non è tuo guadagno, quindi Tabetto la toglie: senza IVA = importo ÷ 1,22.<br>Guadagno = venduti senza IVA − acquisti senza IVA.<br>I venduti vengono dalla Chiusura (anche dal distributore), gli acquisti da Spese › Ordini merce, nel giorno dell'ordine.</p>
  ${cardX(t)}
  <h2>Brightstar${ib('t-bst')}</h2><div class="card">
  <div class="row"><span>Guadagno Lotto (Aggio Gioco)</span><b>${eur(t.al)}</b></div>
@@ -1069,17 +1070,17 @@ function cardTab(t){
  ${t.ol?`<div class="row sub"><span>Guadagno Lotteria Italia</span><b>${eur(t.gl)}</b></div>`:''}
  <div class="row gu"><span>Guadagno</span><b>${eur(t.gb)}</b></div>
  <div class="row sub"><span>Saldo delle sere (${t.bs<0?'mi devono':'devo io'})</span><b>${eur(Math.abs(t.bs))}</b></div></div>
- <p class="mute hint tip" id="t-bst">Guadagno Lotto = Aggio Gioco copiato dagli estratti conto settimanali del Lotto. Gratta e Vinci: valore = ordine ÷ 0,92, guadagno = valore − ordine (il tuo 8%). Lotteria Italia: valore = importo ÷ 0,9, guadagno 10%. Contano nel giorno in cui li segni. Il saldo delle sere è la somma dei saldi del terminale: non è guadagno.</p>
+ <p class="mute hint tip" id="t-bst">Lotto: il guadagno è l'Aggio Gioco che copi ogni settimana.<br>Gratta e Vinci: guadagni l'8% di quello che vendi (valore = ordine ÷ 0,92).<br>Lotteria Italia: guadagni il 10% (valore = ordine ÷ 0,9).<br>Saldo delle sere: somma dei saldi del terminale, serve solo da promemoria: non è guadagno.</p>
  <h2>LisPoint${ib('t-lps')}</h2><div class="card">
  <div class="row"><span>Compensi LIS Pay (bollette, PagoPA)</span><b>${eur(t.lp)}</b></div>
  <div class="row"><span>Compensi LIS Holding (ricariche)</span><b>${eur(t.lh)}</b></div>
  <div class="row gu"><span>Guadagno</span><b>${eur(t.gp)}</b></div></div>
- <p class="mute hint tip" id="t-lps">Dagli estratti conto mensili LisPoint: contano nel giorno in cui li scrivi, quindi sono precisi nel mese e nell'anno.</p>
+ <p class="mute hint tip" id="t-lps">Compensi copiati una volta al mese dagli estratti conto LisPoint: sono tutto guadagno. Contano nel giorno in cui li scrivi, quindi li vedi giusti nel mese e nell'anno, non nel singolo giorno o settimana.</p>
  ${pkOn(t)?`<h2>Compensi pacchi${ib('t-pks')}</h2><div class="card">
  <div class="row"><span>UPS (con IVA)</span><b>${eur(t.ku)}</b></div>
  <div class="row"><span>ProntoPacco (con IVA)</span><b>${eur(t.kp)}</b></div>
  <div class="row gu"><span>Guadagno senza IVA</span><b>${eur(t.gk)}</b></div></div>
- <p class="mute hint tip" id="t-pks">Cifre della mail UPS e delle fatture ProntoPacco, IVA compresa. Guadagno = cifra ÷ 1,22. Contano nel giorno in cui le scrivi.</p>`:''}
+ <p class="mute hint tip" id="t-pks">Le cifre di UPS e ProntoPacco hanno l'IVA: il guadagno è la cifra senza IVA (cifra ÷ 1,22). Contano nel giorno in cui le scrivi.</p>`:''}
  ${csR(t)}
  <h2>Guadagno totale${ib('t-gt')}</h2><div class="card">
  <div class="row"><span>Tabacco e Monopolio</span><b>${eur(t.ag)}</b></div>
@@ -1090,7 +1091,7 @@ function cardTab(t){
  ${pkOn(t)?`<div class="row"><span>Compensi pacchi</span><b>${eur(t.gk)}</b></div>`:''}
  ${csT(t).length?`<div class="row"><span>Altri servizi</span><b>${eur(t.gs)}</b></div>`:''}
  <div class="row gu tot"><span>Totale</span><b>${eur(t.gt)}</b></div></div>
- <p class="mute hint tip" id="t-gt">Prima delle spese: il guadagno netto è nel riquadro qui sotto.</p>`}
+ <p class="mute hint tip" id="t-gt">La somma di quello che guadagni da ogni reparto e servizio, prima di pagare le spese. Quello che ti resta davvero è il «Guadagno netto», qui sotto.</p>`}
 // totale incassato = contanti + POS + Satispay + venduto dal distributore (casse-v89)
 const incT=t=>c2((t.c||0)+(t.pos||0)+(t.sat||0)+(t.ds||0));
 const sumRep=t=>Object.values(t.rep).reduce((a,b)=>a+b,0);
@@ -1353,7 +1354,7 @@ function ordList(){const L=(db.ord||[]).map((o,i)=>[o,i]).sort((x,y)=>y[0].d.loc
 const ordIn=()=>`<div id="ordf">${ordForm()}</div>${ordList()}`;
 function rOrd(){const c=$('#ordsec');if(c)c.innerHTML=ordIn()}
 function ofRead(){const g=id=>$(id);if(g('#od'))of.d=g('#od').value||todayK;if(g('#onm'))of.n=g('#onm').value;if(g('#ov'))of.v=g('#ov').value}
-function vOrdini(){return `<h2>Ordini merce${ib('t-om')}</h2><p class="mute hint tip" id="t-om">Ogni ordine ha nome, reparto e importo. Tabacco: importo dell'ordine, già senza aggio. Reparti con IVA: importo della fattura, con IVA compresa o senza IVA (la riga sotto ti mostra i conti). Non sono spese: non entrano nel totale delle spese. Tocca un ordine per modificarlo; per eliminarlo, dopo averlo toccato tieni premuto il cestino.</p>
+function vOrdini(){return `<h2>Ordini merce${ib('t-om')}</h2><p class="mute hint tip" id="t-om">La merce che compri per rivendere. Scrivi nome, reparto e importo:<br>Tabacco: quanto paghi, come scritto sull'ordine.<br>Accessori e altri reparti: il totale della fattura; scegli se l'hai scritto con o senza IVA, la riga sotto ti fa vedere i conti.<br>Gli ordini non sono spese: servono a calcolare il guadagno di ogni reparto.<br>Tocca un ordine per cambiarlo; per eliminarlo, aprilo e tieni premuto il pulsante con il cestino.</p>
  <div class="card spc" id="ordsec">${ordIn()}</div>`}
 // ===== (casse-v98) Lista della spesa per fornitore: db.fo nomi dei fornitori, db.ls [{f fornitore, n prodotto, t nota}] =====
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
@@ -1365,7 +1366,7 @@ function lsIn(){const F=db.fo||[],L=db.ls||[];
   +I.map(x=>`<div class="lsi${LSP.has(x)?' via':''}"><button type="button" class="lsc" data-lsk="${L.indexOf(x)}" aria-label="Ordinato: ${esc(x.n)}" aria-pressed="${LSP.has(x)}"></button><span class="lsn"><span class="lsw">${esc(x.n)}</span>${x.t?`<small>${esc(x.t)}</small>`:''}</span></div>`).join('')
   +`<button type="button" class="addr" data-lsa="${esc(f)}"><i>+</i>Aggiungi</button>`}).join('')}
 function rLs(){const c=$('#lsec');if(c)c.innerHTML=lsIn();document.querySelectorAll('[data-fo]').forEach(i=>{const k=lsDi(i.dataset.fo).length,c=i.parentNode.querySelector('.fcn');if(c)c.textContent=k?k+' da ordinare':''})}
-const vLista=()=>`<h2 id="hls">Lista della spesa${ib('t-ls')}</h2><p class="mute hint tip" id="t-ls">Segna cosa manca, anche dal pulsante «+ Manca» che trovi in ogni pagina (se ti dà fastidio, spingilo verso destra: resta una linguetta). Quando l'hai ordinato tocca il cerchietto e il prodotto sparisce. «Condividi» manda la lista al fornitore con WhatsApp, Mail o Messaggi.</p>
+const vLista=()=>`<h2 id="hls">Lista della spesa${ib('t-ls')}</h2><p class="mute hint tip" id="t-ls">Segna cosa manca, qui o con il pulsante «+ Manca» che trovi in ogni pagina. Se ti dà fastidio, spingilo a destra: resta solo una linguetta.<br>Quando l'hai ordinato, tocca il cerchietto e il prodotto sparisce.<br>«Condividi» manda la lista al fornitore con WhatsApp, Mail o Messaggi.</p>
  <div class="card spc ls" id="lsec">${lsIn()}</div>`;
 // spunta: il prodotto si barra e sparisce dopo poco; un secondo tocco lo tiene
 function lsSpunta(b){const L=db.ls||[],x=L[+b.dataset.lsk],r=b.closest('.lsi');if(!x||!r)return;
@@ -1498,7 +1499,7 @@ function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so')
   ls+=`<button type="button" class="mm" data-smm="${g.m}" aria-expanded="${o}"><span>${t[0].toUpperCase()+t.slice(1)} <small>· ${g.r.length} ${g.r.length===1?'spesa':'spese'}</small></span><b>${eur(g.t)}</b><i aria-hidden="true">›</i></button><div class="mmc"${o?'':' hidden'}>${g.r.join('')}</div>`});
  const ps=svOn('ps')?`<div class="ps" role="group" aria-label="Spese della bottega o personali"><i class="sg-ind" aria-hidden="true" style="transform:${segT(+P)}"></i><button type="button" data-ps="0" class="${P?'':'on'}" aria-pressed="${!P}">Bottega</button><button type="button" data-ps="1" class="${P?'on':''}" aria-pressed="${P}">Personali</button></div>`:'';
  if(P)return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
- <h2>Spese fisse personali${ib('t-pf')}</h2><p class="mute hint tip" id="t-pf">Bollette, wifi e altre spese di casa che si ripetono: scrivile una volta sola, Tabetto le conta ogni settimana, mese o anno. Per eliminarne una tocca il suo bollino e tieni premuto il cestino.</p>
+ <h2>Spese fisse personali${ib('t-pf')}</h2><p class="mute hint tip" id="t-pf">Bollette, wifi e altre spese di casa che si ripetono: scrivile una volta sola e Tabetto le conta ogni settimana, mese o anno. Non toccano mai i conti della bottega.<br>Per eliminarne una tocca la scritta piccola sotto l'importo (es. «Ogni mese») e tieni premuto il pulsante con il cestino.</p>
  <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr'))).join('')}
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
  <h2>Spese occasionali personali</h2>
@@ -1506,10 +1507,10 @@ function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so')
  <div class="acts"><button class="btn" id="ppdf">Crea PDF dell'anno</button></div>
  <p class="mute">Le spese personali non entrano mai nel guadagno, nel pareggio, nel report, nel PDF della bottega né nei CSV.</p>`;
  return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
- <h2>Spese fisse${ib('t-sf')}</h2><p class="mute hint tip" id="t-sf">Si scrivono una volta sola: Tabetto le conta da solo ogni settimana, mese o anno, dal mese in cui le inserisci. Scegli l'IVA scritta sulla fattura (affitto da privato: No IVA). Per eliminare una spesa tocca il suo bollino e tieni premuto il cestino.</p>
+ <h2>Spese fisse${ib('t-sf')}</h2><p class="mute hint tip" id="t-sf">Affitto, canoni, commercialista: scrivile una volta sola e Tabetto le conta da solo ogni settimana, mese o anno, dal mese in cui le inserisci.<br>Scegli l'IVA scritta sulla fattura (affitto da un privato: No IVA).<br>Per eliminarne una tocca la scritta piccola sotto l'importo (es. «Ogni mese · IVA 22%») e tieni premuto il pulsante con il cestino.</p>
  <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr')+ivaP(x.iva))).join('')}
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
- <h2>Spese occasionali${ib('t-so')}</h2><p class="mute hint tip" id="t-so">Bollette, riparazioni, acquisti per il negozio: scrivi la spesa con la data in cui la paghi. Per eliminarla tocca il suo bollino e tieni premuto il cestino.</p>
+ <h2>Spese occasionali${ib('t-so')}</h2><p class="mute hint tip" id="t-so">Bollette, riparazioni, acquisti per il negozio: scrivi la spesa con la data in cui la paghi.<br>Per eliminarla tocca la scritta piccola sotto l'importo (es. «IVA 22%») e tieni premuto il pulsante con il cestino.</p>
  <div class="card spc">${ls}<button type="button" class="addr" id="addso"><i>+</i>Aggiungi spesa</button></div>
  ${vLista()}
  ${vOrdini()}
@@ -1521,7 +1522,7 @@ function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
  <div class="row"><span>Spese fisse</span><b>− ${eur(q.sf)}</b></div>
  <div class="row"><span>Spese occasionali</span><b>− ${eur(q.so)}</b></div>
  <div class="row gu tot${gn<0?' neg':''}"><span>Guadagno netto</span><b>${eur(gn)}</b></div>${mode==='mese'||mode==='anno'?pareggio(t.gt,q.tot,s,e):''}</div>
- <p class="mute hint tip" id="t-gn">Spese senza IVA (l'IVA delle fatture la recuperi). Le spese fisse si dividono per i giorni: nel mese contano intere, nella settimana e nel giorno la loro parte. Contano dal mese in cui le hai inserite, mai per i mesi futuri. Non tiene ancora conto della merce rimasta sugli scaffali.${mode==='mese'||mode==='anno'?" Punto di pareggio: il guadagno che serve per pagare le spese del periodo (gli ordini merce sono già tolti nel guadagno). Le spese fisse del mese contano intere dal primo giorno; le occasionali solo quelle già scritte.":''}</p>`}
+ <p class="mute hint tip" id="t-gn">Guadagno netto = guadagno totale − spese.<br>Le spese sono senza IVA, perché l'IVA delle fatture la recuperi.<br>Le spese fisse contano dal mese in cui le hai inserite: intere nel mese, divise per i giorni nella settimana e nel giorno.<br>La merce rimasta sugli scaffali non è ancora contata.${mode==='mese'||mode==='anno'?"<br>Punto di pareggio: quanto devi guadagnare per pagare le spese del periodo. Le fisse contano intere dal primo del mese, le occasionali solo quelle già scritte. Gli ordini merce non ci sono perché sono già tolti dal guadagno.":''}</p>`}
 // (casse-v80) punto di pareggio: guadagno totale contro spese del periodo; «in pari dal» = ultimo giorno in cui il guadagno ha superato le spese
 function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:00')?e:new Date(todayK+'T12:00'),pas=iso(e)<todayK,m=c2(sp-g),w=Math.max(0,Math.min(100,g/sp*100));
  let h;if(m<=0){let dal=null,pr=-1/0;for(let d=new Date(s);d<=fin;d.setDate(d.getDate()+1)){const v=tot(s,d).gt;if(v>=sp&&pr<sp)dal=new Date(d);pr=v}
@@ -1548,7 +1549,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v118';
+const VER='casse-v119';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1591,7 +1592,7 @@ const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.ma
  ge:()=>['Come Tabetto si rivolge a te','hge','',`<div class="card gnc">${gnBox(db.ge)}</div>`],
  tm:()=>['Aspetto','htm','',`<div class="card gnc"><div class="gnd tmd">${Object.entries(TMN).map(([a,l])=>{const on=(db.tm||'a')===a;return `<button type="button" class="ggn${on?' lon':''}" data-tm="${a}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div><p class="mute hint">Automatico segue l'iPhone: chiaro o scuro come hai scelto in Impostazioni › Schermo e luminosità.</p>`],
  gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
- rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto tieni premuto il cestino.</p>
+ rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Sono i reparti del registratore di cassa. Tocca un nome per cambiarlo.<br>Accanto a ogni reparto vedi come si calcola il guadagno (IVA, aggio o solo incasso): si sceglie quando lo aggiungi.<br>Per eliminarne uno tieni premuto il cestino: le cifre già scritte restano nei conti.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
  <div class="lbl">Come si calcola il guadagno?</div>
@@ -1600,9 +1601,9 @@ const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.ma
  <p class="dsc">${{iva22:'Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',iva10:'Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',aggio:'Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.',inc:'Conta solo nell\'incasso, senza calcolo del guadagno.'}[nrT]}</p>
  <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>`],
  fo:()=>['Fornitori','hfo','t-fo',vForn()],
- sv:()=>['Servizi attivi','hsv','t-sv',`<p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti. Sotto puoi aggiungere i servizi pagati con un compenso a fine mese, come LisPoint.</p>
+ sv:()=>['Servizi attivi','hsv','t-sv',`<p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Se ne spegni uno, sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti.<br>Più sotto puoi aggiungere altri servizi che ti pagano un compenso a fine mese, come Western Union.</p>
  <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ds" role="switch" aria-checked="${svOn('ds')}"><span>Distributore 24/7<small>Sigarette, accessori ed e-cig. Promemoria ogni mese per copiare il venduto dal portale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="uc" role="switch" aria-checked="${svOn('uc')}"><span>Uscite di cassa<small>Per chi paga corrieri o fornitori con i soldi della cassa. Nella Chiusura le riaggiunge ai contanti incassati.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>
- <h2 id="hcsi">Servizi a compenso mensile${ib('t-csi')}</h2><p class="mute hint tip" id="t-csi">Western Union, PuntoPoste e gli altri servizi che ti pagano un compenso a fine mese: ognuno avrà la sua riga nella Chiusura, nel Riepilogo e nel report. Tocca un nome per cambiarlo; per eliminarlo tieni premuto il cestino.</p>
+ <h2 id="hcsi">Servizi a compenso mensile${ib('t-csi')}</h2><p class="mute hint tip" id="t-csi">Western Union, PuntoPoste e gli altri servizi che ti pagano un compenso a fine mese. Ognuno avrà la sua riga nella Chiusura, nel Riepilogo e nel report.<br>Tocca un nome per cambiarlo; per eliminarlo tieni premuto il cestino: le cifre già scritte restano nei conti.</p>
  <div class="card spc">${csL().map(x=>sw('cs:'+esc(x.i),`<div class="row"><input class="l" data-cs="${esc(x.i)}" value="${esc(x.n)}" maxlength="30"><span class="badge${x.iva?'':' g'}">${x.iva?'Con IVA':'Senza IVA'}</span></div>`,1)).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="csn" placeholder="Nome del servizio" maxlength="30" enterkeyhint="done" autocomplete="off" value="${esc(csNm)}"></label>
  ${(()=>{const P=CSP.map((p,j)=>[p,j]).filter(([p])=>!csL().some(x=>x.n.toLowerCase()===p[0].toLowerCase()));return P.length?`<div class="lbl">Oppure scegli</div><div class="csp">${P.map(([p,j])=>`<button type="button" data-csp="${j}" class="${p[0]===csNm?'on':''}" aria-pressed="${p[0]===csNm}">${p[0]}</button>`).join('')}</div>`:''})()}
