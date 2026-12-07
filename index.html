@@ -164,6 +164,12 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .badge.g{background:rgba(179,171,153,.15);color:var(--mute)}.badge.a{background:rgba(159,211,169,.14);color:var(--ok)}
 .newr{padding:14px 16px 4px;margin:0 -16px;border-top:1px solid var(--line)}
 .newr .opt{margin-top:10px}.newr .lbl{font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center}
+.csp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.csp button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:5px 11px;border-radius:999px;transition:transform .12s ease-out,background-color .2s,color .2s}
+.csp button:active{transform:scale(.96)}
+.csp button.on{background:rgba(217,182,115,.18);border-color:rgba(217,182,115,.55);color:var(--acc)}
+.lt .csp button{background:rgba(111,78,55,.05)}
+.lt .csp button.on{background:rgba(197,160,89,.2)}
 .newr .dsc{font-size:13px;color:var(--mute);margin:10px 2px 6px;line-height:1.35;text-align:center}
 .newr .agp{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
 .newr .agp input{width:64px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:5px}
@@ -733,7 +739,7 @@ function mig5(x){if(!x||x.v5)return x;const o=x.ord||(x.ord=[]),ak=x.acc||'Acces
   if(r.ot)o.push({d,n:'',r:null,v:r.ot});if(r.aa)o.push({d,n:'',r:ak,v:r.aa});
   for(const n in r.acq||{})if(r.acq[n])o.push({d,n:'',r:n,v:r.acq[n]});
   delete r.ot;delete r.aa;delete r.acq;delete r.om;
-  if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!Object.keys(r.rep||{}).length&&r.og==null&&r.ol==null&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null)delete x.days[d]}
+  if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!Object.keys(r.rep||{}).length&&r.og==null&&r.ol==null&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null&&!csN(r))delete x.days[d]}
  x.v5=1;return x}
 function migra3(x){
  if(!x.v2){const R=x.reparti||[];
@@ -819,6 +825,7 @@ function vChiusura(){
  <h2 id="hl">LisPoint${ib('t-lp')}</h2><div class="card"><label class="row"><span>Compensi LIS Pay</span><input id="lp" inputmode="decimal" placeholder="0,00" value="${fi(r.lp)}"></label>
   <label class="row last"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
  <p class="mute hint tip" id="t-lp">1 volta al mese, nell'ultimo giorno aperto del mese: dagli estratti conto LisPoint copia il totale «Compensi» di LIS Pay (bollette, PagoPA) e di LIS Holding (ricariche).</p>
+ ${csCard(r)}
  ${pkCard(r)}
  ${dsCard(r)}
  <div class="card sr" id="sr" hidden></div>
@@ -827,6 +834,22 @@ function vChiusura(){
 const g0=s=>num(($(s)||{}).value);
 // (casse-v83) Compensi pacchi: UPS e ProntoPacco (anche GLS e FedEx), cifre IVA compresa; servizi accesi in Impostazioni › Servizi attivi (db.sv)
 const svOn=k=>!!(db.sv||{})[k];
+// (casse-v118) servizi a compensi mensili aggiunti dal tabaccaio: db.cs [{i codice, n nome, iva 1 = cifra con IVA 22%, x 1 = eliminato ma con cifre scritte}], cifre del giorno in r.cm {codice: compenso}
+const CSP=[['Western Union',0],['MoneyGram',0],['Ria',0],['Mooney',0],['PayTipper',0],['PuntoPoste',1],['BRT Fermopoint',1],['InPost',1],['Amazon Hub',1]];
+const csL=()=>(db.cs||[]).filter(x=>!x.x),csN=r=>!!r.cm&&Object.keys(r.cm).length>0,csT=t=>(db.cs||[]).filter(x=>!x.x||t.cs[x.i]),csI=x=>x.iva?' (con IVA)':'';
+function csCard(r){const m=r.cm||{},L=(db.cs||[]).filter(x=>!x.x||m[x.i]!=null);if(!L.length)return '';
+ return `<h2 id="hcs">Altri servizi${ib('t-cs')}</h2><div class="card">${L.map((x,j)=>`<label class="row${j===L.length-1?' last':''}"><span>${esc(x.n)}${csI(x)}</span><input data-cm="${esc(x.i)}" inputmode="decimal" placeholder="0,00" value="${fi(m[x.i])}"></label>`).join('')}</div>
+ <p class="mute hint tip" id="t-cs">1 volta al mese, nell'ultimo giorno aperto del mese: dall'estratto conto di ogni servizio copia il totale dei compensi del mese. Se la cifra ha l'IVA, Tabetto toglie da solo il 22%.</p>`}
+function csR(t){const L=csT(t);if(!L.length)return '';
+ return `<h2>Altri servizi${ib('t-css')}</h2><div class="card">${L.map(x=>`<div class="row"><span>${esc(x.n)}${csI(x)}</span><b>${eur((t.cs[x.i]||{}).v||0)}</b></div>`).join('')}
+ <div class="row gu"><span>Guadagno</span><b>${eur(t.gs)}</b></div></div>
+ <p class="mute hint tip" id="t-css">Compensi dagli estratti conto mensili: contano nel giorno in cui li scrivi.${L.some(x=>x.iva)?' Le cifre con IVA contano senza il 22% (cifra ÷ 1,22).':''}</p>`}
+function csAdd(){const i=$('#csn'),n=(i.value||'').trim().slice(0,30);if(!n){campoErr(i,'Scrivi il nome del servizio');return}
+ const L=db.cs||(db.cs=[]),o=L.find(x=>x.n.toLowerCase()===n.toLowerCase());
+ if(o&&!o.x){campoErr(i,'Questo servizio c\'è già');return}
+ // un servizio eliminato con cifre torna col suo storico (e la sua regola dell'IVA)
+ if(o){delete o.x;o.n=n}else{const c={i:'c'+(L.reduce((a,x)=>Math.max(a,+String(x.i).slice(1)||0),0)+1),n};if(csIv)c.iva=1;L.push(c)}
+ csNm='';csIv=0;if(!save())return;hap();render();toast(o?'Servizio riattivato':'Servizio aggiunto')}
 // (casse-v116) Uscite di cassa: soldi presi dalla cassa (es. corriere). Non sono spese in più (si scrivono già in Spese): si riaggiungono ai contanti incassati
 const ucT=r=>c2((r.uc||[]).reduce((a,x)=>a+(+x.v||0),0)),ucRow=x=>`<div class="row sub uc"><input class="l" data-uc="n" aria-label="Per cosa" placeholder="Per cosa (es. UPS)" maxlength="30" enterkeyhint="next" autocomplete="off" value="${esc(x.n||'')}"><input data-uc="v" aria-label="Importo uscita" inputmode="decimal" placeholder="0,00" value="${fi(x.v)}"></div>`;
 function pkCard(r){const u=svOn('ups')||r.ku!=null,p=svOn('pp')||r.kp!=null;if(!u&&!p)return '';
@@ -842,7 +865,7 @@ const chiuL=c=>Array.isArray(c)?c:c==null||c<0?[]:[c],chiuS=()=>chiuL(db.chiu);
 const giusto=k=>{for(let i=0,g=k;i<7;i++,g=addD(g,-1))if(!chiuS().includes(dK(g).getDay()))return g;return k};
 const mFine=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0));
 const wIni=k=>addD(k,-((dK(k).getDay()+4)%7));
-const PER={ao:{w:1,f:['ao','eg']},lp:{w:0,f:['lp','lh']},ku:{w:0,f:['ku']},ds:{w:0,f:['dsv','dsa']}};
+const PER={ao:{w:1,f:['ao','eg']},lp:{w:0,f:['lp','lh']},ku:{w:0,f:['ku']},ds:{w:0,f:['dsv','dsa']},cs:{w:0,f:['cm']}};
 const perDi=(k,w)=>{if(w){const a=wIni(k),b=addD(a,6);return {a,b,g:giusto(b)}}const m=k.slice(0,7),b=mFine(m);return {a:m+'-01',b,g:giusto(b)}};
 const perPrima=(p,w)=>perDi(addD(p.a,-1),w);
 // periodo a cui appartiene un dato salvato il giorno d: dal giorno giusto in poi quel periodo, prima il precedente (prima della v92 si scrivevano dopo la fine)
@@ -850,21 +873,23 @@ const perDato=(d,w)=>{const p=perDi(d,w);return d>=p.g?p:perPrima(p,w)};
 const haDato=(r,k)=>PER[k].f.some(f=>r[f]!=null);
 // dati di fine periodo nuovi o cambiati scritti fuori dal giorno giusto (le cifre già salvate restano dove sono)
 function fuoriGiorno(r){const o=db.days[cur]||{},L=[];
- for(const k in PER){const {w,f}=PER[k];if(!f.some(x=>r[x]!=null&&r[x]!==o[x]))continue;const p0=perDi(cur,w);if(cur===p0.g)continue;
+ for(const k in PER){const {w,f}=PER[k];if(!f.some(x=>r[x]!=null&&JSON.stringify(r[x])!==JSON.stringify(o[x])))continue;const p0=perDi(cur,w);if(cur===p0.g)continue;
   const pp=perPrima(p0,w),fatto=Object.keys(db.days).some(d=>d!==cur&&haDato(db.days[d],k)&&perDato(d,w).a===pp.a);L.push({k,p:cur<p0.g&&!fatto?pp:p0})}
  return L}
-const FL={ao:['hb','ao'],lp:['hl','lp'],ku:['hpk','ku'],ds:['hds','dsv']};
-const FN={ao:["L'Aggio Gioco Lotto","l'Aggio Gioco Lotto"],lp:['I compensi LisPoint','i compensi LisPoint'],ku:['I compensi UPS','i compensi UPS'],ds:['Il Distributore 24/7','le cifre del distributore']};
+const FL={ao:['hb','ao'],lp:['hl','lp'],ku:['hpk','ku'],ds:['hds','dsv'],cs:['hcs','hcs']};
+const FN={ao:["L'Aggio Gioco Lotto","l'Aggio Gioco Lotto"],lp:['I compensi LisPoint','i compensi LisPoint'],ku:['I compensi UPS','i compensi UPS'],ds:['Il Distributore 24/7','le cifre del distributore'],cs:['I compensi degli altri servizi','i compensi degli altri servizi']};
 function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}),w=L.every(x=>PER[x.k].w),m=L.every(x=>!PER[x.k].w);
- const righe=L.map(({k,p})=>`${FN[k][0]} ${PER[k].w?'della settimana '+setL(p.a):'di '+mesL(p.a.slice(0,7))} ${k==='lp'||k==='ku'?'si scrivono':'si scrive'} nella Chiusura di ${gl(p.g)}.`);
+ const righe=L.map(({k,p})=>`${FN[k][0]} ${PER[k].w?'della settimana '+setL(p.a):'di '+mesL(p.a.slice(0,7))} ${k==='lp'||k==='ku'||k==='cs'?'si scrivono':'si scrive'} nella Chiusura di ${gl(p.g)}.`);
  const c=L.map(x=>FN[x.k][1]);
  return {t:w?'Si scrive a fine settimana':m?'Si scrive a fine mese':'Si scrivono a fine periodo',m:righe.join('\n')+`\nLa campanella ti ci porta. Per salvare questa chiusura cancella ${c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0]}.`,ok:'Capito',no:false}}
 function dsCard(r){if(!svOn('ds')&&r.dsv==null&&r.dsa==null)return '';
  return `<h2 id="hds">Distributore 24/7${ib('t-ds')}</h2><div class="card"><label class="row"><span>Totale venduto</span><input id="dsv" inputmode="decimal" placeholder="0,00" value="${fi(r.dsv)}"></label>
   <label class="row sub dc last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>
  <p class="mute hint tip" id="t-ds">Una volta al mese, dal portale del distributore. Totale venduto: copia «Totale prodotti venduti». Di cui accessori: somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali (o, nel PDF del portale, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche). Si scrive nell'ultimo giorno aperto del mese.</p>`}
-function read(){const g=s=>num(($(s)||{}).value),rep={};
+function read(){const g=s=>num(($(s)||{}).value),rep={},cm={};
  document.querySelectorAll('[data-r]').forEach(i=>{if(i.value.trim()!=='')rep[i.dataset.r]=num(i.value)});
+ // altri servizi: come LisPoint, anche 0 conta come scritto
+ document.querySelectorAll('[data-cm]').forEach(i=>{if(i.value.trim()!=='')cm[i.dataset.cm]=num(i.value)});
  // contanti incassati = contanti in cassa − fondo cassa (solo se i contanti in cassa sono stati inseriti)
  const uc=[...document.querySelectorAll('#ucl .uc')].map(w=>({n:w.querySelector('[data-uc=n]').value.trim().slice(0,30),v:num(w.querySelector('[data-uc=v]').value)})).filter(x=>x.v>0);
  const ct=g('#ct'),f=g('#f'),o={c:ct?c2(ct-f+ucT({uc})):0,f,pos:g('#pos'),sat:g('#sat'),rep},od=db.days[cur]||{},ot=od.ot,aa=od.aa,bs=c2(Math.abs(g('#bs'))*bsS),og=g('#og'),ol=g('#ol'),aoI=$('#ao'),lpI=$('#lp'),lhI=$('#lh'),kuI=$('#ku'),kpI=$('#kp'),dvI=$('#dsv'),daI=$('#dsa');
@@ -877,7 +902,7 @@ function read(){const g=s=>num(($(s)||{}).value),rep={};
  // compensi pacchi: come LisPoint (anche 0 conta come scritto)
  if(kuI&&kuI.value.trim()!=='')o.ku=num(kuI.value);if(kpI&&kpI.value.trim()!=='')o.kp=num(kpI.value);
  // distributore: come LisPoint (anche 0 conta come scritto)
- if(dvI&&dvI.value.trim()!=='')o.dsv=num(dvI.value);if(daI&&daI.value.trim()!=='')o.dsa=num(daI.value);if(uc.length)o.uc=uc;return o}
+ if(dvI&&dvI.value.trim()!=='')o.dsv=num(dvI.value);if(daI&&daI.value.trim()!=='')o.dsa=num(daI.value);if(uc.length)o.uc=uc;if(Object.keys(cm).length)o.cm=cm;return o}
 // ---- Notifiche (campanella, casse-v42): dati settimanali e mensili da copiare ----
 // rec = «Da recuperare»: settimane/mesi PASSATI rimasti vuoti, contati dalla prima settimana/mese in cui il dato è stato usato;
 // fare = «Da fare»: Aggio Gioco Lotto della settimana e Compensi LisPoint del mese in corso (come i vecchi avvisi grigi).
@@ -888,7 +913,7 @@ const mNome=d=>d.toLocaleDateString('it-IT',{month:'long'});
 function setL(a){const A=dK(a),B=dK(addD(a,6)),y=B.getFullYear()!==dK(todayK).getFullYear()?' '+B.getFullYear():'';
  return (A.getMonth()===B.getMonth()?`${A.getDate()}–${B.getDate()} ${mNome(B)}`:`${A.getDate()} ${mNome(A)} – ${B.getDate()} ${mNome(B)}`)+y}
 function mesL(m){const d=dK(m+'-01'),t=mNome(d);return t+(d.getFullYear()!==dK(todayK).getFullYear()?' '+d.getFullYear():'')}
-function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Set(),lp:new Set(),ku:new Set(),ds:new Set()};
+function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Set(),lp:new Set(),ku:new Set(),ds:new Set(),cs:new Set()};
  for(const d in db.days){const r=db.days[d];for(const k in PER)if(haDato(r,k))S[k].add(perDato(d,PER[k].w).a)}
  for(const o of db.ord||[])if(o.r==null&&o.d)wT.add(lun(o.d));
  const wk=(S,k,t)=>{if(!S.size)return;for(let a=[...S].sort()[0];a<L0;a=addD(a,7))if(!S.has(a))rec.push({k,a,b:addD(a,6),t,s:'Settimana '+setL(a)})};
@@ -896,7 +921,7 @@ function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Se
  const mN=m=>{const n=mesL(m);return n[0].toUpperCase()+n.slice(1)},per=(k,t)=>{const w=PER[k].w,p0=perDi(T,w),PT=T>=p0.g?p0:perPrima(p0,w),lab=p=>w?'Settimana '+setL(p.a):mN(p.a.slice(0,7)),Z=S[k];
   if(Z.size)for(let p=perDi([...Z].sort()[0],w);p.a<PT.a;p=perDi(addD(p.b,1),w))if(!Z.has(p.a))rec.push({k,a:p.a,b:p.b,g:p.g,t,s:lab(p)});
   if(!Z.has(PT.a))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
- per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(svOn('ds'))per('ds','Distributore 24/7');
+ per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(svOn('ds'))per('ds','Distributore 24/7');if(csL().length)per('cs','Compensi altri servizi');
  // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
  const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
  // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
@@ -909,7 +934,8 @@ function ntPanel(N){const it=(x,c,i)=>x.k==='bk'?sw('nt:bk',it0(x,c,i),1):x.k===
 function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x.a<=b&&x.b>=a);if(!r.length)return '';
  const P=[],g=k=>r.filter(x=>x.k===k),w=(k,n)=>{const l=g(k);if(l.length)P.push(l.length===1?`${n} della settimana ${setL(l[0].a)}`:`${n} di ${l.length} settimane`)};
  w('ao',"l'Aggio Gioco Lotto");w('ot',"l'ordine tabacco");const l=g('lp');if(l.length)P.push(l.length===1?`i Compensi LisPoint di ${mesL(l[0].a.slice(0,7))}`:`i Compensi LisPoint di ${l.length} mesi`);const u=g('ku');if(u.length)P.push(u.length===1?`i Compensi UPS di ${mesL(u[0].a.slice(0,7))}`:`i Compensi UPS di ${u.length} mesi`);const q=g('ds');if(q.length)P.push(q.length===1?`il Distributore 24/7 di ${mesL(q[0].a.slice(0,7))}`:`il Distributore 24/7 di ${q.length} mesi`);
- const one=r.length===1&&r[0].k!=='lp'&&r[0].k!=='ku'&&r[0].k!=='ds',per=mode==='settimana'?'in questa settimana':mode==='mese'?'in questo mese':"in quest'anno";
+ const z=g('cs');if(z.length)P.push(z.length===1?`i compensi degli altri servizi di ${mesL(z[0].a.slice(0,7))}`:`i compensi degli altri servizi di ${z.length} mesi`);
+ const one=r.length===1&&!['lp','ku','ds','cs'].includes(r[0].k),per=mode==='settimana'?'in questa settimana':mode==='mese'?'in questo mese':"in quest'anno";
  return `<button type="button" class="av mx noprint" id="avr">⚠︎ Guadagno incompleto: ${per} ${one?'manca':'mancano'} ${P.length===1?P[0]:P.slice(0,-1).join(', ')+' e '+P[P.length-1]} ›</button>`}
 async function ntVai(x){ntChiudi();
  const vai=(h,i)=>{const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
@@ -923,10 +949,10 @@ async function ntVai(x){ntChiudi();
 // true se due chiusure hanno gli stessi importi (l'ordine dei reparti non conta)
 // (casse-v60) true se nella Chiusura ci sono importi scritti e non ancora salvati
 function chDirty(){if(view!=='chiusura'||!$('#q'))return false;const r=read(),o=db.days[cur];
- return o?!stesso(o,r):!!(r.c||r.pos||r.sat||r.bs||r.og||r.ol||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null||Object.keys(r.rep).length)}
+ return o?!stesso(o,r):!!(r.c||r.pos||r.sat||r.bs||r.og||r.ol||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null||csN(r)||Object.keys(r.rep).length)}
 // prima di lasciare la Chiusura con importi non salvati: tendina di conferma (true = si può andare)
 function lascia(){if(!chDirty())return Promise.resolve(true);return ask({t:'Uscire senza salvare?',m:'Nella chiusura ci sono importi che non hai ancora salvato. Se esci, li perdi.',ok:'Esci',no:'Resta',danger:1})}
-const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa||0,o.bs||0,o.eg==null?null:o.eg,o.ao==null?null:o.ao,o.og||0,o.ol||0,o.lp==null?null:o.lp,o.lh==null?null:o.lh,o.ku==null?null:o.ku,o.kp==null?null:o.kp,o.dsv==null?null:o.dsv,o.dsa==null?null:o.dsa,o.uc||[],Object.entries(o.rep||{}).sort()]);return k(a)===k(b)};
+const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa||0,o.bs||0,o.eg==null?null:o.eg,o.ao==null?null:o.ao,o.og||0,o.ol||0,o.lp==null?null:o.lp,o.lh==null?null:o.lh,o.ku==null?null:o.ku,o.kp==null?null:o.kp,o.dsv==null?null:o.dsv,o.dsa==null?null:o.dsa,o.uc||[],o.cm||{},Object.entries(o.rep||{}).sort()]);return k(a)===k(b)};
 function calc(){const q=$('#q');if(!q)return;
  const r=read(),tr=Object.values(r.rep).reduce((a,b)=>a+b,0),el=r.pos+r.sat,inc=r.c+el,d=Math.round((inc-tr)*100)/100;
  // stato: e = nessun importo inserito, ok = importi inseriti, ko = reparti oltre l'incassato (errore da controllare).
@@ -968,13 +994,14 @@ const lab=(m,s,e)=>m==='giorno'?s.toLocaleDateString('it-IT',{weekday:'short',da
 // gg = guadagno Gratta e Vinci (8%), gl = guadagno Lotteria Italia (10%); gb = guadagno Brightstar (al + gg + gl);
 // lp, lh = compensi LisPoint (LIS Pay, LIS Holding) dagli estratti conto mensili, gp = guadagno LisPoint (lp + lh);
 // ku, kp = compensi UPS e ProntoPacco IVA compresa, gk = guadagno pacchi senza IVA;
-// gt = guadagno totale (tabacco + accessori + Brightstar + LisPoint + pacchi). Calcolati giorno per giorno al centesimo.
+// cs = altri servizi {codice: {v cifra, g guadagno}}, gs = guadagno altri servizi;
+// gt = guadagno totale (tabacco + accessori + Brightstar + LisPoint + pacchi + altri servizi). Calcolati giorno per giorno al centesimo.
 // riquadro pacchi: se un servizio è acceso o nel periodo ci sono cifre
 const pkOn=t=>svOn('ups')||svOn('pp')||!!(t.ku||t.kp);
-function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:0,ag:0,av:0,avn:0,aa:0,aan:0,ga:0,bs:0,al:0,og:0,ol:0,gv:0,gg:0,gl:0,gb:0,lp:0,lh:0,gp:0,ku:0,kp:0,gk:0,ds:0,dsa:0,gx:0,gt:0,xr:{}},ak=accK();
+function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:0,ag:0,av:0,avn:0,aa:0,aan:0,ga:0,bs:0,al:0,og:0,ol:0,gv:0,gg:0,gl:0,gb:0,lp:0,lh:0,gp:0,ku:0,kp:0,gk:0,ds:0,dsa:0,gx:0,gt:0,xr:{},cs:{},gs:0},ak=accK();
  for(const d in db.days){if(d<a||d>b)continue;const r=db.days[d],rp=r.rep||{};
   // un giorno con solo ordini, acquisti o estratti conto non conta come chiusura
-  if(!((r.ot||r.aa||r.om||r.acq||r.og||r.ol||r.eg!=null||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null)&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!Object.keys(rp).length))t.n++;
+  if(!((r.ot||r.aa||r.om||r.acq||r.og||r.ol||r.eg!=null||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null||csN(r))&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!Object.keys(rp).length))t.n++;
   t.c+=r.c||0;t.pos+=r.pos||0;t.sat+=r.sat||0;t.ot=c2(t.ot+(r.ot||0));t.ov=c2(t.ov+vendita(r.ot));t.ag=c2(t.ag+guadagno(r.ot));
   t.av=c2(t.av+(rp[ak]||0)+(r.dsa||0));t.avn=c2(t.avn+senzaIva(rp[ak])+senzaIva(r.dsa));t.aa=c2(t.aa+(r.aa||0));t.aan=c2(t.aan+senzaIva(r.aa));
   t.ga=c2(t.avn-t.aan);t.bs=c2(t.bs+(r.bs||0));t.al=c2(t.al+(r.ao!=null?c2(r.ao):aggioLotto(r.eg)));
@@ -986,12 +1013,14 @@ function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:
   t.ku=c2(t.ku+(r.ku||0));t.kp=c2(t.kp+(r.kp||0));t.gk=c2(t.gk+senzaIva(r.ku)+senzaIva(r.kp));
   // distributore 24/7: venduto nel totale incassato; la parte accessori è già sommata agli accessori venduti qui sopra
   t.ds=c2(t.ds+(r.dsv||0));t.dsa=c2(t.dsa+(r.dsa||0));
+  // altri servizi: compenso come LisPoint, o senza IVA 22% se la cifra ha l'IVA, giorno per giorno al centesimo
+  for(const i in r.cm||{}){const v=r.cm[i]||0,x=(db.cs||[]).find(z=>z.i===i),g=x&&x.iva?senzaIva(v):c2(v),y=t.cs[i]||(t.cs[i]={v:0,g:0});y.v=c2(y.v+v);y.g=c2(y.g+g);t.gs=c2(t.gs+g)}
   // altri reparti con guadagno: IVA (vendite senza IVA − acquisti senza IVA) o aggio (incasso × aggio %), giorno per giorno al centesimo
   for(const n of new Set([...Object.keys(rp),...Object.keys(r.acq||{})])){if(n===ak)continue;const y=tipoR(n);if(y.t==='inc')continue;
    const x=t.xr[n]||(t.xr[n]={t:y.t,p:y.p,v:0,vn:0,a:0,an:0,g:0}),v=rp[n]||0;x.v=c2(x.v+v);
    if(y.t==='aggio'){const g=aggioV(v,y.p);x.g=c2(x.g+g);t.gx=c2(t.gx+g)}
    else{const i=y.t==='iva10'?10:22,a=(r.acq||{})[n]||0,vn=netto(v,i),an=netto(a,i);x.vn=c2(x.vn+vn);x.a=c2(x.a+a);x.an=c2(x.an+an);x.g=c2(x.g+vn-an);t.gx=c2(t.gx+vn-an)}}
-  t.gt=c2(t.ag+t.ga+t.gb+t.gp+t.gk+t.gx);
+  t.gt=c2(t.ag+t.ga+t.gb+t.gp+t.gk+t.gs+t.gx);
   for(const k in rp)t.rep[k]=(t.rep[k]||0)+(rp[k]||0)}
  // ordini merce: ognuno con la regola del suo reparto (tabacco ÷ 0,9; reparti con IVA: importo senza IVA), al centesimo
  for(const o of db.ord||[]){if(o.d<a||o.d>b)continue;const v=o.v||0;
@@ -999,7 +1028,7 @@ function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:
   const i=ivaR(o.r);if(!i)continue;const q=ordIva(o,i);
   if(o.r===ak){t.aa=c2(t.aa+q.a);t.aan=c2(t.aan+q.an);continue}
   const y=tipoR(o.r),x=t.xr[o.r]||(t.xr[o.r]={t:y.t,p:y.p,v:0,vn:0,a:0,an:0,g:0});x.a=c2(x.a+q.a);x.an=c2(x.an+q.an);x.g=c2(x.g-q.an);t.gx=c2(t.gx-q.an)}
- t.ga=c2(t.avn-t.aan);t.gt=c2(t.ag+t.ga+t.gb+t.gp+t.gk+t.gx);return t}
+ t.ga=c2(t.avn-t.aan);t.gt=c2(t.ag+t.ga+t.gb+t.gp+t.gk+t.gs+t.gx);return t}
 // Riquadro «Tabacco e Monopolio» del Riepilogo: calcolato solo dagli ordini, separato dagli altri calcoli
 // schede del Riepilogo per i reparti con tipo (diversi dagli accessori)
 function cardX(t){return repX(t).map((n,j)=>{const x=t.xr[n]||{v:0,vn:0,a:0,an:0,g:0},y=tipoR(n),id='t-x'+j;
@@ -1051,6 +1080,7 @@ function cardTab(t){
  <div class="row"><span>ProntoPacco (con IVA)</span><b>${eur(t.kp)}</b></div>
  <div class="row gu"><span>Guadagno senza IVA</span><b>${eur(t.gk)}</b></div></div>
  <p class="mute hint tip" id="t-pks">Cifre della mail UPS e delle fatture ProntoPacco, IVA compresa. Guadagno = cifra ÷ 1,22. Contano nel giorno in cui le scrivi.</p>`:''}
+ ${csR(t)}
  <h2>Guadagno totale${ib('t-gt')}</h2><div class="card">
  <div class="row"><span>Tabacco e Monopolio</span><b>${eur(t.ag)}</b></div>
  <div class="row"><span>${esc(accK())}</span><b>${eur(t.ga)}</b></div>
@@ -1058,6 +1088,7 @@ function cardTab(t){
  <div class="row"><span>Brightstar</span><b>${eur(t.gb)}</b></div>
  <div class="row"><span>LisPoint</span><b>${eur(t.gp)}</b></div>
  ${pkOn(t)?`<div class="row"><span>Compensi pacchi</span><b>${eur(t.gk)}</b></div>`:''}
+ ${csT(t).length?`<div class="row"><span>Altri servizi</span><b>${eur(t.gs)}</b></div>`:''}
  <div class="row gu tot"><span>Totale</span><b>${eur(t.gt)}</b></div></div>
  <p class="mute hint tip" id="t-gt">Prima delle spese: il guadagno netto è nel riquadro qui sotto.</p>`}
 // totale incassato = contanti + POS + Satispay + venduto dal distributore (casse-v89)
@@ -1195,11 +1226,12 @@ function repSez(y){
  add('Incassi per pagamento',['Mese','Contanti','POS','Satispay','Totale incassato','Chiusure'],r=>[r.c,r.pos,r.sat,inc(r),r.n],r=>r.n,[t.c,t.pos,t.sat,inc(t),t.n],4);
  S[1].r.forEach((x,i)=>{x[4]=m[i].n});S[1].n=5;
  add('Tabacco e Monopolio',['Mese','Ordini pagati','Valore di vendita','Guadagno'],r=>[r.ot,r.ov,r.ag],r=>r.n||r.ot,[t.ot,t.ov,t.ag],3);
- add(accK()+' e guadagno totale',['Mese','Venduti senza IVA','Acquisti senza IVA','Guadagno '+accK(),'Guadagno totale'],r=>[r.avn,r.aan,r.ga,r.gt],r=>r.n||r.ot||r.aa||r.al||r.og||r.lp||r.lh||r.ku||r.kp||r.ds||r.dsa,[t.avn,t.aan,t.ga,t.gt],4);
+ add(accK()+' e guadagno totale',['Mese','Venduti senza IVA','Acquisti senza IVA','Guadagno '+accK(),'Guadagno totale'],r=>[r.avn,r.aan,r.ga,r.gt],r=>r.n||r.ot||r.aa||r.al||r.og||r.lp||r.lh||r.ku||r.kp||r.ds||r.dsa||r.gs,[t.avn,t.aan,t.ga,t.gt],4);
  const xs=repX(t);if(xs.length)add('Guadagno degli altri reparti',['Mese',...xs.map(n=>'Guadagno '+n+' ('+tipoL(n)+')')],r=>xs.map(n=>(r.xr[n]||{}).g||0),()=>1,xs.map(n=>(t.xr[n]||{}).g||0),-1);
  add('Brightstar',['Mese','Guadagno Lotto (Aggio Gioco)','Ordini Gratta e Vinci','Guadagno Gratta e Vinci','Guadagno Lotteria Italia','Guadagno Brightstar'],r=>[r.al,r.og,r.gg,r.gl,r.gb],r=>r.n||r.al||r.og,[t.al,t.og,t.gg,t.gl,t.gb],5);
  add('LisPoint',['Mese','Compensi LIS Pay','Compensi LIS Holding','Guadagno LisPoint'],r=>[r.lp,r.lh,r.gp],r=>r.n||r.lp||r.lh,[t.lp,t.lh,t.gp],3);
  if(pkOn(t))add('Compensi pacchi',['Mese','Compensi UPS (con IVA)','Compensi ProntoPacco (con IVA)','Guadagno pacchi (senza IVA)'],r=>[r.ku,r.kp,r.gk],r=>r.n||r.ku||r.kp,[t.ku,t.kp,t.gk],3);
+ const cx=csT(t);if(cx.length)add('Altri servizi',['Mese',...cx.map(x=>'Compensi '+x.n+csI(x)),'Guadagno altri servizi'],r=>[...cx.map(x=>(r.cs[x.i]||{}).v||0),r.gs],r=>r.n||cx.some(x=>r.cs[x.i]),[...cx.map(x=>(t.cs[x.i]||{}).v||0),t.gs],cx.length+1);
  if(dsOn(t))add('Distributore 24/7',['Mese','Totale venduto','di cui accessori'],r=>[r.ds,r.dsa],r=>r.n||r.ds||r.dsa,[t.ds,t.dsa],-1);
  const sm=MESI.map((_,i)=>spese(new Date(y,i,1),new Date(y,i+1,0))),st=spese(new Date(y,0,1),new Date(y,11,31));
  add('Spese e guadagno netto',['Mese','Guadagno totale','Spese fisse senza IVA','Spese occasionali senza IVA','IVA delle spese','Guadagno netto'],(r,i)=>{const q=sm[i];return[r.gt,q.sf,q.so,q.iv,c2(r.gt-q.tot)]},(r,i)=>r.n||r.gt||sm[i].tot,[t.gt,st.sf,st.so,st.iv,c2(t.gt-st.tot)],5);
@@ -1218,7 +1250,7 @@ function rpTab(y,S){const z=x=>grp(x),oggi=new Date().toLocaleDateString('it-IT'
  <div class="card tw"><table><tr>${x.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.r.map((r,i)=>`<tr><td>${MESI[i]}</td>${r.map((v,j)=>v==null?'<td class="z">—</td>':`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr>`).join('')}<tr class="s"><td>Totale ${y}</td>${x.T.map((v,j)=>`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr></table></div>`;
  return `<div class="rtab"><div class="ph">Tabaccheria – report annuale ${y}<small>Totali mensili degli incassi. Importi in euro. Generato il ${oggi}.</small></div>
  ${S.map(tab).join('\n ')}
- <p class="mute">Contanti al netto del fondo cassa. «—» = nessuna chiusura registrata nel mese. Tabacco e Monopolio: valore di vendita = ordini ÷ 0,9, guadagno = valore − ordini. ${esc(accK())}: senza IVA = importo ÷ 1,22; Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia (parte dell'ordine): ÷ 0,9, guadagno 10%. LisPoint: compensi dagli estratti conto.${pkOn(t)?' Compensi pacchi (UPS, ProntoPacco): cifre IVA compresa, guadagno = cifra ÷ 1,22.':''} Guadagno totale = tabacco + ${esc(accK())} + Brightstar + LisPoint${pkOn(t)?' + compensi pacchi':''}.</p></div>`}
+ <p class="mute">Contanti al netto del fondo cassa. «—» = nessuna chiusura registrata nel mese. Tabacco e Monopolio: valore di vendita = ordini ÷ 0,9, guadagno = valore − ordini. ${esc(accK())}: senza IVA = importo ÷ 1,22; Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia (parte dell'ordine): ÷ 0,9, guadagno 10%. LisPoint: compensi dagli estratti conto.${pkOn(t)?' Compensi pacchi (UPS, ProntoPacco): cifre IVA compresa, guadagno = cifra ÷ 1,22.':''} ${csT(t).length?' Altri servizi: compensi dagli estratti conto (quelli con IVA ÷ 1,22).':''} Guadagno totale = tabacco + ${esc(accK())} + Brightstar + LisPoint${pkOn(t)?' + compensi pacchi':''}${csT(t).length?' + altri servizi':''}.</p></div>`}
 function rpBody(){
  const y=repY;rpC={};const R=repSezC(y),{S,t}=R;rpPrepara();
  return `<p class="mute" id="rpn"${t.n?' hidden':''}>Nessuna chiusura registrata nel ${y}.</p>
@@ -1275,9 +1307,9 @@ function rpAnno(k){if(!$('#rpl')){repY+=k;render();return}
  clearTimeout(rpT);const y=repY;rpT=setTimeout(()=>{const r=document.querySelector('#rpb .rtab');if(r&&view==='report'&&repY===y)r.outerHTML=rpTab(y,repSezC(y).S)},PGNO()?0:650);rpPrepara()}
 function rpMese(i){if(i===repM||!$('#rpl'))return;const dir=Math.sign(i-repM);rpCambia(dir,()=>{repM=i;const{S}=repSezC(repY);rpStati(S);rpSet($('#rpl'),rpList(S,i))})}
 function rcsv(){const y=repY,{m,t,names}=annuale(y),xs=repX(t),sm=MESI.map((_,i)=>spese(new Date(y,i,1),new Date(y,i+1,0))),st=spese(new Date(y,0,1),new Date(y,11,31)),v=x=>c2(x).toFixed(2).replace('.',','),q=s=>/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
- const inc=incT,D=dsOn(t); // colonne del distributore solo per chi lo usa
- const row=(l,r,q)=>[l,...names.map(k=>v(r.rep[k])),v(sumRep(r)),v(r.c),v(r.pos),v(r.sat),v(inc(r)),r.n,v(r.ot),v(r.ov),v(r.ag),v(r.avn),v(r.aan),v(r.ga),...xs.map(n=>v((r.xr[n]||{}).g||0)),v(r.al),v(r.og),v(r.gg),v(r.gl),v(r.gb),v(r.lp),v(r.lh),v(r.gp),v(r.ku),v(r.kp),v(r.gk),...(D?[v(r.ds),v(r.dsa)]:[]),v(r.gt),v(q.sf),v(q.so),v(q.iv),v(c2(r.gt-q.tot))].join(';');
- const out=[['Mese',...names.map(q),'Totale reparti','Contanti','POS','Satispay','Totale incassato','Chiusure','Ordini tabacco','Valore di vendita tabacco','Guadagno tabacco','Accessori venduti senza IVA','Acquisti accessori senza IVA','Guadagno accessori',...xs.map(n=>q('Guadagno '+n)),'Aggio Gioco Lotto','Ordini Gratta e Vinci','Guadagno Gratta e Vinci','Guadagno Lotteria Italia','Guadagno Brightstar','Compensi LIS Pay','Compensi LIS Holding','Guadagno LisPoint','Compensi UPS','Compensi ProntoPacco','Guadagno pacchi',...(D?['Totale venduto distributore','di cui accessori distributore']:[]),'Guadagno totale','Spese fisse senza IVA','Spese occasionali senza IVA','IVA delle spese','Guadagno netto'].join(';'),...m.map((r,i)=>row(MESI[i],r,sm[i])),row('Totale '+y,t,st)];
+ const inc=incT,D=dsOn(t),cx=csT(t); // colonne del distributore e degli altri servizi solo per chi li usa
+ const row=(l,r,q)=>[l,...names.map(k=>v(r.rep[k])),v(sumRep(r)),v(r.c),v(r.pos),v(r.sat),v(inc(r)),r.n,v(r.ot),v(r.ov),v(r.ag),v(r.avn),v(r.aan),v(r.ga),...xs.map(n=>v((r.xr[n]||{}).g||0)),v(r.al),v(r.og),v(r.gg),v(r.gl),v(r.gb),v(r.lp),v(r.lh),v(r.gp),v(r.ku),v(r.kp),v(r.gk),...cx.map(x=>v((r.cs[x.i]||{}).v||0)),...(cx.length?[v(r.gs)]:[]),...(D?[v(r.ds),v(r.dsa)]:[]),v(r.gt),v(q.sf),v(q.so),v(q.iv),v(c2(r.gt-q.tot))].join(';');
+ const out=[['Mese',...names.map(q),'Totale reparti','Contanti','POS','Satispay','Totale incassato','Chiusure','Ordini tabacco','Valore di vendita tabacco','Guadagno tabacco','Accessori venduti senza IVA','Acquisti accessori senza IVA','Guadagno accessori',...xs.map(n=>q('Guadagno '+n)),'Aggio Gioco Lotto','Ordini Gratta e Vinci','Guadagno Gratta e Vinci','Guadagno Lotteria Italia','Guadagno Brightstar','Compensi LIS Pay','Compensi LIS Holding','Guadagno LisPoint','Compensi UPS','Compensi ProntoPacco','Guadagno pacchi',...cx.map(x=>q('Compensi '+x.n+csI(x))),...(cx.length?['Guadagno altri servizi']:[]),...(D?['Totale venduto distributore','di cui accessori distributore']:[]),'Guadagno totale','Spese fisse senza IVA','Spese occasionali senza IVA','IVA delle spese','Guadagno netto'].join(';'),...m.map((r,i)=>row(MESI[i],r,sm[i])),row('Totale '+y,t,st)];
  saveFile(`report-annuale-${y}.csv`,'text/csv',out.join('\n'))}
 
 // ===== Tipi di reparto =====
@@ -1292,7 +1324,7 @@ const repIva=()=>db.reparti.filter(n=>/^iva/.test(tipoR(n).t));
 const repX=t=>[...new Set([...db.reparti.filter(n=>n!==accK()&&tipoR(n).t!=='inc'),...Object.keys(t.xr)])];
 // (casse-v85) aggio in centesimi interi: con le percentuali con la virgola (0,7%, 8,2%) non si perde il mezzo centesimo
 const aggioV=(v,p)=>{const k=cents(v);return sgn(k,Math.round(Math.abs(k)*Math.round((p||0)*100)/1e4)/100)};
-let nrT='iva22',nrP=10,nrN='';
+let nrT='iva22',nrP=10,nrN='',csNm='',csIv=0;
 // ===== Ordini merce (pagina Spese) =====
 // IVA del reparto per gli ordini (null = reparto senza acquisti: aggio o solo incasso)
 const ivaR=n=>{const t=tipoR(n).t;return t==='iva22'?22:t==='iva10'?10:null};
@@ -1321,7 +1353,7 @@ function ordList(){const L=(db.ord||[]).map((o,i)=>[o,i]).sort((x,y)=>y[0].d.loc
 const ordIn=()=>`<div id="ordf">${ordForm()}</div>${ordList()}`;
 function rOrd(){const c=$('#ordsec');if(c)c.innerHTML=ordIn()}
 function ofRead(){const g=id=>$(id);if(g('#od'))of.d=g('#od').value||todayK;if(g('#onm'))of.n=g('#onm').value;if(g('#ov'))of.v=g('#ov').value}
-function vOrdini(){return `<h2>Ordini merce${ib('t-om')}</h2><p class="mute hint tip" id="t-om">Ogni ordine ha nome, reparto e importo. Tabacco: importo dell'ordine, già senza aggio. Reparti con IVA: importo della fattura, con IVA compresa o senza IVA (la riga sotto ti mostra i conti). Non sono spese: non entrano nel totale delle spese. Tocca un ordine per modificarlo; scorrilo verso sinistra fino in fondo per eliminarlo.</p>
+function vOrdini(){return `<h2>Ordini merce${ib('t-om')}</h2><p class="mute hint tip" id="t-om">Ogni ordine ha nome, reparto e importo. Tabacco: importo dell'ordine, già senza aggio. Reparti con IVA: importo della fattura, con IVA compresa o senza IVA (la riga sotto ti mostra i conti). Non sono spese: non entrano nel totale delle spese. Tocca un ordine per modificarlo; per eliminarlo, dopo averlo toccato tieni premuto il cestino.</p>
  <div class="card spc" id="ordsec">${ordIn()}</div>`}
 // ===== (casse-v98) Lista della spesa per fornitore: db.fo nomi dei fornitori, db.ls [{f fornitore, n prodotto, t nota}] =====
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
@@ -1375,7 +1407,7 @@ async function lsShare(f){const t=lsTxt(f);let ok=false;
 function foAdd(){const i=$('#fn'),n=(i.value||'').trim();if(!n){campoErr(i,'Scrivi il nome del fornitore');return}
  if((db.fo||[]).some(x=>x.toLowerCase()===n.toLowerCase())){campoErr(i,'Questo fornitore c\'è già');return}
  (db.fo||(db.fo=[])).push(n);if(!save())return;hap();render();toast('Fornitore aggiunto')}
-const vForn=()=>`<p class="mute hint tip" id="t-fo">Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese. Tocca un nome per cambiarlo; per eliminare un fornitore scorrilo verso sinistra fino in fondo.</p>
+const vForn=()=>`<p class="mute hint tip" id="t-fo">Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese. Tocca un nome per cambiarlo; per eliminare un fornitore tieni premuto il cestino.</p>
  <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length;return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="fn" placeholder="Nome del nuovo fornitore" maxlength="40" enterkeyhint="done" autocomplete="off"></label><button type="button" class="addr" id="fadd"><i>+</i>Aggiungi fornitore</button></div></div>`;
 // ===== Calcola prezzo (pagina Spese, casse-v72) =====
@@ -1466,7 +1498,7 @@ function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so')
   ls+=`<button type="button" class="mm" data-smm="${g.m}" aria-expanded="${o}"><span>${t[0].toUpperCase()+t.slice(1)} <small>· ${g.r.length} ${g.r.length===1?'spesa':'spese'}</small></span><b>${eur(g.t)}</b><i aria-hidden="true">›</i></button><div class="mmc"${o?'':' hidden'}>${g.r.join('')}</div>`});
  const ps=svOn('ps')?`<div class="ps" role="group" aria-label="Spese della bottega o personali"><i class="sg-ind" aria-hidden="true" style="transform:${segT(+P)}"></i><button type="button" data-ps="0" class="${P?'':'on'}" aria-pressed="${!P}">Bottega</button><button type="button" data-ps="1" class="${P?'on':''}" aria-pressed="${P}">Personali</button></div>`:'';
  if(P)return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
- <h2>Spese fisse personali${ib('t-pf')}</h2><p class="mute hint tip" id="t-pf">Bollette, wifi e altre spese di casa che si ripetono: scrivile una volta sola, Tabetto le conta ogni settimana, mese o anno. Per eliminarne una scorrila verso sinistra fino in fondo.</p>
+ <h2>Spese fisse personali${ib('t-pf')}</h2><p class="mute hint tip" id="t-pf">Bollette, wifi e altre spese di casa che si ripetono: scrivile una volta sola, Tabetto le conta ogni settimana, mese o anno. Per eliminarne una tocca il suo bollino e tieni premuto il cestino.</p>
  <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr'))).join('')}
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
  <h2>Spese occasionali personali</h2>
@@ -1474,10 +1506,10 @@ function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so')
  <div class="acts"><button class="btn" id="ppdf">Crea PDF dell'anno</button></div>
  <p class="mute">Le spese personali non entrano mai nel guadagno, nel pareggio, nel report, nel PDF della bottega né nei CSV.</p>`;
  return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
- <h2>Spese fisse${ib('t-sf')}</h2><p class="mute hint tip" id="t-sf">Si scrivono una volta sola: Tabetto le conta da solo ogni settimana, mese o anno, dal mese in cui le inserisci. Scegli l'IVA scritta sulla fattura (affitto da privato: No IVA). Per eliminare una spesa scorrila verso sinistra fino in fondo.</p>
+ <h2>Spese fisse${ib('t-sf')}</h2><p class="mute hint tip" id="t-sf">Si scrivono una volta sola: Tabetto le conta da solo ogni settimana, mese o anno, dal mese in cui le inserisci. Scegli l'IVA scritta sulla fattura (affitto da privato: No IVA). Per eliminare una spesa tocca il suo bollino e tieni premuto il cestino.</p>
  <div class="card spc">${sf.map((x,i)=>spRow('sf',i,x,'Nome spesa',pl([['s','Sett.'],['m','Mese'],['a','Anno']],x.f,'fr')+ivaP(x.iva))).join('')}
   <button type="button" class="addr" id="addsf"><i>+</i>Aggiungi spesa fissa</button></div>
- <h2>Spese occasionali${ib('t-so')}</h2><p class="mute hint tip" id="t-so">Bollette, riparazioni, acquisti per il negozio: scrivi la spesa con la data in cui la paghi. Per eliminarla scorrila verso sinistra fino in fondo.</p>
+ <h2>Spese occasionali${ib('t-so')}</h2><p class="mute hint tip" id="t-so">Bollette, riparazioni, acquisti per il negozio: scrivi la spesa con la data in cui la paghi. Per eliminarla tocca il suo bollino e tieni premuto il cestino.</p>
  <div class="card spc">${ls}<button type="button" class="addr" id="addso"><i>+</i>Aggiungi spesa</button></div>
  ${vLista()}
  ${vOrdini()}
@@ -1503,6 +1535,8 @@ function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd=''
  if(w==='fo'){const n=decodeURIComponent(x),q=lsDi(n).length,sw0=swW(k),via=()=>swGone(sw0,()=>{db.fo=(db.fo||[]).filter(z=>z!==n);db.ls=(db.ls||[]).filter(z=>z.f!==n);save();render();toast('Fornitore eliminato')});
   if(!q){via();return}
   ask({t:'Eliminare «'+n+'»?',m:q===1?'Sparisce anche il prodotto della sua lista della spesa.':'Spariscono anche i '+q+' prodotti della sua lista della spesa.',ok:'Elimina',danger:1}).then(y=>{if(y)via();else swClose()});return}
+ if(w==='cs'){const L=db.cs||[],o=L.find(z=>z.i===x);if(!o)return;const usa=Object.values(db.days).some(r=>r.cm&&r.cm[x]!=null);
+  ask({t:'Eliminare «'+o.n+'»?',m:usa?'Sparisce dalla Chiusura; le cifre già scritte restano nei conti.':'Sparisce dalla Chiusura.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{if(usa)o.x=1;else db.cs=L.filter(z=>z!==o);save();render();toast('Servizio eliminato')});else swClose()});return}
  if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=swW(k);swGone(sw0,()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
  if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=swW(k);
   ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0,()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
@@ -1514,7 +1548,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v117';
+const VER='casse-v118';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1544,7 +1578,7 @@ const TMN={c:'Chiaro',s:'Scuro',a:'Automatico'};
 const IMPG=[['La bottega',['pf','gg','ge','tm']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
 const GGN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const nN=(n,a,b)=>n+' '+(n===1?a:b);
-function impR(k){const p=db.prof||{},c=['ups','pp','ds','ps'].filter(svOn).length,g=chiuL(db.chiu);
+function impR(k){const p=db.prof||{},c=['ups','pp','ds','uc','ps'].filter(svOn).length+csL().length,g=chiuL(db.chiu);
  return {pf:p.rs||[p.n,p.c].filter(Boolean).join(' ')||'Da completare',
   gg:ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'),
   tm:TMN[db.tm]||TMN.a,
@@ -1557,7 +1591,7 @@ const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.ma
  ge:()=>['Come Tabetto si rivolge a te','hge','',`<div class="card gnc">${gnBox(db.ge)}</div>`],
  tm:()=>['Aspetto','htm','',`<div class="card gnc"><div class="gnd tmd">${Object.entries(TMN).map(([a,l])=>{const on=(db.tm||'a')===a;return `<button type="button" class="ggn${on?' lon':''}" data-tm="${a}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div><p class="mute hint">Automatico segue l'iPhone: chiaro o scuro come hai scelto in Impostazioni › Schermo e luminosità.</p>`],
  gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
- rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto scorrilo verso sinistra fino in fondo.</p>
+ rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp">Tocca un nome per cambiarlo. Accanto a ogni reparto c'è il suo tipo di calcolo, scelto quando lo aggiungi. Per eliminare un reparto tieni premuto il cestino.</p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
  <div class="lbl">Come si calcola il guadagno?</div>
@@ -1566,8 +1600,16 @@ const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.ma
  <p class="dsc">${{iva22:'Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',iva10:'Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).',aggio:'Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.',inc:'Conta solo nell\'incasso, senza calcolo del guadagno.'}[nrT]}</p>
  <button type="button" class="addr" id="add"><i>+</i>Aggiungi reparto</button></div></div>`],
  fo:()=>['Fornitori','hfo','t-fo',vForn()],
- sv:()=>['Servizi attivi','hsv','t-sv',`<p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti.</p>
- <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ds" role="switch" aria-checked="${svOn('ds')}"><span>Distributore 24/7<small>Sigarette, accessori ed e-cig. Promemoria ogni mese per copiare il venduto dal portale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="uc" role="switch" aria-checked="${svOn('uc')}"><span>Uscite di cassa<small>Per chi paga corrieri o fornitori con i soldi della cassa. Nella Chiusura le riaggiunge ai contanti incassati.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>`],
+ sv:()=>['Servizi attivi','hsv','t-sv',`<p class="mute hint tip" id="t-sv">Accendi solo i servizi che hai. Spento: la scheda sparisce dalla Chiusura e i promemoria si fermano, ma le cifre già scritte restano nei conti. Sotto puoi aggiungere i servizi pagati con un compenso a fine mese, come LisPoint.</p>
+ <div class="card"><button type="button" class="nsc" data-sv="ups" role="switch" aria-checked="${svOn('ups')}"><span>UPS<small>Promemoria ogni mese, quando arriva la mail con il totale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="pp" role="switch" aria-checked="${svOn('pp')}"><span>ProntoPacco<small>Anche GLS e FedEx. Nessun promemoria: la fattura arriva ogni 67 pacchi.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ds" role="switch" aria-checked="${svOn('ds')}"><span>Distributore 24/7<small>Sigarette, accessori ed e-cig. Promemoria ogni mese per copiare il venduto dal portale.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="uc" role="switch" aria-checked="${svOn('uc')}"><span>Uscite di cassa<small>Per chi paga corrieri o fornitori con i soldi della cassa. Nella Chiusura le riaggiunge ai contanti incassati.</small></span><b class="tgl" aria-hidden="true"></b></button><button type="button" class="nsc" data-sv="ps" role="switch" aria-checked="${svOn('ps')}"><span>Spese personali<small>Bollette e spese di casa, separate dalla bottega. In Spese compare la pillola «Personali».</small></span><b class="tgl" aria-hidden="true"></b></button></div>
+ <h2 id="hcsi">Servizi a compenso mensile${ib('t-csi')}</h2><p class="mute hint tip" id="t-csi">Western Union, PuntoPoste e gli altri servizi che ti pagano un compenso a fine mese: ognuno avrà la sua riga nella Chiusura, nel Riepilogo e nel report. Tocca un nome per cambiarlo; per eliminarlo tieni premuto il cestino.</p>
+ <div class="card spc">${csL().map(x=>sw('cs:'+esc(x.i),`<div class="row"><input class="l" data-cs="${esc(x.i)}" value="${esc(x.n)}" maxlength="30"><span class="badge${x.iva?'':' g'}">${x.iva?'Con IVA':'Senza IVA'}</span></div>`,1)).join('')}
+ <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="csn" placeholder="Nome del servizio" maxlength="30" enterkeyhint="done" autocomplete="off" value="${esc(csNm)}"></label>
+ ${(()=>{const P=CSP.map((p,j)=>[p,j]).filter(([p])=>!csL().some(x=>x.n.toLowerCase()===p[0].toLowerCase()));return P.length?`<div class="lbl">Oppure scegli</div><div class="csp">${P.map(([p,j])=>`<button type="button" data-csp="${j}" class="${p[0]===csNm?'on':''}" aria-pressed="${p[0]===csNm}">${p[0]}</button>`).join('')}</div>`:''})()}
+ <div class="lbl">Il compenso dell'estratto conto ha l'IVA?</div>
+ <div class="opt">${pl([[0,'Senza IVA'],[1,'Con IVA 22%']],csIv,'csi')}</div>
+ <p class="dsc">${csIv?'Come UPS: Tabetto toglie il 22% e conta il resto come guadagno.':'Come LisPoint: la cifra conta tutta come guadagno.'}</p>
+ <button type="button" class="addr" id="csadd"><i>+</i>Aggiungi servizio</button></div></div>`],
  bk:()=>['Backup','hbk','',`<div class="card pad"><p class="mute" style="margin-top:0">I dati sono solo su questo iPhone. A fine mese salva un backup in File (iCloud Drive).</p>
  <button class="btn" id="bk">Salva backup</button><label class="btn ghost">Ripristina backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`],
  sp:()=>['Sicurezza e privacy','hsp','',vSic(!impTutto())],
@@ -1789,9 +1831,9 @@ function csv(){const[s,e]=rng(mode,anchor),a=iso(s),b=iso(e),m=x=>String(x==null
  const oT=d=>OR.filter(o=>o.d===d&&o.r==null).reduce((s,o)=>c2(s+o.v),0),oA=d=>OR.filter(o=>o.d===d&&o.r===accK()).reduce((s,o)=>c2(s+ordIva(o,22).a),0);
  // reparti attuali + reparti eliminati che hanno importi nel periodo
  const D=svOn('ds')||ds.some(d=>db.days[d]&&(db.days[d].dsv!=null||db.days[d].dsa!=null));
- const n=[...new Set([...db.reparti,...ds.flatMap(d=>Object.keys((db.days[d]||{}).rep||{}))])];
- const out=[['Data','Fondo cassa','Contanti','POS','Satispay',...n.map(q),'Ordine tabacco','Acquisto accessori','Saldo Brightstar','Aggio Gioco Lotto','Ordine Gratta e Vinci','di cui Lotteria Italia','Compensi LIS Pay','Compensi LIS Holding','Compensi UPS','Compensi ProntoPacco',...(D?['Totale venduto distributore','di cui accessori distributore']:[])].join(';')];
- ds.forEach(d=>{const r=db.days[d]||{},xt=c2((r.ot||0)+oT(d)),xa=c2((r.aa||0)+oA(d));out.push([d,m(r.f),m(r.c),m(r.pos),m(r.sat),...n.map(k=>m((r.rep||{})[k])),xt?m(xt):m(r.ot),xa?m(xa):m(r.aa),m(r.bs),m(r.ao!=null?r.ao:r.eg!=null?aggioLotto(r.eg):''),m(r.og),m(r.ol),m(r.lp),m(r.lh),m(r.ku),m(r.kp),...(D?[m(r.dsv),m(r.dsa)]:[])].join(';'))});
+ const n=[...new Set([...db.reparti,...ds.flatMap(d=>Object.keys((db.days[d]||{}).rep||{}))])],C=(db.cs||[]).filter(x=>!x.x||ds.some(d=>((db.days[d]||{}).cm||{})[x.i]!=null));
+ const out=[['Data','Fondo cassa','Contanti','POS','Satispay',...n.map(q),'Ordine tabacco','Acquisto accessori','Saldo Brightstar','Aggio Gioco Lotto','Ordine Gratta e Vinci','di cui Lotteria Italia','Compensi LIS Pay','Compensi LIS Holding','Compensi UPS','Compensi ProntoPacco',...C.map(x=>q('Compensi '+x.n+csI(x))),...(D?['Totale venduto distributore','di cui accessori distributore']:[])].join(';')];
+ ds.forEach(d=>{const r=db.days[d]||{},xt=c2((r.ot||0)+oT(d)),xa=c2((r.aa||0)+oA(d));out.push([d,m(r.f),m(r.c),m(r.pos),m(r.sat),...n.map(k=>m((r.rep||{})[k])),xt?m(xt):m(r.ot),xa?m(xa):m(r.aa),m(r.bs),m(r.ao!=null?r.ao:r.eg!=null?aggioLotto(r.eg):''),m(r.og),m(r.ol),m(r.lp),m(r.lh),m(r.ku),m(r.kp),...C.map(x=>m((r.cm||{})[x.i])),...(D?[m(r.dsv),m(r.dsa)]:[])].join(';'))});
  saveFile(`chiusure-${a}_${b}.csv`,'text/csv',out.join('\n'))}
 
 // Riaprendo l'app (anche rimasta aperta in sottofondo) nel giorno dopo, la data torna a oggi
@@ -1872,7 +1914,7 @@ const swTe=e=>{if(swAct){e.preventDefault();swRun()}};
 function swSu(el){el.addEventListener('pointerdown',hdDown);el.addEventListener('pointerup',hdUp);el.addEventListener('pointercancel',hdStop);el.addEventListener('touchend',swTe);el.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()})}
 let swAct=null;
 function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
- if(/^(rep|sf|fo):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
+ if(/^(rep|sf|fo|cs):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
 // la riga eliminata si richiude in altezza e le righe sotto salgono morbide
 function swGone(w,cb){if(!w||!w.isConnected){cb();return}w.style.height=w.offsetHeight+'px';void w.offsetHeight;w.classList.add('gone');w.style.height='0px';setTimeout(cb,matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
 swSu($('#app'));
@@ -1896,6 +1938,9 @@ A.addEventListener('change',async e=>{const t=e.target;
   save();$('#sph').innerHTML=spHero();return}
  if(t.id==='d'){if(t.value&&t.value!==cur&&!(await lascia())){t.value=cur;const b=t.nextElementSibling;if(b&&b.classList.contains('dtb'))b.firstChild.textContent=calLab(t);return}cur=t.value||cur;render()}
  else if(t.inputMode==='decimal'){t.value=/\d/.test(t.value)?fi(num(t.value)):'';calc()}
+ else if(t.dataset.cs!==undefined){const L=db.cs||[],x=L.find(z=>z.i===t.dataset.cs),n=t.value.trim().slice(0,30);if(!x)return;
+  if(!n||n===x.n||L.some(z=>z!==x&&z.n.toLowerCase()===n.toLowerCase())){t.value=x.n;return}
+  x.n=n;save();render();toast('Salvato')}
  else if(t.dataset.fo!==undefined){const o=t.dataset.fo,n=t.value.trim(),F=db.fo||[];
   if(!n||n===o||F.some(x=>x!==o&&x.toLowerCase()===n.toLowerCase())){t.value=o;return}
   F[F.indexOf(o)]=n;for(const x of db.ls||[])if(x.f===o)x.f=n;save();render();toast('Salvato')}
@@ -1940,6 +1985,9 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(d.lsa!==undefined){mnApri(d.lsa);return}
  if(id==='lsgo'){view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render();foVai();return}
  if(id==='fadd'){foAdd();return}
+ if(id==='csadd'){csAdd();return}
+ if(d.csp!==undefined){const p=CSP[+d.csp];if(p){csNm=p[0];csIv=p[1];render()}return}
+ if(d.csi!==undefined){csNm=($('#csn')||{}).value||'';csIv=+d.csi;render();return}
  if(id==='cpsv'){Object.assign(cp,{c:'',pz:'',li:'',ni:'',alt:''});$('#cpf').innerHTML=cpForm();$('#cpc').focus({preventScroll:true});$('#cpf').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
  if(id==='cpb'){cpRead();cp.o=cp.o?0:1;b.classList.toggle('op',!!cp.o);b.setAttribute('aria-expanded',!!cp.o);const f=$('#cpf');f.hidden=!cp.o;f.innerHTML=cp.o?cpForm():'';if(cp.o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});return}
  if(d.cprp!==undefined){cpRead();cp.rp=repIva()[+d.cprp];cp.iv=ivaR(cp.rp)||22;$('#cpf').innerHTML=cpForm();return}
@@ -1961,7 +2009,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(d.nt){const N=ntf(),x=(d.nt[0]==='r'?N.rec:N.fare)[+d.nt.slice(1)];if(x)ntVai(x);return}
  if(id==='avr'){view='chiusura';render();ntApri();return}
  if(id==='save'){const r=read();
-  if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!r.og&&!r.ol&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null&&r.ku==null&&r.kp==null&&r.dsv==null&&r.dsa==null&&!g0('#ct')&&!Object.keys(r.rep).length){campoErr($('#ct'),'Inserisci almeno un importo');return}
+  if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!r.og&&!r.ol&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null&&r.ku==null&&r.kp==null&&r.dsv==null&&r.dsa==null&&!csN(r)&&!g0('#ct')&&!Object.keys(r.rep).length){campoErr($('#ct'),'Inserisci almeno un importo');return}
   const fg=fuoriGiorno(r);if(fg.length){await ask(fuoriMsg(fg));const i=$('#'+FL[fg[0].k][1]);if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}
   // una chiusura con soli dati di fine periodo (es. giorno giusto in ferie) non chiede i campi della sera
   const vz=Object.keys(PER).some(k=>haDato(r,k))&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!g0('#ct')&&!Object.keys(r.rep).length?[]:vuoti();if(vz.length&&!(await ask({t:vz.length===1?'Manca un campo':`Mancano ${vz.length} campi`,m:`Non hai scritto: ${vz.map(x=>x[1]).join(', ')}.\nSe stasera era zero, scrivi 0.`,ok:'Salva lo stesso',no:'Scrivili'}))){const i=vz[0][0];i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return}
@@ -2098,7 +2146,7 @@ document.addEventListener('click',async e=>{const p=e.target.closest('#mns');if(
  const m=b.dataset.mn;if(m==='x')mnChiudi();else if(m==='ok')mnAdd();
  else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'||impS!=='fo'&&!impTutto()){if(!(await lascia()))return;view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
- if(t.id==='mnp'){e.preventDefault();$('#mnt').focus({preventScroll:true})}else if(t.id==='mnt'){e.preventDefault();mnAdd()}else if(t.id==='fn'){e.preventDefault();foAdd()}});
+ if(t.id==='mnp'){e.preventDefault();$('#mnt').focus({preventScroll:true})}else if(t.id==='mnt'){e.preventDefault();mnAdd()}else if(t.id==='fn'){e.preventDefault();foAdd()}else if(t.id==='csn'){e.preventDefault();csAdd()}});
 // calendario di Tabetto al posto di quello del telefono (il campo data vero resta nascosto: i dati e i conti non cambiano)
 const CALI='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5H17M7 2.8V5.8M13 2.8V5.8"/></svg>';
 const calLab=i=>{const d=new Date((i.value||todayK)+'T12:00');return i.id==='d'?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})};
