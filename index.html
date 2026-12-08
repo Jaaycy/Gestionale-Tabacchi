@@ -23,6 +23,8 @@ var tbQ,tbO;try{var tbD=new Date(Date.now()-18e6);tbA=tbD.getFullYear()+'-'+(tbD
 // (casse-v110) tema: db.tm 'c' chiaro, 's' scuro, altrimenti automatico (segue l'iPhone)
 var tbM=matchMedia('(prefers-color-scheme: light)');function tmSet(t){var l=t==='c'||(t!=='s'&&tbM.matches);document.documentElement.classList.toggle('lt',l);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#5a3e2b':'#13264d'}
 tmSet(tbO&&tbO.tm);
+// (casse-v121) lingua: l'italiano è scritto nel codice; le altre lingue sono dizionari in file a parte (lingua-zh.js), caricati prima della pagina se servono per l'app o per i PDF
+var TR={},LNGS={zh:'zh-Hans'};if(tbO){if(LNGS[tbO.lang])document.documentElement.lang=LNGS[tbO.lang];[tbO.lang,tbO.pdfl].filter(function(l,i,a){return LNGS[l]&&a.indexOf(l)===i}).forEach(function(l){document.write('<script src="lingua-'+l+'.js"><\/script>')})}
 if(tbM.addEventListener)tbM.addEventListener('change',function(){var o;try{o=JSON.parse(localStorage.getItem('tabacchi.v1'))}catch(e){}tmSet(o&&o.tm)});
 if(!navigator.webdriver&&!tbR)document.documentElement.classList.add('spl');if(tbQ)document.documentElement.classList.add('spq')</script>
 <style>
@@ -684,6 +686,12 @@ body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 .dlg button.x svg{width:14px;height:14px}
 @media print{.mnc,.mns{display:none!important}body{padding:0}}
 @media (prefers-reduced-motion:reduce){.mnc,.mnc>*,.lsi,.lsc,.lsn,.bl,.bl .bb,.mfd .h svg,.mns{transition:none}}
+/* (casse-v121) cinese: titoli in Song (serif come il Garamond, con le parole latine ancora in Garamond), testi in PingFang; niente corsivo finto sui caratteri cinesi, niente spaziatura larga, righe più ariose */
+html:lang(zh-Hans){font-synthesis:none;line-break:strict}
+:lang(zh-Hans) :is(h1,.fq .tg,.spv h3,.spf h4,.mns h3,.mns .s,.salu,.fqi,.lsn small,#ob h1,#ob .obpv b,#spl .spF){font-family:'TabettoG',"Songti SC","STSong","Noto Serif CJK SC",serif}
+:lang(zh-Hans) :is(h2,.ts .tl,.ts.hero .hl,.lsg h3,.pb .pk,#ob .ls){font-family:'TabettoSC',"Songti SC","STSong","Noto Serif CJK SC",serif}
+:lang(zh-Hans) :is(h2,.fgr,.hero .hl,.ts .tl,.pb .pk,.ntf h3,.cpsec,#ob .ls,.lsg h3){letter-spacing:.03em;text-transform:none}
+:lang(zh-Hans) :is(.hint,.tip,p.mute,.fq p,.tr){line-height:1.65}
 </style>
 </head>
 <body>
@@ -767,6 +775,30 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));return true}catch
  info('Salvataggio non riuscito','La memoria del telefono è piena o bloccata: le ultime modifiche non sono state salvate.\n\nFai subito un backup da «Impostazioni» e libera spazio sul telefono.');
  try{db=JSON.parse(localStorage.getItem(K))||init()}catch(_){}return false}};
 if(mig)save();
+// (casse-v121) traduzione: dopo ogni cambio della pagina le frasi italiane vengono sostituite con quelle del dizionario (prima la frase intera,
+// poi la stessa frase con altri numeri, poi i pezzi lunghi dentro le frasi composte). I calcoli e i dati restano in italiano.
+let LANG=TR[db.lang]?db.lang:'it';const LOC=()=>LANG==='zh'?'zh-CN':'it-IT',LNGN={it:'Italiano',zh:'简体中文'};
+const TRN=/\d+(?:[.,]\d+)*/g,TRA=['placeholder','aria-label','title'];let trD=null,trN={},trRe=null,trOb=null;
+function trPrep(){trD=LANG==='it'?null:TR[LANG]||null;trN={};trRe=null;if(!trD)return;const L=[];
+ for(const k in trD){const n=k.match(TRN);if(n){const m=trD[k].match(TRN);if(m&&m.length===n.length)trN[k.replace(TRN,'\x01')]=trD[k].replace(TRN,'\x01')}if(k.length>=8&&/\s/.test(k))L.push(k)}
+ L.sort((a,b)=>b.length-a.length);if(L.length)trRe=new RegExp('(^|[^\\p{L}])('+L.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?!\\p{L})','gu')}
+function trS(s){const t0=s.trim(),t=t0.replace(/\s+/g,' ');if(!trD||!t||!/\p{L}/u.test(t))return s;let r=trD[t];
+ if(r==null){const n=t.match(TRN);if(n){const q=trN[t.replace(TRN,'\x01')];if(q!=null){let i=0;r=q.replace(/\x01/g,()=>n[i++])}}}
+ if(r==null)for(const[re,o]of TR[LANG+'P']||[]){const m=t.match(re);if(m){r=typeof o==='function'?o(...m):o.replace(/\$(\d)/g,(_,i)=>trS(m[i]||''));break}}
+ if(r==null&&t.includes(' · ')){const x=t.split(' · ').map(trS).join(' · ');if(x!==t)r=x}
+ if(r==null&&trRe){const x=t.replace(trRe,(m,a,b)=>a+trD[b]);if(x!==t)r=x}
+ const D=TR[LANG+'D'];if(D)r=D(r==null?t:r);
+ return r==null||r===t?s:s.replace(t0,r)}
+const trW=new WeakMap();// testi già tradotti: non si ritraducono
+const trT=n=>{if(trW.get(n)!==n.nodeValue&&!/^(SCRIPT|STYLE)$/.test(n.parentNode&&n.parentNode.nodeName)){const r=trS(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;trW.set(n,r)}};
+function trA(e){for(const a of TRA){const v=e.getAttribute(a);if(v){const r=trS(v);if(r!==v)e.setAttribute(a,r)}}}
+function tz(n){if(!trD)return;if(n.nodeType===3)return trT(n);if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.nodeName))return;
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())trT(t);trA(n);n.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trA)}
+function trOn(){trPrep();if(!trD||trOb)return;
+ trOb=new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes')trA(m.target);else if(m.type==='characterData')tz(m.target);else m.addedNodes.forEach(tz)}});
+ trOb.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TRA});tz(document.body)}
+const trTxt=s=>trD?s.split('\n').map(trS).join('\n'):s;
+if(LANG!=='it')trOn();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 // (casse-v60) versione nuova: quando il service worker nuovo prende il comando Tabetto si ricarica da solo,
 // ma solo se non stai scrivendo (chiusura non salvata o campo aperto); altrimenti alla prossima riapertura
@@ -879,7 +911,7 @@ function fuoriGiorno(r){const o=db.days[cur]||{},L=[];
  return L}
 const FL={ao:['hb','ao'],lp:['hl','lp'],ku:['hpk','ku'],ds:['hds','dsv'],cs:['hcs','hcs']};
 const FN={ao:["L'Aggio Gioco Lotto","l'Aggio Gioco Lotto"],lp:['I compensi LisPoint','i compensi LisPoint'],ku:['I compensi UPS','i compensi UPS'],ds:['Il Distributore 24/7','le cifre del distributore'],cs:['I compensi degli altri servizi','i compensi degli altri servizi']};
-function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}),w=L.every(x=>PER[x.k].w),m=L.every(x=>!PER[x.k].w);
+function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}),w=L.every(x=>PER[x.k].w),m=L.every(x=>!PER[x.k].w);
  const righe=L.map(({k,p})=>`${FN[k][0]} ${PER[k].w?'della settimana '+setL(p.a):'di '+mesL(p.a.slice(0,7))} ${k==='lp'||k==='ku'||k==='cs'?'si scrivono':'si scrive'} nella Chiusura di ${gl(p.g)}.`);
  const c=L.map(x=>FN[x.k][1]);
  return {t:w?'Si scrive a fine settimana':m?'Si scrive a fine mese':'Si scrivono a fine periodo',m:righe.join('\n')+`\nLa campanella ti ci porta. Per salvare questa chiusura cancella ${c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0]}.`,ok:'Capito',no:false}}
@@ -910,7 +942,7 @@ function read(){const g=s=>num(($(s)||{}).value),rep={},cm={};
 // Ordine tabacco: 1 a settimana (Jackie), solo settimane passate. Un dato scritto anche 0 conta come fatto.
 let ntShow=false;
 const dK=k=>new Date(k+'T12:00'),addD=(k,n)=>{const d=dK(k);d.setDate(d.getDate()+n);return iso(d)},lun=k=>iso(rng('settimana',dK(k))[0]);
-const mNome=d=>d.toLocaleDateString('it-IT',{month:'long'});
+const mNome=d=>d.toLocaleDateString(LOC(),{month:'long'});
 function setL(a){const A=dK(a),B=dK(addD(a,6)),y=B.getFullYear()!==dK(todayK).getFullYear()?' '+B.getFullYear():'';
  return (A.getMonth()===B.getMonth()?`${A.getDate()}–${B.getDate()} ${mNome(B)}`:`${A.getDate()} ${mNome(A)} – ${B.getDate()} ${mNome(B)}`)+y}
 function mesL(m){const d=dK(m+'-01'),t=mNome(d);return t+(d.getFullYear()!==dK(todayK).getFullYear()?' '+d.getFullYear():'')}
@@ -924,9 +956,9 @@ function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Se
   if(!Z.has(PT.a))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
  per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(svOn('ds'))per('ds','Distributore 24/7');if(csL().length)per('cs','Compensi altri servizi');
  // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
- const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
+ const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString(LOC(),{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
  // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
- const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuS().includes(dK(g).getDay())&&!X.includes(g)){const l=dK(g).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
+ const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuS().includes(dK(g).getDay())&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
  return {rec,fare}}
 function ntPanel(N){const it=(x,c,i)=>x.k==='bk'?sw('nt:bk',it0(x,c,i),1):x.k==='cm'?sw('nt:cm:'+x.a,it0(x,c,i),1):it0(x,c,i),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
  if(!N.rec.length&&!N.fare.length)return '<div class="ntf noprint" id="ntp"><p class="nt0">Tutto a posto: niente da copiare ✓</p></div>';
@@ -940,7 +972,7 @@ function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x
  return `<button type="button" class="av mx noprint" id="avr">⚠︎ Guadagno incompleto: ${per} ${one?'manca':'mancano'} ${P.length===1?P[0]:P.slice(0,-1).join(', ')+' e '+P[P.length-1]} ›</button>`}
 async function ntVai(x){ntChiudi();
  const vai=(h,i)=>{const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
- const dl=k=>dK(k).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+ const dl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
  if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';impS='bk';render();vai('hbk','bk');return}
  if(x.k==='ot'){if(!(await lascia()))return;of={e:-1,d:x.b<todayK?x.b:todayK,n:'',r:null,v:'',s:0};view='spese';render();vai('ordsec','ov');toast('Nuovo ordine tabacco del '+dl(of.d));return}
  if(x.k==='cm'){if(!(await lascia()))return;cur=x.a;view='chiusura';render();toast('Chiusura di '+dl(x.a));return}
@@ -985,7 +1017,7 @@ function rng(m,a){const s=new Date(a.getFullYear(),a.getMonth(),a.getDate()),e=n
  else if(m==='mese'){s.setDate(1);e.setTime(new Date(s.getFullYear(),s.getMonth()+1,0).getTime())}
  else{s.setMonth(0,1);e.setTime(new Date(s.getFullYear(),11,31).getTime())}
  return[s,e]}
-const lab=(m,s,e)=>m==='giorno'?s.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):m==='mese'?s.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):m==='anno'?String(s.getFullYear()):`${s.toLocaleDateString('it-IT',{day:'numeric',month:'short'})} – ${e.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}`;
+const lab=(m,s,e)=>m==='giorno'?s.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'}):m==='mese'?s.toLocaleDateString(LOC(),{month:'long',year:'numeric'}):m==='anno'?String(s.getFullYear()):`${s.toLocaleDateString(LOC(),{day:'numeric',month:'short'})} – ${e.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}`;
 // ot = ordini tabacco pagati, ov = loro valore di vendita, ag = guadagno (valore − ordine).
 // Valore e guadagno si calcolano ordine per ordine (al centesimo) e poi si sommano:
 // così giorni, settimane, mesi e anno tornano sempre tra loro.
@@ -1108,9 +1140,9 @@ function serie(m,s,e,n){const a=iso(s),b=iso(e),v=Array(n).fill(0);
   const i=m==='anno'?mo:m==='mese'?g-1:Math.round((new Date(y,mo,g)-s)/864e5);
   if(i>=0&&i<n)v[i]=Math.round((v[i]+(r.c||0)+(r.pos||0)+(r.sat||0)+(r.dsv||0))*100)/100}
  return v}
-function bLab(m,s,e,i){if(m==='anno')return new Date(s.getFullYear(),i,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+function bLab(m,s,e,i){if(m==='anno')return new Date(s.getFullYear(),i,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'});
  const d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i);
- return d>e?null:d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+ return d>e?null:d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
 const kfmt=v=>NC()?'':v>=1000?(v/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+'k':v.toLocaleString('it-IT',{maximumFractionDigits:0});
 function grafico(m,s,e,ps,pe){
  const n=m==='anno'?12:m==='mese'?Math.max(e.getDate(),pe.getDate()):7;
@@ -1162,7 +1194,7 @@ function vRiepilogo(){
  const ti=incT(t),pi=incT(p),hm=media(c2(ti-t.ds),t.n),hd=t.ds?`<div class="hs">di cui distributore 24/7 · <b>${eur(t.ds)}</b></div>`:'';
  const chip=v=>`<span class="chip${v==null?' nil':v>0?' up':v<0?' dn':''}">${pct(v)}</span>`;
  const cmp=(v,con,senza,x)=>`<div class="hs cmp">${chip(v)} <span>${v==null?senza:con}</span> · <b>${eur(x)}</b></div>`,GS=['domenica scorsa','lunedì scorso','martedì scorso','mercoledì scorso','giovedì scorso','venerdì scorso','sabato scorso'];
- const dl=(d,y)=>d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
+ const dl=(d,y)=>d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
  const k=iso(s),r=G1?db.days[k]:null,gn=c2(t.gt-spese(s,e).tot);
  const GG=`<div class="tg2"><div class="tb"><span>Guadagno totale</span><b${t.gt<0?' class="neg"':''}>${eur(t.gt)}</b></div><div class="tb"><span>Guadagno netto</span><b${gn<0?' class="neg"':''}>${eur(gn)}</b></div></div>`;
  selB=-1;let G,H;
@@ -1246,7 +1278,7 @@ function rpMesi(S){return `<button class="pa${repM<0?' on':''}" data-rm="-1">Tut
 let rpC={},rpP=0;const repSezC=y=>rpC[y]||(rpC[y]=repSez(y));
 // anni vicini preparati in anticipo, a pagina ferma: la freccia poi non deve calcolare niente
 function rpPrepara(){clearTimeout(rpP);if(PGNO())return;rpP=setTimeout(()=>{if(view!=='report')return;repSezC(repY-1);setTimeout(()=>{if(view==='report')repSezC(repY+1)},120)},900)}
-function rpTab(y,S){const z=x=>grp(x),oggi=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+function rpTab(y,S){const z=x=>grp(x),oggi=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
  const tab=x=>`<h2>${esc(x.t)} (€)</h2>
  <div class="card tw"><table><tr>${x.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.r.map((r,i)=>`<tr><td>${MESI[i]}</td>${r.map((v,j)=>v==null?'<td class="z">—</td>':`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr>`).join('')}<tr class="s"><td>Totale ${y}</td>${x.T.map((v,j)=>`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr></table></div>`;
  return `<div class="rtab"><div class="ph">Tabaccheria – report annuale ${y}<small>Totali mensili degli incassi. Importi in euro. Generato il ${oggi}.</small></div>
@@ -1263,10 +1295,10 @@ function vDettaglio(){
  const G1=mode==='giorno',[s,e]=rng(mode,anchor),t=tot(s,e),L=lab(mode,s,e);
  const pa=mode==='settimana'||G1?new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-364):new Date(anchor.getFullYear()-1,anchor.getMonth(),1);
  const[ps,pe]=rng(mode,pa),p=tot(ps,pe),names=[...new Set([...db.reparti,...Object.keys(t.rep),...Object.keys(p.rep)])];
- const dl=d=>d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+ const dl=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
  const qa=G1?'Questo giorno':mode==='settimana'?'Questa settimana':mode==='mese'?'Questo mese':String(s.getFullYear()),
   qb=mode==='anno'?String(ps.getFullYear()):'Anno prima';
- const cf=G1||mode==='settimana'?`Confronto con ${G1?dl(ps):dl(ps)+' – '+dl(pe)}: stesso giorno della settimana, 52 settimane prima.`:`Confronto con ${mode==='mese'?ps.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):ps.getFullYear()}.`;
+ const cf=G1||mode==='settimana'?`Confronto con ${G1?dl(ps):dl(ps)+' – '+dl(pe)}: stesso giorno della settimana, 52 settimane prima.`:`Confronto con ${mode==='mese'?ps.toLocaleDateString(LOC(),{month:'long',year:'numeric'}):ps.getFullYear()}.`;
  const md=(x,n)=>G1?'':`<small>media ${media(x,n)==null?'—':eur(media(x,n))}</small>`;
  const dv=(l,a,b,st)=>{const v=t.n?varp(a,b):null;return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${v==null?' nil':v>0?' up':v<0?' dn':''}">${pct(v)}</span></div>
  <div class="dn2"><div><em>${qa}</em><b>${eur(a)}</b>${md(a,t.n)}</div><div><em>${qb}</em><b>${eur(b)}</b>${md(b,p.n)}</div></div></div>`};
@@ -1347,8 +1379,8 @@ function ordForm(){const l=ordR(),cur=of.r==null?-1:l.indexOf(of.r);
  <p class="opv" id="opv">${opv()}</p>
  <div class="bts">${of.e>=0?'<button type="button" class="addr g" id="ocan">Annulla</button><button type="button" class="addr" id="oadd">Salva modifiche</button>':'<button type="button" class="addr" id="oadd"><i>+</i>Aggiungi ordine</button>'}</div>${of.e>=0?hdB('or:'+of.e):''}</div>`}
 function ordList(){const L=(db.ord||[]).map((o,i)=>[o,i]).sort((x,y)=>y[0].d.localeCompare(x[0].d)||y[1]-x[1]);if(!L.length)return '<p class="onone">Nessun ordine</p>';let mm='',h='';
- for(const[o,i]of L){const m=o.d.slice(0,7);if(m!==mm){mm=m;const t=new Date(o.d+'T12:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});h+=`<h3 class="mm">${t[0].toUpperCase()+t.slice(1)}</h3>`}
-  const rn=o.r==null?'Tabacco':o.r,dt=new Date(o.d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+ for(const[o,i]of L){const m=o.d.slice(0,7);if(m!==mm){mm=m;const t=new Date(o.d+'T12:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});h+=`<h3 class="mm">${t[0].toUpperCase()+t.slice(1)}</h3>`}
+  const rn=o.r==null?'Tabacco':o.r,dt=new Date(o.d+'T12:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
   h+=sw('or:'+i,`<button type="button" class="orow${of.e===i?' ed':''}" data-oe="${i}"><span class="on1"><span>${esc(o.n||rn)}</span><span>${eur(o.v)}</span></span><span class="on2">${dt} · ${esc(rn)}${o.r!=null?(o.s?' · senza IVA':' · IVA compresa'):''}</span></button>`)}
  return h}
 const ordIn=()=>`<div id="ordf">${ordForm()}</div>${ordList()}`;
@@ -1473,9 +1505,9 @@ function spese(s,e,F=sfL(),O=soL()){const fine=new Date(todayK.slice(0,4),+today
  const a=iso(s),b=iso(e);for(const x of O){if(!x.v||x.d<a||x.d>b)continue;so=c2(so+netto(x.v,x.iva));sol=c2(sol+c2(x.v))}
  return{sf,so,tot:c2(sf+so),iv:c2(sfl+sol-sf-so)}}
 function spHero(){if(spP){const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e,pfL(),poL());
-  return `<span class="hl">Spese personali di ${d.toLocaleDateString('it-IT',{month:'long'})}</span><div class="big">${bigEur(q.tot)}</div><div class="hs">quello che paghi, senza calcoli dell'IVA</div>
+  return `<span class="hl">Spese personali di ${d.toLocaleDateString(LOC(),{month:'long'})}</span><div class="big">${bigEur(q.tot)}</div><div class="hs">quello che paghi, senza calcoli dell'IVA</div>
  <div class="tg2"><div class="tb"><span>Fisse</span><b>${eur(q.sf)}</b></div><div class="tb"><span>Occasionali</span><b>${eur(q.so)}</b></div></div>`}
- const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e),m=d.toLocaleDateString('it-IT',{month:'long'});
+ const d=new Date(todayK+'T12:00'),[s,e]=rng('mese',d),q=spese(s,e),m=d.toLocaleDateString(LOC(),{month:'long'});
  return `<span class="hl">Spese di ${m}</span><div class="big">${bigEur(q.tot)}</div>
  <div class="hv">+ ${eur(q.iv)} di IVA</div><div class="hs">senza IVA, perché l'IVA delle fatture la recuperi</div>
  <div class="tg2"><div class="tb"><span>Fisse</span><b>${eur(q.sf)}</b></div><div class="tb"><span>Occasionali</span><b>${eur(q.so)}</b></div></div>`}
@@ -1495,7 +1527,7 @@ const spRow=(t,i,x,ph,opt)=>{const ed=spEd===t+':'+i;return sw(t+':'+i,`<div cla
   <div class="spm">${t==='so'?`<input type="date" class="dt" data-k="d" value="${x.d}">`:''}${opt?`<button type="button" class="badge spt" aria-expanded="${ed}"><span>${spB(t,x)}</span><i aria-hidden="true">›</i></button>`:''}</div>${opt?`<div class="opt">${opt}${hdB(t+':'+i)}</div>`:''}</div>`,!opt)};
 function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so').map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]);
  const G=[];for(const[x,i]of so){const m=x.d.slice(0,7);if(!G.length||G[G.length-1].m!==m)G.push({m,r:[],t:0});const g=G[G.length-1];g.r.push(spRow('so',i,x,'Descrizione',P?'':ivaP(x.iva)));g.t=c2(g.t+c2(x.v))}
- let ls='';G.forEach((g,k)=>{const o=g.m in spMo?spMo[g.m]:k===0||g.m===todayK.slice(0,7),t=new Date(g.m+'-15T12:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ let ls='';G.forEach((g,k)=>{const o=g.m in spMo?spMo[g.m]:k===0||g.m===todayK.slice(0,7),t=new Date(g.m+'-15T12:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
   ls+=`<button type="button" class="mm" data-smm="${g.m}" aria-expanded="${o}"><span>${t[0].toUpperCase()+t.slice(1)} <small>· ${g.r.length} ${g.r.length===1?'spesa':'spese'}</small></span><b>${eur(g.t)}</b><i aria-hidden="true">›</i></button><div class="mmc"${o?'':' hidden'}>${g.r.join('')}</div>`});
  const ps=svOn('ps')?`<div class="ps" role="group" aria-label="Spese della bottega o personali"><i class="sg-ind" aria-hidden="true" style="transform:${segT(+P)}"></i><button type="button" data-ps="0" class="${P?'':'on'}" aria-pressed="${!P}">Bottega</button><button type="button" data-ps="1" class="${P?'on':''}" aria-pressed="${P}">Personali</button></div>`:'';
  if(P)return `<h1>Spese</h1>${ps}<div class="ts hero" id="sph">${spHero()}</div>
@@ -1526,7 +1558,7 @@ function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
 // (casse-v80) punto di pareggio: guadagno totale contro spese del periodo; «in pari dal» = ultimo giorno in cui il guadagno ha superato le spese
 function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:00')?e:new Date(todayK+'T12:00'),pas=iso(e)<todayK,m=c2(sp-g),w=Math.max(0,Math.min(100,g/sp*100));
  let h;if(m<=0){let dal=null,pr=-1/0;for(let d=new Date(s);d<=fin;d.setDate(d.getDate()+1)){const v=tot(s,d).gt;if(v>=sp&&pr<sp)dal=new Date(d);pr=v}
-  h=`<p class="pq">${dal?`In pari dal ${dal.getDate()} ${dal.toLocaleDateString('it-IT',{month:'long'})}. `:'In pari. '}${pas?'Eri':'Sei'} sopra di <b>${eur(-m)}</b></p>`}
+  h=`<p class="pq">${dal?`In pari dal ${dal.getDate()} ${dal.toLocaleDateString(LOC(),{month:'long'})}. `:'In pari. '}${pas?'Eri':'Sei'} sopra di <b>${eur(-m)}</b></p>`}
  else h=`<p class="pq">${pas?'Ti servivano':'Ti servono'} <b>${eur(sp)}</b> per andare in pari</p>`;
  return `<div class="pb noprint${m<=0?' ok':''}"><span class="pk">Punto di pareggio</span>${h}<div class="pbar" role="img" aria-label="${Math.round(w)}% del pareggio"><i style="width:${w}%"></i></div>
  <div class="pr"><span>${pas?'Arrivato a':'Finora'} ${eur(g)}</span><span>${m>0?(pas?'mancavano ':'mancano ')+eur(m):'spese '+eur(sp)}</span></div></div>`}
@@ -1549,13 +1581,13 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v120';
+const VER='casse-v121';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const vFaq=()=>`<p class="fqi">Le spiegazioni che ti servono, scritte semplici.</p>${FAQ.map(([g,v],gi)=>`<div class="fgr">${g}</div>${v.map(([q,a],i)=>`<div class="card fq"><div class="row"><button type="button" class="tg" data-fq="${gi}-${i}" aria-expanded="false" aria-controls="fq${gi}-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fq${gi}-${i}" inert><div><p>${a}</p></div></div></div>`).join('')}`).join('')}`;
 // (casse-v79) Sicurezza e privacy: dove stanno i dati, cosa li cancella, cifre nascoste, cancella tutto
-const bkTxt=()=>{if(!db.bk)return['Nessun backup ancora',1];const g=Math.round((dK(todayK)-dK(db.bk))/864e5);return['Ultimo backup: '+dK(db.bk).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+', '+(g<1?'oggi':g===1?'ieri':g+' giorni fa'),g>30]};
+const bkTxt=()=>{if(!db.bk)return['Nessun backup ancora',1];const g=Math.round((dK(todayK)-dK(db.bk))/864e5);return['Ultimo backup: '+dK(db.bk).toLocaleDateString(LOC(),{day:'numeric',month:'long'})+', '+(g<1?'oggi':g===1?'ieri':g+' giorni fa'),g>30]};
 const SICT=[["Cosa cancella i dati, e cosa no",'<ul class="no"><li><i>✕</i><div>Togliere Tabetto dalla schermata Home</div></li><li><i>✕</i><div>Cancellare i dati dei siti di Safari<small>Impostazioni › App › Safari › Cancella cronologia e dati</small></div></li><li><i>✕</i><div>Passare a un iPhone nuovo senza backup</div></li><li><i>✕</i><div>Ripristinare un backup vecchio<small>sostituisce i dati di adesso</small></div></li></ul><h4>Cosa non li tocca</h4><ul class="si"><li><i>✓</i><div>Aggiornare Tabetto a una versione nuova</div></li><li><i>✓</i><div>Spegnere l\'iPhone o aggiornare iOS</div></li><li><i>✓</i><div>Restare senza internet</div></li></ul>'],["Come proteggere l'iPhone",'<p>La protezione vera è il codice dell\'iPhone: chi non lo conosce non apre Tabetto. Tienilo attivo (Impostazioni › Face ID e codice) e metti il blocco automatico a 1 minuto (Impostazioni › Schermo e luminosità).</p><p>Il file di backup contiene tutti i tuoi importi: lascialo nel tuo iCloud Drive e non mandarlo a nessuno.</p>']];
 function vSic(f){const[b,ko]=bkTxt();return `<div class="card spv"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.3" r="1.3"/></svg></div><h3>I tuoi conti stanno solo qui</h3><p>Su questo iPhone, dentro Tabetto. Niente account e niente internet: nessuno, a parte te, può vederli.</p><span class="ub${ko?' ko':''}" id="ubk">${b}</span></div>
  ${SICT.map(([q,a],i)=>`<div class="card fq spf"><div class="row"><button type="button" class="tg" data-fq="s-${i}" aria-expanded="false" aria-controls="fqs-${i}"><span class="ar">${ARR}</span>${q}</button></div><div class="cl" id="fqs-${i}" inert><div><div>${a}</div></div></div></div>`).join('')}
@@ -1564,8 +1596,8 @@ function vSic(f){const[b,ko]=bkTxt();return `<div class="card spv"><div class="l
 const NSC=ic=>`<button type="button" class="nsc" id="nsc" role="switch" aria-checked="${!!db.nc}">${ic?`<i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI.nc}</svg></i>`:''}<span>Nascondi le cifre<small>Gli importi diventano •••• quando mostri il telefono. C'è anche l'occhio in Riepilogo.</small></span><b class="tgl" aria-hidden="true"></b></button>`;
 const CNC=`<div class="dla"><button type="button" class="btn" id="cnc">Cancella tutti i dati</button><p class="mute">Per quando cambi telefono. Prima salva un backup.</p></div>`;
 // (casse-v109) Impostazioni a voci, come quelle dell'iPhone: elenco corto in 4 gruppi, ogni voce apre la sua pagina (impS, non salvato)
-let impS=null;
-const IMPI={tm:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>',pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 5.5c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4S3 11.9 3 10.5z"/><path d="M10 20v-4.5h4V20"/>',
+let impS=null;try{if(sessionStorage.getItem('tbL')){sessionStorage.removeItem('tbL');view='impostazioni';impS='ln'}}catch(e){}
+const IMPI={ln:'<circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h15M12 4.5c2.3 2.2 2.3 12.8 0 15M12 4.5c-2.3 2.2-2.3 12.8 0 15"/>',tm:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>',pf:'<path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5l1.6-5.5h14.8l1.6 5.5c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4s-2.6-1-2.6-2.4c0 1.4-1.2 2.4-2.6 2.4S3 11.9 3 10.5z"/><path d="M10 20v-4.5h4V20"/>',
  ge:'<path d="M20 11.5c0 4-3.6 7-8 7-1.1 0-2.2-.2-3.1-.5L4.5 19.5l1.2-3.6C4.6 14.700 4 13.200 4 11.500c0-4 3.600-7 8-7s8 3 8 7z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',
  gg:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9.5 13.8l5 4M14.5 13.8l-5 4"/>',
  rp:'<path d="M12 4l8.5 4.2L12 12.4 3.5 8.2z"/><path d="M3.5 12.2L12 16.4l8.5-4.2"/><path d="M3.5 16L12 20.2 20.5 16"/>',
@@ -1576,13 +1608,13 @@ const IMPI={tm:'<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 
  nc:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
  fq:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/>'};
 const TMN={c:'Chiaro',s:'Scuro',a:'Automatico'};
-const IMPG=[['La bottega',['pf','gg','ge','tm']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
+const IMPG=[['La bottega',['pf','gg','ge','tm','ln']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
 const GGN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const nN=(n,a,b)=>n+' '+(n===1?a:b);
 function impR(k){const p=db.prof||{},c=['ups','pp','ds','uc','ps'].filter(svOn).length+csL().length,g=chiuL(db.chiu);
  return {pf:p.rs||[p.n,p.c].filter(Boolean).join(' ')||'Da completare',
   gg:ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'),
-  tm:TMN[db.tm]||TMN.a,
+  tm:TMN[db.tm]||TMN.a,ln:LNGN[LANG]+(db.pdfl&&db.pdfl!==LANG?' · PDF '+LNGN[db.pdfl]:''),
   ge:(GN.find(x=>x[0]===(db.ge&&db.ge.f))||GN[2])[1],
   rp:nN(db.reparti.length,'reparto','reparti'),fo:(db.fo||[]).length?nN(db.fo.length,'fornitore','fornitori'):'Nessuno ancora',
   sv:c?nN(c,'acceso','accesi'):'Tutti spenti',bk:bkTxt()[0].replace('Ultimo backup: ','Ultimo: '),
@@ -1591,6 +1623,8 @@ function impR(k){const p=db.prof||{},c=['ups','pp','ds','uc','ps'].filter(svOn).
 const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.map(([k,l,ac,ph])=>`<label class="row"><span>${l}</span><input class="l" data-pf="${k}" autocomplete="${ac}" ${pfX(k)} placeholder="${esc(ph)}" value="${esc((db.prof||{})[k]||'')}"></label>`).join('')}</div>`],
  ge:()=>['Come Tabetto si rivolge a te','hge','',`<div class="card gnc">${gnBox(db.ge)}</div>`],
  tm:()=>['Aspetto','htm','',`<div class="card gnc"><div class="gnd tmd">${Object.entries(TMN).map(([a,l])=>{const on=(db.tm||'a')===a;return `<button type="button" class="ggn${on?' lon':''}" data-tm="${a}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div><p class="mute hint">Automatico segue l'iPhone: chiaro o scuro come hai scelto in Impostazioni › Schermo e luminosità.</p>`],
+ ln:()=>{const pl=(a,o)=>Object.entries(LNGN).map(([k,l])=>`<button type="button" class="ggn${o===k?' lon':''}" data-${a}="${k}" aria-pressed="${o===k}" lang="${LNGS[k]||'it'}">${l}</button>`).join('');
+  return ['Lingua · 语言','hln','',`<div class="fgr">Lingua dell'app</div><div class="card gnc"><div class="gnd tmd">${pl('ln',LANG)}</div></div><p class="mute hint">Le parole tecniche restano in italiano: Lotto, Gratta e Vinci, LisPoint, PagoPA, F24.</p><div class="fgr">Lingua dei PDF</div><div class="card gnc"><div class="gnd tmd">${pl('pl',TR[db.pdfl]?db.pdfl:'it')}</div></div><p class="mute hint">Il PDF per la commercialista parte in italiano. In cinese le pagine del PDF sono immagini: il testo non si può copiare.</p>`]},
  gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
  rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp"><span class="tr"><b>Cosa sono</b>I reparti del registratore di cassa. Tocca un nome per cambiarlo.</span><span class="tr"><b>Calcolo</b>Accanto a ogni reparto vedi come si calcola il guadagno (IVA, aggio o solo incasso): si sceglie quando lo aggiungi.</span><span class="tr"><b>Eliminare</b>Tieni premuto il cestino: le cifre già scritte restano nei conti.</span></p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
@@ -1621,7 +1655,7 @@ const impTutto=()=>(navigator.webdriver||window.__nd)&&!window.__iv;
 function vImp(){const ver=`<p class="mute ver">Tabetto · versione ${VER.replace('casse-v','')}</p>`;
  if(impTutto())return `<h1>Impostazioni</h1>${['pf','ge','gg','tm','rp','fo','sv','bk','sp','fq'].map(k=>impH(k,'h2')).join('')}${ver}`;
  if(impS)return `<div class="noprint"><button class="btn ghost ibk" id="back">‹ Impostazioni</button></div>${impH(impS,'h1')}`;
- return `<h1>Impostazioni</h1>${IMPG.map(([g,v])=>`<div class="fgr">${g}</div><div class="card imv">${v.map(k=>{const ko=k==='bk'&&bkTxt()[1];return `<button type="button" class="row ln imr" data-imp="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI[k]}</svg></i><span>${IMPS[k]()[0]}<small${ko?' class="ko"':''}>${esc(impR(k))}</small></span>${ARR}</button>`}).join('')}${g==='I tuoi dati'?NSC(1):''}</div>${g==='I tuoi dati'?CNC:''}`).join('')}${ver}`}
+ return `<h1>Impostazioni</h1>${IMPG.map(([g,v])=>`<div class="fgr">${g}</div><div class="card imv">${v.filter(k=>k!=='ge'||LANG==='it').map(k=>{const ko=k==='bk'&&bkTxt()[1];return `<button type="button" class="row ln imr" data-imp="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${IMPI[k]}</svg></i><span>${IMPS[k]()[0]}<small${ko?' class="ko"':''}>${esc(impR(k))}</small></span>${ARR}</button>`}).join('')}${g==='I tuoi dati'?NSC(1):''}</div>${g==='I tuoi dati'?CNC:''}`).join('')}${ver}`}
 // grafico: le barre crescono dal basso; il colore è legato all'altezza, quindi la cima schiarisce mentre sale
 function barSu(){const r=[...document.querySelectorAll('.ch rect.b0,.ch rect.b1')];if(!r.length)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1634,8 +1668,8 @@ const MODI=['giorno','settimana','mese','anno'];let segPrev=0;
 const segT=i=>`translateX(calc(${i} * (100% + 4px)))`;
 // elenchi lunghi: le prime 40 righe subito, le altre appena finita l'animazione
 function mList(days){const M={};days.forEach(d=>{const k=d.slice(0,7),r=db.days[d];(M[k]=M[k]||{n:0,t:0}).n++;M[k].t=c2(M[k].t+(r.c||0)+(r.pos||0)+(r.sat||0))});
- return Object.keys(M).sort().reverse().map(k=>{const n=new Date(k+'-15T12:00').toLocaleDateString('it-IT',{month:'long'});return `<button class="row ln mrow" data-mm="${k}"><span>${n[0].toUpperCase()+n.slice(1)}<small>${M[k].n} ${M[k].n===1?'chiusura':'chiusure'}</small></span><b>${eur(M[k].t)}</b></button>`}).join('')}
-function cList(days){const h=days.map(d=>{const r=db.days[d];return `<button class="row ln" data-edit="${d}"><span>${new Date(d+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</span><b>${eur((r.c||0)+(r.pos||0)+(r.sat||0))}</b></button>`});
+ return Object.keys(M).sort().reverse().map(k=>{const n=new Date(k+'-15T12:00').toLocaleDateString(LOC(),{month:'long'});return `<button class="row ln mrow" data-mm="${k}"><span>${n[0].toUpperCase()+n.slice(1)}<small>${M[k].n} ${M[k].n===1?'chiusura':'chiusure'}</small></span><b>${eur(M[k].t)}</b></button>`}).join('')}
+function cList(days){const h=days.map(d=>{const r=db.days[d];return `<button class="row ln" data-edit="${d}"><span>${new Date(d+'T12:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</span><b>${eur((r.c||0)+(r.pos||0)+(r.sat||0))}</b></button>`});
  if(h.length<=40)return h.join('');cRest=h.slice(40).join('');return h.slice(0,40).join('')+'<i id="crest"></i>'}
 function segInd(){const g=document.querySelector('.seg .sg-ind');if(!g)return;const i=MODI.indexOf(mode);requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=segT(i)}));segPrev=i}
 // (casse-v43) torna in cima solo quando cambia pagina: aggiungendo, eliminando o cambiando data resti dove sei
@@ -1751,36 +1785,55 @@ const P1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:1
 function pdfB(t){const o=[];for(const ch of String(t).replace(/−/g,'-').replace(/[   ]/g,' ')){const c=ch.codePointAt(0);o.push(c>=32&&c<127||c>=160&&c<256?c:P1252[c]||63)}return o}
 function pdfW(t,b,sz){let w=0;for(const c of pdfB(t))w+=PFW[b?1:0][c-32]||556;return w*sz/1000}
 function pdfS(t){return pdfB(t).map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):c>126?'\\'+c.toString(8).padStart(3,'0'):String.fromCharCode(c)).join('')}
-function pdfDoc(land){
+function pdfDoc(land,zh){
  const PX=land?842:595,PY=land?595:842,M=34,W=PX-2*M,pages=[];let c,y;
+ // (casse-v121) PDF in cinese: Helvetica non ha i caratteri cinesi, quindi ogni pagina diventa un'immagine disegnata con i caratteri del telefono (testo non copiabile)
+ const CJ=/[\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]/,TK=new RegExp(CJ.source+'|[^\\s'+CJ.source.slice(1,-1)+']+|\\s+','g');
+ const cx=zh&&document.createElement('canvas').getContext('2d'),FN=(b,sz)=>`${b?'600 ':''}${sz}px -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif`;
+ const PW=zh?(t,b,sz)=>{cx.font=FN(b,100);return cx.measureText(String(t)).width*sz/100}:pdfW,SP=t=>zh?String(t).match(TK)||[]:String(t).split(/\s+/);
  const np=()=>{c=[];pages.push(c);y=PY-M};np();
- const tx=(x,yy,t,sz,b,g)=>c.push(`BT /F${b?2:1} ${sz} Tf ${g||0} g ${x.toFixed(2)} ${yy.toFixed(2)} Td (${pdfS(t)}) Tj ET`);
- const ln=(x1,yy,x2,g,w)=>c.push(`${g} G ${w||.5} w ${x1.toFixed(2)} ${yy.toFixed(2)} m ${x2.toFixed(2)} ${yy.toFixed(2)} l S`);
+ const tx=(x,yy,t,sz,b,g)=>c.push(zh?['t',x,yy,String(t),sz,b,g||0]:`BT /F${b?2:1} ${sz} Tf ${g||0} g ${x.toFixed(2)} ${yy.toFixed(2)} Td (${pdfS(t)}) Tj ET`);
+ const ln=(x1,yy,x2,g,w)=>c.push(zh?['l',x1,yy,x2,g,w||.5]:`${g} G ${w||.5} w ${x1.toFixed(2)} ${yy.toFixed(2)} m ${x2.toFixed(2)} ${yy.toFixed(2)} l S`);
  const need=h=>{if(y-h<M+16){np();return 1}return 0};
- const wrap=(t,w,sz,b)=>{const o=[];let cur='';for(const p of String(t).split(/\s+/).filter(Boolean)){const q=cur?cur+' '+p:p;if(!cur||pdfW(q,b,sz)<=w)cur=q;else{o.push(cur);cur=p}}if(cur)o.push(cur);return o.length?o:['']};
+ const wrap=(t,w,sz,b)=>{const o=[];let cur='';if(zh){for(const p of SP(t)){if(!p.trim()){if(cur)cur+=' ';continue}const q=cur+p;if(!cur.trim()||PW(q,b,sz)<=w)cur=q;else{o.push(cur.trim());cur=p}}cur=cur.trim()}else for(const p of String(t).split(/\s+/).filter(Boolean)){const q=cur?cur+' '+p:p;if(!cur||PW(q,b,sz)<=w)cur=q;else{o.push(cur);cur=p}}if(cur)o.push(cur);return o.length?o:['']};
+
+ const imgOut=()=>{const S=2.4,n=pages.length,P=[],off=[];let len=0;const put=x=>{P.push(x);len+=x.length};
+  const obj=(h,bin)=>{off.push(len);put(`${off.length} 0 obj\n${h}`);if(bin){put('\nstream\n');put(bin);put('\nendstream')}put('\nendobj\n')};
+  put('%PDF-1.4\n');obj('<< /Type /Catalog /Pages 2 0 R >>');obj(`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${n} >>`);
+  const cv=document.createElement('canvas');cv.width=Math.round(PX*S);cv.height=Math.round(PY*S);const g=cv.getContext('2d'),gr=k=>`rgb(${k*255},${k*255},${k*255})`;
+  pages.forEach((p,i)=>{g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.setTransform(S,0,0,S,0,0);
+   const f=`第 ${i+1} 页，共 ${n} 页 · Tabetto`;
+   for(const o of p.concat([['t',PX-M-PW(f,0,7.5),M-14,f,7.5,0,.5]])){if(o[0]==='t'){g.font=FN(o[5],o[4]);g.fillStyle=gr(o[6]);g.fillText(o[3],o[1],PY-o[2])}
+    else{g.strokeStyle=gr(o[4]);g.lineWidth=o[5];g.beginPath();g.moveTo(o[1],PY-o[2]);g.lineTo(o[3],PY-o[2]);g.stroke()}}
+   const bin=Uint8Array.from(atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),ch=>ch.charCodeAt(0)),cs=`q ${PX} 0 0 ${PY} 0 0 cm /I Do Q`;
+   obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PX} ${PY}] /Resources << /XObject << /I ${4+i*3} 0 R >> >> /Contents ${5+i*3} 0 R >>`);
+   obj(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>`,bin);
+   obj(`<< /Length ${cs.length} >>`,cs)});
+  const x=len;put(`xref\n0 ${off.length+1}\n0000000000 65535 f \n`+off.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${off.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(P,{type:'application/pdf'})};
  return{
   intest(a,b){need(40);tx(M,y-11,a,11,1);y-=15;if(b){for(const l of wrap(b,W,9)){tx(M,y-9,l,9,0,.35);y-=12}}y-=12},
   title(t,sub){need(44);tx(M,y-17,t,17,1);y-=25;if(sub)for(const l of wrap(sub,W,9)){need(12);tx(M,y-9,l,9,0,.35);y-=12}y-=8},
   h(t,rows){const th=rows?rows*13.8+34:0;need(36+(th&&th<PY-2*M-60?th:0));y-=8;tx(M,y-12,t,12,1,.1);y-=19},
-  kv(a,v,b,sz=10){const vw=pdfW(v,1,sz),ls=wrap(a,W-vw-18,sz,b),h=ls.length*(sz+3)+5;need(h);ls.forEach((l,i)=>tx(M,y-sz-i*(sz+3),l,sz,b));tx(M+W-vw,y-sz,v,sz,1);y-=h;ln(M,y,M+W,.82);y-=5},
+  kv(a,v,b,sz=10){const vw=PW(v,1,sz),ls=wrap(a,W-vw-18,sz,b),h=ls.length*(sz+3)+5;need(h);ls.forEach((l,i)=>tx(M,y-sz-i*(sz+3),l,sz,b));tx(M+W-vw,y-sz,v,sz,1);y-=h;ln(M,y,M+W,.82);y-=5},
   p(t,sz=8.5){for(const l of wrap(t,W,sz)){need(sz+3);tx(M,y-sz,l,sz,0,.35);y-=sz+3}y-=5},
   table(H,R){
    let sz=8.2,cw,pad=9;
-   const fit=()=>{cw=H.map((h,j)=>{let m=Math.max(...h.split(/\s+/).map(p=>pdfW(p,1,sz)),...R.map((r,i)=>pdfW(r[j]||'',i===R.length-1,sz)));return m+pad});
+   const fit=()=>{cw=H.map((h,j)=>{let m=Math.max(...SP(h).filter(x=>x.trim()).map(p=>PW(p,1,sz)),...R.map((r,i)=>PW(r[j]||'',i===R.length-1,sz)));return m+pad});
     let free=W-cw.reduce((a,b)=>a+b,0);
-    if(free>0)H.forEach((h,j)=>{const full=pdfW(h,1,sz)+pad;if(full>cw[j]){const g=Math.min(full-cw[j],free);cw[j]+=g;free-=g}});return W-cw.reduce((a,b)=>a+b,0)};
+    if(free>0)H.forEach((h,j)=>{const full=PW(h,1,sz)+pad;if(full>cw[j]){const g=Math.min(full-cw[j],free);cw[j]+=g;free-=g}});return W-cw.reduce((a,b)=>a+b,0)};
    while(fit()<0&&sz>6.6)sz=+(sz-.3).toFixed(2);
    // ancora troppo larga: colonne divise in più tabelle, sempre con la colonna Mese
    if(fit()<0){const ch=[[]];let w=cw[0];for(let j=1;j<H.length;j++){if(w+cw[j]>W&&ch[ch.length-1].length){ch.push([]);w=cw[0]}ch[ch.length-1].push(j);w+=cw[j]}
     ch.forEach((cols,k)=>{if(k)y-=8;this.table([H[0],...cols.map(j=>H[j])],R.map(r=>[r[0],...cols.map(j=>r[j])]))});return}
    const extra=(W-cw.reduce((a,b)=>a+b,0))/H.length;cw=cw.map(w=>w+extra);
    const hl=H.map((h,j)=>wrap(h,cw[j]-pad+.5,sz,1)),hh=Math.max(...hl.map(l=>l.length))*(sz+2.4)+6,rh=sz+5.4;
-   const head=()=>{let x=M;hl.forEach((ls,j)=>{ls.forEach((l,i)=>{const yy=y-hh+6+(ls.length-1-i)*(sz+2.4);tx(j?x+cw[j]-pdfW(l,1,sz)-2:x,yy,l,sz,1,.25)});x+=cw[j]});y-=hh;ln(M,y,M+W,.3,.8)};
+   const head=()=>{let x=M;hl.forEach((ls,j)=>{ls.forEach((l,i)=>{const yy=y-hh+6+(ls.length-1-i)*(sz+2.4);tx(j?x+cw[j]-PW(l,1,sz)-2:x,yy,l,sz,1,.25)});x+=cw[j]});y-=hh;ln(M,y,M+W,.3,.8)};
    need(hh+rh*3);head();
    R.forEach((r,i)=>{const last=i===R.length-1;if(need(rh)){head()}let x=M;
     if(last)ln(M,y,M+W,.3,.8);
-    r.forEach((v,j)=>{v=v||'';tx(j?x+cw[j]-pdfW(v,last,sz)-2:x,y-rh+3.9,v,sz,last,v==='—'?.55:0);x+=cw[j]});y-=rh;if(!last)ln(M,y,M+W,.88,.4)});y-=10},
-  out(){const n=pages.length,o=[],off=[];let s='%PDF-1.4\n';
+    r.forEach((v,j)=>{v=v||'';tx(j?x+cw[j]-PW(v,last,sz)-2:x,y-rh+3.9,v,sz,last,v==='—'?.55:0);x+=cw[j]});y-=rh;if(!last)ln(M,y,M+W,.88,.4)});y-=10},
+  out(){if(zh)return imgOut();const n=pages.length,o=[],off=[];let s='%PDF-1.4\n';
    const add=b=>{off.push(s.length);s+=`${off.length} 0 obj\n${b}\nendobj\n`};
    add('<< /Type /Catalog /Pages 2 0 R >>');
    add(`<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+i*2} 0 R`).join(' ')}] /Count ${n} >>`);
@@ -1804,8 +1857,11 @@ function pdfDa(root,d){
   walk(n)}};
  walk(root)}
 function pdfCrea(){
- const A=$('#app'),rp=view==='report';if(rp){clearTimeout(rpT);const r=A.querySelector('.rtab');if(r)r.outerHTML=rpTab(repY,repSezC(repY).S)}const root=rp?A.querySelector('.rtab'):A;if(!root)return;
- const d=pdfDoc(rp);
+ const rp=view==='report',L=TR[db.pdfl]?db.pdfl:'it',o=LANG,V=view==='dettaglio'?vDettaglio:vRiepilogo,A=document.createElement('div');if(rp)clearTimeout(rpT);
+ // (casse-v121) la pagina viene riscritta a parte nella lingua scelta per i PDF (in italiano se non scelta), senza toccare quella sullo schermo
+ LANG=L;trPrep();try{A.innerHTML=rp?rpTab(repY,repSezC(repY).S):V();tz(A)}finally{LANG=o;trPrep()}if(!rp&&L!==o)V();
+ const root=rp?A.querySelector('.rtab'):A;if(!root)return;
+ const d=pdfDoc(rp,L==='zh');
  // (casse-v63) intestazione con i dati della tabaccheria scritti nella pagina di benvenuto o in Impostazioni
  const P=db.prof||{},iA=P.rs||[P.n,P.c].filter(Boolean).join(' '),iB=[P.iva&&'P.IVA '+P.iva,P.riv&&'Rivendita n. '+P.riv,P.com].filter(Boolean).join(' · ');if(iA||iB)d.intest(iA||iB,iA?iB:'');
  pdfDa(root,d);
@@ -1813,15 +1869,15 @@ function pdfCrea(){
  const slug=nm.toLowerCase().replace(/^tabaccheria\s*–\s*/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  saveFile('tabetto-'+(slug||'riepilogo')+'.pdf','application/pdf',d.out())}
 // (casse-v86) PDF delle spese personali dell'anno, mese per mese (fisse: la parte del mese; occasionali: con la data)
-function ppdf(){const y=+todayK.slice(0,4),nc=db.nc;db.nc=0;let h='',T=0;
+function ppdf(){const y=+todayK.slice(0,4),nc=db.nc,L=TR[db.pdfl]?db.pdfl:'it',o=LANG;db.nc=0;LANG=L;trPrep();let h='',T=0;
  for(let m=0;m<12;m++){const s=new Date(y,m,1),e=new Date(y,m+1,0),a=iso(s),b=iso(e),R=[];let t=0;
   for(const x of pfL()){const v=spese(s,e,[x],[]).sf;if(v)R.push([x.n||'Spesa fissa',FRL[x.f],v])}
-  poL().filter(x=>x.v&&x.d>=a&&x.d<=b).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0).forEach(x=>R.push([x.n||'Spesa',new Date(x.d+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}),c2(x.v)]));
-  if(!R.length)continue;R.forEach(r=>t=c2(t+r[2]));T=c2(T+t);const mn=s.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  poL().filter(x=>x.v&&x.d>=a&&x.d<=b).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0).forEach(x=>R.push([x.n||'Spesa',new Date(x.d+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'short'}),c2(x.v)]));
+  if(!R.length)continue;R.forEach(r=>t=c2(t+r[2]));T=c2(T+t);const mn=s.toLocaleDateString(LOC(),{month:'long',year:'numeric'});
   h+=`<h2>${mn[0].toUpperCase()+mn.slice(1)}</h2><div class="card">${R.map(r=>`<div class="row"><span>${esc(r[0])}<small>${r[1]}</small></span><b>${eur(r[2])}</b></div>`).join('')}<div class="row gu"><span>Totale del mese</span><b>${eur(t)}</b></div></div>`}
- const D=document.createElement('div');D.innerHTML=`<div class="ph">Spese personali ${y}<small>Spese di casa, fuori dai conti della tabaccheria. Importi in euro. Generato il ${new Date().toLocaleDateString('it-IT')}.</small></div><div class="ts hero"><span class="hl">Totale ${y}</span><div class="big">${eur(T)}</div></div>${h}`;db.nc=nc;
+ const D=document.createElement('div');D.innerHTML=`<div class="ph">Spese personali ${y}<small>Spese di casa, fuori dai conti della tabaccheria. Importi in euro. Generato il ${new Date().toLocaleDateString(LOC())}.</small></div><div class="ts hero"><span class="hl">Totale ${y}</span><div class="big">${eur(T)}</div></div>${h}`;tz(D);db.nc=nc;LANG=o;trPrep();
  if(!T){toast('Nessuna spesa personale quest\'anno');return}
- const d=pdfDoc(false);pdfDa(D,d);saveFile('tabetto-spese-personali-'+y+'.pdf','application/pdf',d.out())}
+ const d=pdfDoc(false,L==='zh');pdfDa(D,d);saveFile('tabetto-spese-personali-'+y+'.pdf','application/pdf',d.out())}
 async function saveFile(name,type,text){
  const f=new File([type.includes('csv')?'\ufeff'+text:text],name,{type});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true}catch(e){if(e.name==='AbortError')return false}}
@@ -1966,6 +2022,9 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   document.querySelectorAll('.sp[data-t]').forEach(z=>{const o=z===sp&&spEd===k;z.classList.toggle('ed',o);const t=z.querySelector('.spt');if(t)t.setAttribute('aria-expanded',o)});return}
  if(d.smm){const o=b.getAttribute('aria-expanded')!=='true';spMo[d.smm]=o;b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o;return}
  if(d.fq){const on=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-fq]').forEach(x=>{const o=x===b&&on,c=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-expanded',o);c.classList.toggle('open',o);c.inert=!o});return}
+ if(d.ln){if(d.ln!==LANG){db.lang=d.ln;if(save()){try{sessionStorage.setItem('tbR','1');sessionStorage.setItem('tbL','1')}catch(e){}location.reload()}}return}
+ if(d.pl){const ok=()=>{db.pdfl=d.pl;b.parentNode.querySelectorAll('[data-pl]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save())toast('Salvato')};
+  if(TR[d.pl]||d.pl==='it')ok();else{const sc=document.createElement('script');sc.src='lingua-'+d.pl+'.js';sc.onload=ok;sc.onerror=()=>toast('Serve internet per scaricare la lingua');document.head.appendChild(sc)}return}
  if(d.tm){db.tm=d.tm;tmSet(d.tm);b.parentNode.querySelectorAll('[data-tm]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save())toast('Salvato');return}
  if((d.gs||d.gf)&&b.closest('.gnc')){db.ge=gnTocca(b.closest('.gnc'),db.ge,d);if(save())toast('Salvato');return}
  if(d.chiu!==undefined&&b.closest('.ggc')){db.chiu=ggTocca(db.chiu,+d.chiu);ggSet(b.closest('.ggc'),db.chiu);if(save())toast('Salvato');return}
@@ -2018,13 +2077,13 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   if((r.dsa||0)>(r.dsv||0)&&!(await ask({t:'Controlla il distributore',m:`«di cui accessori» (${eur(r.dsa)}) è più grande del venduto dal distributore (${eur(r.dsv||0)}): gli accessori sono una parte del venduto.`,ok:'Salva comunque',no:'Correggi'})))return;
   if(r.c<0&&!(await ask({t:'Controlla il fondo cassa',m:`Il fondo cassa è più grande dei contanti in cassa: i contanti incassati risultano ${eur(r.c)}.`,ok:'Salva comunque',no:'Correggi'})))return;
   const old=db.days[cur];
-  if(old&&!stesso(old,r)&&!(await ask({t:'Sostituire la chiusura?',m:`Esiste già una chiusura salvata per ${new Date(cur+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Sostituirla con questi importi?`,ok:'Sostituisci',no:'Annulla'})))return;
+  if(old&&!stesso(old,r)&&!(await ask({t:'Sostituire la chiusura?',m:`Esiste già una chiusura salvata per ${new Date(cur+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Sostituirla con questi importi?`,ok:'Sostituisci',no:'Annulla'})))return;
   db.days[cur]=r;db.fondo=r.f;if(!save()){render();return}hap();render();salvaFx()}
  else if(d.mm){const[y,m]=d.mm.split('-');anchor=new Date(+y,+m-1,1,12);clOpen=true;segVai($('.seg'),MODI.indexOf('mese'));const t=$('#ctg');if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:PGNO()?'auto':'smooth'})}
  else if(id==='ctg'){clOpen=!clOpen;b.setAttribute('aria-expanded',clOpen);const c=$('#clst');c.classList.toggle('open',clOpen);c.inert=!clOpen}
  else if(id==='uca'){$('#ucl').insertAdjacentHTML('beforeend',ucRow({}));$('#ucl .uc:last-child input').focus()}
  else if(id==='tg'){cfOpen=!cfOpen;b.setAttribute('aria-expanded',cfOpen);const c=$('#cf');c.classList.toggle('open',cfOpen);c.inert=!cfOpen}
- else if(id==='del'){if(await ask({t:'Eliminare la chiusura?',m:'Chiusura del '+new Date(cur+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Gli ordini merce restano.',ok:'Elimina',danger:1})){delete db.days[cur];if(!save()){render();return}render();toast('Chiusura eliminata')}}
+ else if(id==='del'){if(await ask({t:'Eliminare la chiusura?',m:'Chiusura del '+new Date(cur+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Gli ordini merce restano.',ok:'Elimina',danger:1})){delete db.days[cur];if(!save()){render();return}render();toast('Chiusura eliminata')}}
  else if(d.m){if(sgSkip){sgSkip=false;return}const sg=b.closest('.seg');if(sg)segVai(sg,MODI.indexOf(d.m));else{mode=d.m;render()}}
  else if(d.s){const k=+d.s,a=new Date(anchor);
   if(mode==='giorno')a.setDate(a.getDate()+k);else if(mode==='settimana')a.setDate(a.getDate()+7*k);else if(mode==='mese'){a.setDate(1);a.setMonth(a.getMonth()+k)}else{const g=a.getDate();a.setDate(1);a.setFullYear(a.getFullYear()+k);a.setDate(Math.min(g,new Date(a.getFullYear(),a.getMonth()+1,0).getDate()))}
@@ -2150,7 +2209,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
  if(t.id==='mnp'){e.preventDefault();$('#mnt').focus({preventScroll:true})}else if(t.id==='mnt'){e.preventDefault();mnAdd()}else if(t.id==='fn'){e.preventDefault();foAdd()}else if(t.id==='csn'){e.preventDefault();csAdd()}});
 // calendario di Tabetto al posto di quello del telefono (il campo data vero resta nascosto: i dati e i conti non cambiano)
 const CALI='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5H17M7 2.8V5.8M13 2.8V5.8"/></svg>';
-const calLab=i=>{const d=new Date((i.value||todayK)+'T12:00');return i.id==='d'?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})};
+const calLab=i=>{const d=new Date((i.value||todayK)+'T12:00');return i.id==='d'?d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}):d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})};
 function calPrep(){document.querySelectorAll('#app input[type=date]:not([data-cal])').forEach(i=>{i.dataset.cal=1;i.classList.add('vh');i.tabIndex=-1;i.setAttribute('aria-hidden','true');
  const b=document.createElement('button');b.type='button';b.className='dtb'+(i.id==='d'?'':' sm');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.innerHTML='<span>'+calLab(i)+'</span>'+CALI;b._i=i;i.after(b)})}
 new MutationObserver(calPrep).observe($('#app'),{childList:true,subtree:true});
@@ -2181,7 +2240,7 @@ new MutationObserver(()=>{if(!plP)return;if(Date.now()-plP.t>8000){plP=null;retu
 let calI=null,calB=null,calM=[2026,0];
 function calGrid(){const [y,m]=calM,sel=calI.value,st=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ch=calI.id==='d';let h='';
  for(let k=0,N=Math.ceil((st+n)/7)*7;k<N;k++){const dt=new Date(y,m,k-st+1),key=iso(dt);
-  h+=`<button type="button" data-cd="${key}" class="${dt.getMonth()!==m?'o':''}${key===todayK?' t':''}${key===sel?' s':''}" aria-label="${dt.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${dt.getDate()}${ch&&db.days[key]?'<i></i>':''}</button>`}
+  h+=`<button type="button" data-cd="${key}" class="${dt.getMonth()!==m?'o':''}${key===todayK?' t':''}${key===sel?' s':''}" aria-label="${dt.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${dt.getDate()}${ch&&db.days[key]?'<i></i>':''}</button>`}
  return `<div class="ch2h"><button type="button" class="ar" data-cm="-1" aria-label="Mese prima">‹</button><b>${MESI[m]} ${y}</b><button type="button" class="ar" data-cm="1" aria-label="Mese dopo">›</button></div><div class="wk">${[...'LMMGVSD'].map(x=>`<span>${x}</span>`).join('')}</div><div class="gd">${h}</div><div class="ft"><span>${ch?'• giorni con chiusura':''}</span><button type="button" data-cd="${todayK}">Oggi</button></div>`}
 function calApri(b){const i=b._i;if(!i||document.querySelector('.cal:not(.via)'))return;calI=i;calB=b;const v=i.value||todayK;calM=[+v.slice(0,4),+v.slice(5,7)-1];
  const B=b.getBoundingClientRect();scrim('cl',()=>calChiudi());const p=document.createElement('div');p.className='cal';p.setAttribute('role','dialog');p.setAttribute('aria-label','Calendario');p.innerHTML=calGrid();document.body.appendChild(p);
