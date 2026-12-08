@@ -553,6 +553,8 @@ html.obon nav{opacity:0;pointer-events:none}html.obon body{overflow:hidden}
 .ggd button:active,.ggn:active{transform:scale(.94)}
 .ggd button.lon,.ggn.lon{color:#fbf4e6;background:linear-gradient(180deg,#8d6646,#5f412b);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -2px 0 rgba(0,0,0,.25) inset}
 .card.ggc{padding:2px 16px}
+.fgw{padding:10px 54px 14px 24px;border-bottom:1px solid var(--line)}.sw-c>.row:has(+.fgw){border-bottom:0;padding-bottom:0}.sw:has(.fgw) .hdx{top:29px}.fgw>span{display:block;font-size:12.5px;color:var(--mute)}.fgd{padding:8px 0 0}.fgd button{width:34px;height:34px;font-size:13px}
+.ap0{margin:0;padding:12px 0}.apn{margin:0;padding:10px 0 12px;font-size:13px}
 #ob p.t b{color:var(--ink);font-weight:600}#ob .lf small,#ob .lf input{text-align:center}#ob .obh{margin:-2px 0 10px;text-align:center;font-size:13.5px;color:var(--mute)}
 #ob .obpv{display:flex;flex-direction:column;align-items:center;text-align:center;margin:20px 8px 0;gap:4px}#ob .obpv svg{width:26px;height:26px;margin-bottom:2px}#ob .obpv b{font:italic 500 19px 'TabettoG',Georgia,serif;color:#d9b673}#ob .obpv span{font-size:14px;color:var(--mute);line-height:1.4;max-width:290px}
 #ob .obb{display:block;width:100%;margin:18px 0 0;border:0;border-radius:999px;padding:16px;font:inherit;font-weight:650;color:#fbf4e6;background:linear-gradient(180deg,#8d6646,#5f412b);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 12px 24px -12px rgba(0,0,0,.9);transition:transform .15s}
@@ -955,12 +957,14 @@ function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Se
   if(Z.size)for(let p=perDi([...Z].sort()[0],w);p.a<PT.a;p=perDi(addD(p.b,1),w))if(!Z.has(p.a))rec.push({k,a:p.a,b:p.b,g:p.g,t,s:lab(p)});
   if(!Z.has(PT.a))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
  per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(svOn('ds'))per('ds','Distributore 24/7');if(csL().length)per('cs','Compensi altri servizi');
+ // (casse-v122) giorno dell'ordine di un fornitore (Impostazioni › Fornitori): «Da fare» solo quel giorno, finché non lo togli col cestino o svuoti la lista
+ for(const f of db.fo||[])if((db.fg||{})[f]===dK(T).getDay()&&(db.lox||{})[f]!==T){const n=lsDi(f).length;fare.unshift({k:'lo',f,t:'Ordine '+f+' di oggi',s:n?n+(n===1?' prodotto nella lista':' prodotti nella lista'):'Lista vuota: tocca per segnare cosa manca'})}
  // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
  const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString(LOC(),{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
  // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
  const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuS().includes(dK(g).getDay())&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
  return {rec,fare}}
-function ntPanel(N){const it=(x,c,i)=>x.k==='bk'?sw('nt:bk',it0(x,c,i),1):x.k==='cm'?sw('nt:cm:'+x.a,it0(x,c,i),1):it0(x,c,i),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
+function ntPanel(N){const it=(x,c,i)=>x.k==='lo'?sw('nt:lo:'+encodeURIComponent(x.f),it0(x,c,i),1):x.k==='bk'?sw('nt:bk',it0(x,c,i),1):x.k==='cm'?sw('nt:cm:'+x.a,it0(x,c,i),1):it0(x,c,i),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
  if(!N.rec.length&&!N.fare.length)return '<div class="ntf noprint" id="ntp"><p class="nt0">Tutto a posto: niente da copiare ✓</p></div>';
  return `<div class="ntf noprint" id="ntp">${N.rec.length?'<h3 class="r">Da recuperare</h3>'+N.rec.map((x,i)=>it(x,'r',i)).join(''):''}${N.fare.length?'<h3 class="g">Da fare</h3>'+N.fare.map((x,i)=>it(x,'g',i)).join(''):''}</div>`}
 // Riepilogo: avviso se nel periodo mostrato manca un dato passato (solo settimana, mese, anno)
@@ -973,6 +977,7 @@ function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x
 async function ntVai(x){ntChiudi();
  const vai=(h,i)=>{const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
  const dl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
+ if(x.k==='lo'){if(!(await lascia()))return;const n=lsDi(x.f).length;view='spese';LSO=n?x.f:null;render();if(!n){mnApri(x.f);return}const g=[...document.querySelectorAll('.lsg[data-g]')].find(z=>z.dataset.g===x.f);if(g)setTimeout(()=>scrollTo({top:g.getBoundingClientRect().top+scrollY-90,behavior:RM()?'auto':'smooth'}),60);return}
  if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';impS='bk';render();vai('hbk','bk');return}
  if(x.k==='ot'){if(!(await lascia()))return;of={e:-1,d:x.b<todayK?x.b:todayK,n:'',r:null,v:'',s:0};view='spese';render();vai('ordsec','ov');toast('Nuovo ordine tabacco del '+dl(of.d));return}
  if(x.k==='cm'){if(!(await lascia()))return;cur=x.a;view='chiusura';render();toast('Chiusura di '+dl(x.a));return}
@@ -1232,7 +1237,7 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
  <div class="ph">Tabaccheria – riepilogo ${L}</div>
  ${G1?'':mancaP(s,e)}${H}${G}
- ${cardTab(t)}${cardNetto(t,s,e)}
+ ${cardTab(t)}${cardNetto(t,s,e)}${mode==='mese'||mode==='anno'?cfrAP(t,s,e,p,ps,pe):''}
  <div class="rtab"><h2>Dettaglio</h2>
  <div class="card"><table class="rt"><tr><th>Voce</th>${th}<th>Differenza<small>in %</small></th></tr>${rows}</table></div>
  ${note?`<p class="mute">${note}</p>`:''}
@@ -1431,7 +1436,7 @@ async function lsVia(k,f){if(LSO===f)lsApri(f);if(k==='al'){await lsShare(f);ret
   vh=()=>{if(document.visibilityState==='hidden')via=1;else if(via){fine();lsChiedi(f)}},bh=()=>{bl=1},
   tm=setTimeout(()=>{if(via)return;fine();if(k==='wa'&&!bl)ask({t:'WhatsApp non è installato',m:'Su questo telefono non trovo WhatsApp. Puoi mandare la lista con Messaggi, Mail o «Altro».',ok:'Chiudi',no:false,x:1})},1500);
  document.addEventListener('visibilitychange',vh);addEventListener('blur',bh);lsUrl(u)}
-async function lsChiedi(f){if(lsDi(f).length&&await ask({t:'Hai mandato l\'ordine?',m:'Svuoto la lista di «'+f+'»?',ok:'Svuota',no:'Lascia'})){db.ls=(db.ls||[]).filter(x=>x.f!==f);LSO=null;save();rLs();toast('Lista svuotata')}}
+async function lsChiedi(f){if(lsDi(f).length&&await ask({t:'Hai mandato l\'ordine?',m:'Svuoto la lista di «'+f+'»?',ok:'Svuota',no:'Lascia'})){db.ls=(db.ls||[]).filter(x=>x.f!==f);(db.lox||(db.lox={}))[f]=todayK;LSO=null;save();rLs();ntAgg();toast('Lista svuotata')}}
 const lsTxt=f=>`Da ordinare a ${f} · ${new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}\n\n`+lsDi(f).map(x=>'• '+x.n+(x.t?' ('+x.t+')':'')).join('\n');
 async function lsShare(f){const t=lsTxt(f);let ok=false;
  if(navigator.share){try{await navigator.share({text:t});ok=true}catch(e){if(e.name==='AbortError')return}}
@@ -1440,8 +1445,8 @@ async function lsShare(f){const t=lsTxt(f);let ok=false;
 function foAdd(){const i=$('#fn'),n=(i.value||'').trim();if(!n){campoErr(i,'Scrivi il nome del fornitore');return}
  if((db.fo||[]).some(x=>x.toLowerCase()===n.toLowerCase())){campoErr(i,'Questo fornitore c\'è già');return}
  (db.fo||(db.fo=[])).push(n);if(!save())return;hap();render();toast('Fornitore aggiunto')}
-const vForn=()=>`<p class="mute hint tip" id="t-fo"><span class="tr"><b>Cosa sono</b>Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese.</span><span class="tr"><b>Cambiare o eliminare</b>Tocca un nome per cambiarlo; per eliminarlo tieni premuto il cestino.</span></p>
- <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length;return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div>`,1)}).join('')}
+const vForn=()=>`<p class="mute hint tip" id="t-fo"><span class="tr"><b>Cosa sono</b>Le ditte da cui compri la merce: ognuna ha la sua lista della spesa in Spese.</span><span class="tr"><b>Giorno dell'ordine</b>Quel giorno la campanella te lo ricorda e ti porta alla lista del fornitore. Tocca di nuovo il giorno per toglierlo.</span><span class="tr"><b>Cambiare o eliminare</b>Tocca un nome per cambiarlo; per eliminarlo tieni premuto il cestino.</span></p>
+ <div class="card spc">${(db.fo||[]).map(n=>{const k=lsDi(n).length,g=(db.fg||{})[n];return sw('fo:'+encodeURIComponent(n),`<div class="row"><input class="l" data-fo="${esc(n)}" value="${esc(n)}" maxlength="40"><span class="fcn">${k?k+' da ordinare':''}</span></div><div class="fgw"><span>Giorno dell'ordine</span><div class="ggd fgd" data-fgf="${esc(n)}">${GG.map(([v,l,nm])=>`<button type="button" data-fgd="${v}" aria-label="Ordine il ${nm}" aria-pressed="${g===v}" class="${g===v?'lon':''}">${l}</button>`).join('')}</div></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="fn" placeholder="Nome del nuovo fornitore" maxlength="40" enterkeyhint="done" autocomplete="off"></label><button type="button" class="addr" id="fadd"><i>+</i>Aggiungi fornitore</button></div></div>`;
 // ===== Calcola prezzo (pagina Spese, casse-v72) =====
 // Solo calcolo al volo: non salva nulla, tranne l'ultimo ricarico (db.cpr, se diverso da 100).
@@ -1555,6 +1560,15 @@ function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
  <div class="row"><span>Spese occasionali</span><b>− ${eur(q.so)}</b></div>
  <div class="row gu tot${gn<0?' neg':''}"><span>Guadagno netto</span><b>${eur(gn)}</b></div>${mode==='mese'||mode==='anno'?pareggio(t.gt,q.tot,s,e):''}</div>
  <p class="mute hint tip" id="t-gn"><span class="tr"><b>Guadagno netto</b>Guadagno totale − spese.</span><span class="tr"><b>Spese</b>Senza IVA, perché l'IVA delle fatture la recuperi. Le fisse contano dal mese in cui le hai inserite: intere nel mese, divise per i giorni nella settimana e nel giorno.</span><span class="tr"><b>Merce sugli scaffali</b>Non è ancora contata.</span>${mode==='mese'||mode==='anno'?`<span class="tr"><b>Punto di pareggio</b>Quanto devi guadagnare per pagare le spese del periodo. Le fisse contano intere dal primo del mese, le occasionali solo quelle già scritte. Gli ordini merce non ci sono perché sono già tolti dal guadagno.</span>`:''}</p>`}
+// (casse-v122) mese e anno: incassato, spese e guadagno netto contro lo stesso periodo dell'anno prima (solo in app, non nel PDF)
+function cfrAP(t,s,e,p,ps,pe){const M=mode==='mese',ml=d=>d.toLocaleDateString(LOC(),{month:'short',year:'numeric'}),L=M?ps.toLocaleDateString(LOC(),{month:'long',year:'numeric'}):String(ps.getFullYear());
+ const tip=`<p class="mute hint tip" id="t-ap"><span class="tr"><b>Colori</b>Verde = meglio dell'anno prima, rosso = peggio. Per le spese è il contrario: spendere di più è rosso.</span><span class="tr"><b>Spese fisse</b>Contano dal mese in cui le hai inserite in Tabetto: se un anno fa non c'erano ancora, l'anno prima sembra spendere meno.</span></p>`;
+ const h=`<h2>Rispetto a ${L}${ib('t-ap')}</h2>`;
+ if(!p.n)return `<div class="noprint">${h}<div class="card"><p class="mute ap0">Nessuna chiusura in ${L}: il confronto comparirà quando avrai i dati di un anno fa.</p></div>${tip}</div>`;
+ const q=spese(s,e),qp=spese(ps,pe),A=[['Incassato',incT(t),incT(p)],['Spese',q.tot,qp.tot,1],['Guadagno netto',c2(t.gt-q.tot),c2(p.gt-qp.tot),0,1]];
+ const dv=([l,a,b,inv,st])=>{const v=varp(a,b),c=v==null?' nil':!v?'':(inv?-v:v)>0?' up':' dn';return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${c}">${pct(v)}</span></div><div class="dn2"><div><em>${M?ml(s):s.getFullYear()}</em><b>${eur(a)}</b></div><div><em>${M?ml(ps):ps.getFullYear()}</em><b>${eur(b)}</b></div></div></div>`};
+ const corso=iso(s)<=todayK&&todayK<=iso(e);
+ return `<div class="noprint">${h}<div class="card">${A.map(dv).join('')}${corso?`<p class="mute apn">${M?`Il mese è ancora in corso, mentre ${L} è intero.`:`L'anno è ancora in corso, mentre il ${L} è intero.`}</p>`:''}</div>${tip}</div>`}
 // (casse-v80) punto di pareggio: guadagno totale contro spese del periodo; «in pari dal» = ultimo giorno in cui il guadagno ha superato le spese
 function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:00')?e:new Date(todayK+'T12:00'),pas=iso(e)<todayK,m=c2(sp-g),w=Math.max(0,Math.min(100,g/sp*100));
  let h;if(m<=0){let dal=null,pr=-1/0;for(let d=new Date(s);d<=fin;d.setDate(d.getDate()+1)){const v=tot(s,d).gt;if(v>=sp&&pr<sp)dal=new Date(d);pr=v}
@@ -1565,7 +1579,7 @@ function pareggio(g,sp,s,e){if(sp<=0)return '';const fin=e<new Date(todayK+'T12:
 // elimina una voce (reparto, spesa fissa, spesa occasionale, ordine)
 function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd='';
  if(w==='or'){const n=+x;(db.ord||[]).splice(n,1);if(of.e===n)ofReset();else if(of.e>n)of.e--;save();rOrd();toast('Ordine eliminato');return}
- if(w==='fo'){const n=decodeURIComponent(x),q=lsDi(n).length,sw0=swW(k),via=()=>swGone(sw0,()=>{db.fo=(db.fo||[]).filter(z=>z!==n);db.ls=(db.ls||[]).filter(z=>z.f!==n);save();render();toast('Fornitore eliminato')});
+ if(w==='fo'){const n=decodeURIComponent(x),q=lsDi(n).length,sw0=swW(k),via=()=>swGone(sw0,()=>{db.fo=(db.fo||[]).filter(z=>z!==n);db.ls=(db.ls||[]).filter(z=>z.f!==n);if(db.fg)delete db.fg[n];save();render();toast('Fornitore eliminato')});
   if(!q){via();return}
   ask({t:'Eliminare «'+n+'»?',m:q===1?'Sparisce anche il prodotto della sua lista della spesa.':'Spariscono anche i '+q+' prodotti della sua lista della spesa.',ok:'Elimina',danger:1}).then(y=>{if(y)via();else swClose()});return}
  if(w==='cs'){const L=db.cs||[],o=L.find(z=>z.i===x);if(!o)return;const usa=Object.values(db.days).some(r=>r.cm&&r.cm[x]!=null);
@@ -1573,7 +1587,7 @@ function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd=''
  if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=swW(k);swGone(sw0,()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
  if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=swW(k);
   ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0,()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
- if(w==='nt'){if(x.startsWith('cm:'))db.cmx=[...(db.cmx||[]),x.slice(3)].filter(g=>g>=addD(todayK,-10));else db.bkx=todayK;save();ntAgg();return}
+ if(w==='nt'){if(x.startsWith('lo:'))(db.lox||(db.lox={}))[decodeURIComponent(x.slice(3))]=todayK;else if(x.startsWith('cm:'))db.cmx=[...(db.cmx||[]),x.slice(3)].filter(g=>g>=addD(todayK,-10));else db.bkx=todayK;save();ntAgg();return}
  spL(w).splice(+x,1);save();render();toast('Spesa eliminata')}
 // (casse-v60) true se la spesa fissa conta già in mesi passati (cambiarla cambia anche quei mesi)
 const sfPassati=x=>(x.da||'')<mese1(todayK);
@@ -1581,7 +1595,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 // chiude il riempimento «tieni premuto» rimasto acceso
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
-const VER='casse-v121';
+const VER='casse-v122';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2000,7 +2014,7 @@ A.addEventListener('change',async e=>{const t=e.target;
   x.n=n;save();render();toast('Salvato')}
  else if(t.dataset.fo!==undefined){const o=t.dataset.fo,n=t.value.trim(),F=db.fo||[];
   if(!n||n===o||F.some(x=>x!==o&&x.toLowerCase()===n.toLowerCase())){t.value=o;return}
-  F[F.indexOf(o)]=n;for(const x of db.ls||[])if(x.f===o)x.f=n;save();render();toast('Salvato')}
+  F[F.indexOf(o)]=n;for(const x of db.ls||[])if(x.f===o)x.f=n;for(const k of ['fg','lox'])if(db[k]&&o in db[k]){db[k][n]=db[k][o];delete db[k][o]}save();render();toast('Salvato')}
  else if(t.dataset.n!==undefined){const o=t.dataset.n,n=t.value.trim();
   if(!n||(n!==o&&db.reparti.includes(n))){t.value=o;return}
   if(n!==o&&hasData(n)&&!(await ask({t:`Riattivare «${n}»?`,m:`«${n}» è un reparto eliminato con importi già registrati. Riattivandolo ritrovi il suo storico e gli importi di «${o}» vengono aggiunti ai suoi.`,ok:'Riattiva',no:'Altro nome'}))){t.value=o;return}
@@ -2027,6 +2041,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   if(TR[d.pl]||d.pl==='it')ok();else{const sc=document.createElement('script');sc.src='lingua-'+d.pl+'.js';sc.onload=ok;sc.onerror=()=>toast('Serve internet per scaricare la lingua');document.head.appendChild(sc)}return}
  if(d.tm){db.tm=d.tm;tmSet(d.tm);b.parentNode.querySelectorAll('[data-tm]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save())toast('Salvato');return}
  if((d.gs||d.gf)&&b.closest('.gnc')){db.ge=gnTocca(b.closest('.gnc'),db.ge,d);if(save())toast('Salvato');return}
+ if(d.fgd!==undefined){const f=b.parentNode.dataset.fgf,v=+d.fgd,G=db.fg||(db.fg={});if(G[f]===v)delete G[f];else G[f]=v;b.parentNode.querySelectorAll('[data-fgd]').forEach(x=>{const on=+x.dataset.fgd===G[f];x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save()){toast('Salvato');ntAgg()}return}
  if(d.chiu!==undefined&&b.closest('.ggc')){db.chiu=ggTocca(db.chiu,+d.chiu);ggSet(b.closest('.ggc'),db.chiu);if(save())toast('Salvato');return}
  if(d.tip){const t=document.getElementById(d.tip);if(!t)return;const on=!t.classList.contains('on')||!!t._chiude;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Nascondi suggerimento':'Mostra suggerimento');
   // dentro una scheda: con il suggerimento aperto la linea di separazione passa sotto il suggerimento

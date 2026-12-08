@@ -1,6 +1,14 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
 TR.zh={"Chiusura":"日结",
+"Giorno dell'ordine":"订货日",
+"Quel giorno la campanella te lo ricorda e ti porta alla lista del fornitore. Tocca di nuovo il giorno per toglierlo.":"到了那天，铃铛会提醒你，并带你去这家供应商的清单。再点一次这一天就取消。",
+"1 prodotto nella lista":"清单里有 1 件商品",
+"5 prodotti nella lista":"清单里有 5 件商品",
+"Lista vuota: tocca per segnare cosa manca":"清单是空的：点一下记下缺什么",
+"Verde = meglio dell'anno prima, rosso = peggio. Per le spese è il contrario: spendere di più è rosso.":"绿色 = 比去年好，红色 = 比去年差。费用正好相反：花得更多是红色。",
+"Contano dal mese in cui le hai inserite in Tabetto: se un anno fa non c'erano ancora, l'anno prima sembra spendere meno.":"从你在 Tabetto 里录入的那个月开始计算：如果一年前还没有录入，去年的费用会显得更少。",
+"Colori":"颜色",
 "Riepilogo":"汇总",
 "Spese":"费用",
 "Impostazioni":"设置",
@@ -761,6 +769,12 @@ TR.zh={"Chiusura":"日结",
 "gestionale di bottega":"小店账本"};
 // frasi composte: [modello, traduzione]. $1, $2... sono le parti che cambiano (tradotte a loro volta)
 TR.zhP=[
+[/^Ordine (.+) di oggi$/,'今天向 $1 订货'],
+[/^Ordine il (lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)$/,'$1订货'],
+[/^Rispetto a (.+)$/,(m,x)=>'与'+(/^\d{4}$/.test(x)?x+'年':trS(x))+'对比'],
+[/^Nessuna chiusura in (.+): il confronto comparirà quando avrai i dati di un anno fa\.$/,(m,x)=>(/^\d{4}$/.test(x)?x+'年':trS(x))+'没有日结：有了一年前的数据后才会显示对比。'],
+[/^Il mese è ancora in corso, mentre (.+) è intero\.$/,'这个月还没结束，而 $1 是完整的一个月。'],
+[/^L'anno è ancora in corso, mentre il (\d{4}) è intero\.$/,'今年还没结束，而 $1 年是完整的一年。'],
 [/^(Buonasera|Buongiorno|Buon pomeriggio), (.+)$/,(m,a,n)=>({Buonasera:'晚上好',Buongiorno:'早上好','Buon pomeriggio':'下午好'})[a]+'，'+n],
 [/^Ogni martedì: copia la riga «Aggio Gioco» dall'estratto conto del Lotto \(terminale o portale\)\. È il tuo guadagno sul Lotto\. Se il martedì .+, scrivilo nell'ultimo giorno aperto prima\.$/,'每周二：从 Lotto 对账单（终端或网站）抄下「Aggio Gioco」这一行。这是你在 Lotto 上的利润。如果周二不营业，就记在之前最后一个营业日。'],
 [/^Notifiche: (\d+) da fare$/,'通知：$1 项待办'],
