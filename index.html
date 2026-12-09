@@ -847,8 +847,9 @@ function vChiusura(){
   <div class="row"><button class="tg" id="tg" aria-expanded="${cfOpen}">Contanti in cassa</button><input id="ct" aria-label="Contanti in cassa, fondo compreso" inputmode="decimal" placeholder="0,00" value="${db.days[cur]?fi(c2((r.c||0)+(r.f||0)-ucT(r))):''}"></div>
   <div id="cf" class="cl${cfOpen?' open':''}"${cfOpen?'':' inert'}><div><label class="row sub"><span>Fondo cassa</span><input id="f" inputmode="decimal" placeholder="0,00" value="${fi(r.f!=null?r.f:db.fondo)}"></label>${svOn('uc')||(r.uc||[]).length?`<div id="ucl">${(r.uc||[]).map(ucRow).join('')}</div><button type="button" class="addr uca" id="uca"><i>+</i>Uscita dalla cassa</button>`:''}<div class="row sub" id="cn"></div></div></div>
   <label class="row"><span>POS</span><input id="pos" inputmode="decimal" placeholder="0,00" value="${fi(r.pos)}"></label>
-  <label class="row"><span>Satispay</span><input id="sat" inputmode="decimal" placeholder="0,00" value="${fi(r.sat)}"></label></div>
- <p class="mute hint tip" id="t-ca"><span class="tr"><b>Contanti in cassa</b>Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo e ti mostra i contanti incassati.</span>${svOn('uc')||(r.uc||[]).length?'<span class="tr"><b>Uscita dalla cassa</b>Se hai pagato qualcosa con i soldi della cassa (es. il corriere), scrivilo qui: Tabetto lo rimette nell\'incasso, così i conti tornano. La spesa va scritta anche in Spese.</span>':''}</p>
+  <label class="row"><span>Satispay</span><input id="sat" inputmode="decimal" placeholder="0,00" value="${fi(r.sat)}"></label>
+  <label class="row sub dc last"><span>di cui su scontrino</span><input id="pse" inputmode="decimal" placeholder="0,00" value="${r.pe!=null?fi(r.pe):''}"></label></div>
+ <p class="mute hint tip" id="t-ca"><span class="tr"><b>Contanti in cassa</b>Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo e ti mostra i contanti incassati.</span><span class="tr"><b>di cui su scontrino</b>Ogni sera: copia la riga dei pagamenti elettronici dallo scontrino di chiusura del registratore. È la parte di POS e Satispay pagata su merce con scontrino: il resto (tabacchi, Lotto, Gratta e Vinci, ricariche) Tabetto lo mette nel prospetto POS del PDF per la commercialista.</span>${svOn('uc')||(r.uc||[]).length?'<span class="tr"><b>Uscita dalla cassa</b>Se hai pagato qualcosa con i soldi della cassa (es. il corriere), scrivilo qui: Tabetto lo rimette nell\'incasso, così i conti tornano. La spesa va scritta anche in Spese.</span>':''}</p>
  <h2>Incassi per reparto${ib('t-rep')}</h2><div class="card">${rep}</div>
  <p class="mute hint tip" id="t-rep"><span class="tr"><b>Ogni sera</b>Copia il totale di ogni reparto dallo scontrino di chiusura del registratore.</span><span class="tr"><b>Tabacco</b>Non va qui: il suo guadagno si calcola dagli ordini in Spese.</span></p>
  <h2 id="hb">Brightstar${ib('t-bw')}</h2><div class="card"><div class="row"><span>Saldo terminale della sera</span><span class="sg" role="group" aria-label="Saldo terminale della sera"><button type="button" data-bs="1" class="${bsS>0?'on':''}" aria-pressed="${bsS>0}">Devo io</button><button type="button" data-bs="-1" class="${bsS<0?'on':''}" aria-pressed="${bsS<0}">Mi devono</button></span></div>
@@ -937,7 +938,7 @@ function read(){const g=s=>num(($(s)||{}).value),rep={},cm={};
  // compensi pacchi: come LisPoint (anche 0 conta come scritto)
  if(kuI&&kuI.value.trim()!=='')o.ku=num(kuI.value);if(kpI&&kpI.value.trim()!=='')o.kp=num(kpI.value);
  // distributore: come LisPoint (anche 0 conta come scritto)
- if(dvI&&dvI.value.trim()!=='')o.dsv=num(dvI.value);if(daI&&daI.value.trim()!=='')o.dsa=num(daI.value);if(uc.length)o.uc=uc;if(Object.keys(cm).length)o.cm=cm;return o}
+ if(dvI&&dvI.value.trim()!=='')o.dsv=num(dvI.value);if(daI&&daI.value.trim()!=='')o.dsa=num(daI.value);if(uc.length)o.uc=uc;if(Object.keys(cm).length)o.cm=cm;const peI=$('#pse');if(peI&&peI.value.trim()!=='')o.pe=num(peI.value);return o}
 // ---- Notifiche (campanella, casse-v42): dati settimanali e mensili da copiare ----
 // rec = «Da recuperare»: settimane/mesi PASSATI rimasti vuoti, contati dalla prima settimana/mese in cui il dato è stato usato;
 // fare = «Da fare»: Aggio Gioco Lotto della settimana e Compensi LisPoint del mese in corso (come i vecchi avvisi grigi).
@@ -990,7 +991,7 @@ function chDirty(){if(view!=='chiusura'||!$('#q'))return false;const r=read(),o=
  return o?!stesso(o,r):!!(r.c||r.pos||r.sat||r.bs||r.og||r.ol||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null||csN(r)||Object.keys(r.rep).length)}
 // prima di lasciare la Chiusura con importi non salvati: tendina di conferma (true = si può andare)
 function lascia(){if(!chDirty())return Promise.resolve(true);return ask({t:'Uscire senza salvare?',m:'Nella chiusura ci sono importi che non hai ancora salvato. Se esci, li perdi.',ok:'Esci',no:'Resta',danger:1})}
-const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa||0,o.bs||0,o.eg==null?null:o.eg,o.ao==null?null:o.ao,o.og||0,o.ol||0,o.lp==null?null:o.lp,o.lh==null?null:o.lh,o.ku==null?null:o.ku,o.kp==null?null:o.kp,o.dsv==null?null:o.dsv,o.dsa==null?null:o.dsa,o.uc||[],o.cm||{},Object.entries(o.rep||{}).sort()]);return k(a)===k(b)};
+const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa||0,o.bs||0,o.eg==null?null:o.eg,o.ao==null?null:o.ao,o.og||0,o.ol||0,o.lp==null?null:o.lp,o.lh==null?null:o.lh,o.ku==null?null:o.ku,o.kp==null?null:o.kp,o.dsv==null?null:o.dsv,o.dsa==null?null:o.dsa,o.uc||[],o.cm||{},o.pe==null?null:o.pe,Object.entries(o.rep||{}).sort()]);return k(a)===k(b)};
 function calc(){const q=$('#q');if(!q)return;
  const r=read(),tr=Object.values(r.rep).reduce((a,b)=>a+b,0),el=r.pos+r.sat,inc=r.c+el,d=Math.round((inc-tr)*100)/100;
  // stato: e = nessun importo inserito, ok = importi inseriti, ko = reparti oltre l'incassato (errore da controllare).
@@ -1014,7 +1015,7 @@ function srRiga(inc){const el=$('#sr');if(!el)return;el.hidden=!(inc>0);if(el.hi
  el.innerHTML=`<div class="srt"><span>Stasera</span><b>${eur(inc)}</b></div>${M?`<div class="srm">${v==null?'':`<span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span> `}sulla media ${M.n>1?g[0]+' '+M.n+' '+g[1]:g[2]+' '+g[3]} · ${eur(M.m)}</div>`:''}`}
 // (casse-v86) campi di ogni sera rimasti vuoti (solo per una chiusura nuova): Contanti, POS, Satispay, reparti, saldo Brightstar
 function vuoti(){if(db.days[cur])return [];const l=[['#ct','Contanti in cassa'],['#pos','POS'],['#sat','Satispay']].map(([q,n])=>[$(q),n]);
- db.reparti.forEach(n=>l.push([document.querySelector(`[data-r="${CSS.escape(n)}"]`),n]));l.push([$('#bs'),'Saldo Brightstar']);
+ db.reparti.forEach(n=>l.push([document.querySelector(`[data-r="${CSS.escape(n)}"]`),n]));l.push([$('#bs'),'Saldo Brightstar']);if(g0('#pos')||g0('#sat'))l.push([$('#pse'),'di cui su scontrino']);
  return l.filter(([i])=>i&&i.value.trim()==='')}
 function rng(m,a){const s=new Date(a.getFullYear(),a.getMonth(),a.getDate()),e=new Date(s);
  if(m==='giorno'){}
@@ -1036,11 +1037,11 @@ const lab=(m,s,e)=>m==='giorno'?s.toLocaleDateString(LOC(),{weekday:'short',day:
 // gt = guadagno totale (tabacco + accessori + Brightstar + LisPoint + pacchi + altri servizi). Calcolati giorno per giorno al centesimo.
 // riquadro pacchi: se un servizio è acceso o nel periodo ci sono cifre
 const pkOn=t=>svOn('ups')||svOn('pp')||!!(t.ku||t.kp);
-function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:0,ag:0,av:0,avn:0,aa:0,aan:0,ga:0,bs:0,al:0,og:0,ol:0,gv:0,gg:0,gl:0,gb:0,lp:0,lh:0,gp:0,ku:0,kp:0,gk:0,ds:0,dsa:0,gx:0,gt:0,xr:{},cs:{},gs:0},ak=accK();
+function tot(s,e){const a=iso(s),b=iso(e),t={n:0,c:0,pos:0,sat:0,rep:{},ot:0,ov:0,ag:0,av:0,avn:0,aa:0,aan:0,ga:0,bs:0,al:0,og:0,ol:0,gv:0,gg:0,gl:0,gb:0,lp:0,lh:0,gp:0,ku:0,kp:0,gk:0,ds:0,dsa:0,gx:0,gt:0,xr:{},cs:{},gs:0,pe:0,pm:0},ak=accK();
  for(const d in db.days){if(d<a||d>b)continue;const r=db.days[d],rp=r.rep||{};
   // un giorno con solo ordini, acquisti o estratti conto non conta come chiusura
   if(!((r.ot||r.aa||r.om||r.acq||r.og||r.ol||r.eg!=null||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.dsv!=null||r.dsa!=null||csN(r))&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!Object.keys(rp).length))t.n++;
-  t.c+=r.c||0;t.pos+=r.pos||0;t.sat+=r.sat||0;t.ot=c2(t.ot+(r.ot||0));t.ov=c2(t.ov+vendita(r.ot));t.ag=c2(t.ag+guadagno(r.ot));
+  t.c+=r.c||0;t.pos+=r.pos||0;t.sat+=r.sat||0;t.pe=c2(t.pe+(r.pe||0));if(r.pe==null&&(r.pos||r.sat))t.pm++;t.ot=c2(t.ot+(r.ot||0));t.ov=c2(t.ov+vendita(r.ot));t.ag=c2(t.ag+guadagno(r.ot));
   t.av=c2(t.av+(rp[ak]||0)+(r.dsa||0));t.avn=c2(t.avn+senzaIva(rp[ak])+senzaIva(r.dsa));t.aa=c2(t.aa+(r.aa||0));t.aan=c2(t.aan+senzaIva(r.aa));
   t.ga=c2(t.avn-t.aan);t.bs=c2(t.bs+(r.bs||0));t.al=c2(t.al+(r.ao!=null?c2(r.ao):aggioLotto(r.eg)));
   // Lotteria Italia: parte dell'ordine pagata per i suoi biglietti, aggio 10% come il tabacco (÷ 0,9); il resto dell'ordine è Gratta e Vinci (÷ 0,92)
@@ -1237,7 +1238,7 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
  <div class="ph">Tabaccheria – riepilogo ${L}</div>
  ${G1?'':mancaP(s,e)}${H}${G}
- ${cardTab(t)}${cardNetto(t,s,e)}${mode==='mese'||mode==='anno'?cfrAP(t,s,e,p,ps,pe):''}
+ ${cardTab(t)}${cardNetto(t,s,e)}${mode==='mese'||mode==='anno'?cfrAP(t,s,e,p,ps,pe)+cardPos(t):''}
  <div class="rtab"><h2>Dettaglio</h2>
  <div class="card"><table class="rt"><tr><th>Voce</th>${th}<th>Differenza<small>in %</small></th></tr>${rows}</table></div>
  ${note?`<p class="mute">${note}</p>`:''}
@@ -1263,6 +1264,7 @@ function repSez(y){
  add('Incassi per reparto',['Mese',...names,'Totale reparti'],r=>[...names.map(k=>r.rep[k]),sumRep(r)],r=>r.n,[...names.map(k=>t.rep[k]),sumRep(t)],names.length+1);
  add('Incassi per pagamento',['Mese','Contanti','POS','Satispay','Totale incassato','Chiusure'],r=>[r.c,r.pos,r.sat,inc(r),r.n],r=>r.n,[t.c,t.pos,t.sat,inc(t),t.n],4);
  S[1].r.forEach((x,i)=>{x[4]=m[i].n});S[1].n=5;
+ const pp=r=>[c2(r.pos+r.sat),r.pm?null:r.pe,peD(r),r.ov,r.gv,r.bs];
  add('Tabacco e Monopolio',['Mese','Ordini pagati','Valore di vendita','Guadagno'],r=>[r.ot,r.ov,r.ag],r=>r.n||r.ot,[t.ot,t.ov,t.ag],3);
  add(accK()+' e guadagno totale',['Mese','Venduti senza IVA','Acquisti senza IVA','Guadagno '+accK(),'Guadagno totale'],r=>[r.avn,r.aan,r.ga,r.gt],r=>r.n||r.ot||r.aa||r.al||r.og||r.lp||r.lh||r.ku||r.kp||r.ds||r.dsa||r.gs,[t.avn,t.aan,t.ga,t.gt],4);
  const xs=repX(t);if(xs.length)add('Guadagno degli altri reparti',['Mese',...xs.map(n=>'Guadagno '+n+' ('+tipoL(n)+')')],r=>xs.map(n=>(r.xr[n]||{}).g||0),()=>1,xs.map(n=>(t.xr[n]||{}).g||0),-1);
@@ -1273,6 +1275,7 @@ function repSez(y){
  if(dsOn(t))add('Distributore 24/7',['Mese','Totale venduto','di cui accessori'],r=>[r.ds,r.dsa],r=>r.n||r.ds||r.dsa,[t.ds,t.dsa],-1);
  const sm=MESI.map((_,i)=>spese(new Date(y,i,1),new Date(y,i+1,0))),st=spese(new Date(y,0,1),new Date(y,11,31));
  add('Spese e guadagno netto',['Mese','Guadagno totale','Spese fisse senza IVA','Spese occasionali senza IVA','IVA delle spese','Guadagno netto'],(r,i)=>{const q=sm[i];return[r.gt,q.sf,q.so,q.iv,c2(r.gt-q.tot)]},(r,i)=>r.n||r.gt||sm[i].tot,[t.gt,st.sf,st.so,st.iv,c2(t.gt-st.tot)],5);
+ if(t.pos||t.sat)S.push({t:'Prospetto POS',h:['Mese','POS + Satispay','di cui su scontrino','di cui senza scontrino','Tabacchi venduti','Gratta e Vinci venduti','Saldo Lotto (devo io)'],r:m.map(r=>r.n||r.ot||r.og?pp(r):pp(r).map(()=>null)),T:pp(t),k:3});
  return{S,t,m}}
 let repM=-1;
 function rpList(S,P){const nome=P<0?'':' · '+MESI[P].toLowerCase();
@@ -1285,10 +1288,10 @@ let rpC={},rpP=0;const repSezC=y=>rpC[y]||(rpC[y]=repSez(y));
 function rpPrepara(){clearTimeout(rpP);if(PGNO())return;rpP=setTimeout(()=>{if(view!=='report')return;repSezC(repY-1);setTimeout(()=>{if(view==='report')repSezC(repY+1)},120)},900)}
 function rpTab(y,S){const z=x=>grp(x),oggi=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
  const tab=x=>`<h2>${esc(x.t)} (€)</h2>
- <div class="card tw"><table><tr>${x.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.r.map((r,i)=>`<tr><td>${MESI[i]}</td>${r.map((v,j)=>v==null?'<td class="z">—</td>':`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr>`).join('')}<tr class="s"><td>Totale ${y}</td>${x.T.map((v,j)=>`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr></table></div>`;
+ <div class="card tw"><table><tr>${x.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.r.map((r,i)=>`<tr><td>${MESI[i]}</td>${r.map((v,j)=>v==null?'<td class="z">—</td>':`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr>`).join('')}<tr class="s"><td>Totale ${y}</td>${x.T.map((v,j)=>v==null?'<td class="z">—</td>':`<td>${x.n===j+1?v:z(v)}</td>`).join('')}</tr></table></div>`;
  return `<div class="rtab"><div class="ph">Tabaccheria – report annuale ${y}<small>Totali mensili degli incassi. Importi in euro. Generato il ${oggi}.</small></div>
  ${S.map(tab).join('\n ')}
- <p class="mute">Contanti al netto del fondo cassa. «—» = nessuna chiusura registrata nel mese. Tabacco e Monopolio: valore di vendita = ordini ÷ 0,9, guadagno = valore − ordini. ${esc(accK())}: senza IVA = importo ÷ 1,22; Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia (parte dell'ordine): ÷ 0,9, guadagno 10%. LisPoint: compensi dagli estratti conto.${pkOn(t)?' Compensi pacchi (UPS, ProntoPacco): cifre IVA compresa, guadagno = cifra ÷ 1,22.':''} ${csT(t).length?' Altri servizi: compensi dagli estratti conto (quelli con IVA ÷ 1,22).':''} Guadagno totale = tabacco + ${esc(accK())} + Brightstar + LisPoint${pkOn(t)?' + compensi pacchi':''}${csT(t).length?' + altri servizi':''}.</p></div>`}
+ <p class="mute">Contanti al netto del fondo cassa. «—» = nessuna chiusura registrata nel mese. Tabacco e Monopolio: valore di vendita = ordini ÷ 0,9, guadagno = valore − ordini. ${esc(accK())}: senza IVA = importo ÷ 1,22; Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia (parte dell'ordine): ÷ 0,9, guadagno 10%. LisPoint: compensi dagli estratti conto.${t.pos||t.sat?' Prospetto POS: «di cui su scontrino» = pagamenti elettronici dello scontrino di chiusura del registratore; senza scontrino = POS + Satispay − su scontrino (tabacchi, Lotto, Gratta e Vinci, ricariche telefoniche); saldo Lotto = somma dei saldi serali del terminale (giocate meno vincite pagate); «—» nel prospetto = manca la cifra su scontrino in qualche chiusura.':''}${pkOn(t)?' Compensi pacchi (UPS, ProntoPacco): cifre IVA compresa, guadagno = cifra ÷ 1,22.':''} ${csT(t).length?' Altri servizi: compensi dagli estratti conto (quelli con IVA ÷ 1,22).':''} Guadagno totale = tabacco + ${esc(accK())} + Brightstar + LisPoint${pkOn(t)?' + compensi pacchi':''}${csT(t).length?' + altri servizi':''}.</p></div>`}
 function rpBody(){
  const y=repY;rpC={};const R=repSezC(y),{S,t}=R;rpPrepara();
  return `<p class="mute" id="rpn"${t.n?' hidden':''}>Nessuna chiusura registrata nel ${y}.</p>
@@ -1555,6 +1558,20 @@ function vSpese(){if(!svOn('ps'))spP=false;const P=spP,sf=spL('sf'),so=spL('so')
  ${vOrdini()}
  ${vCalc()}`}
 // riquadro del Riepilogo: guadagno totale − spese = guadagno netto
+// (casse-v125) prospetto POS per la commercialista: POS + Satispay, parte su scontrino (dallo scontrino di chiusura) e parte senza scontrino,
+// accanto alle vendite senza scontrino che Tabetto conosce. Se in una chiusura con POS o Satispay manca la cifra: «—», mai una stima.
+const peD=t=>t.pm?null:c2(t.pos+t.sat-t.pe);
+function cardPos(t){const el=c2(t.pos+t.sat),q=v=>v==null?'—':eur(v);if(!el)return'';
+ return `<h2>Prospetto POS${ib('t-pp')}</h2><div class="card">
+ <div class="row"><span>POS + Satispay</span><b>${eur(el)}</b></div>
+ <div class="row sub"><span>di cui su scontrino</span><b>${q(t.pm?null:t.pe)}</b></div>
+ <div class="row sub"><span>di cui senza scontrino</span><b>${q(peD(t))}</b></div></div>
+ <p class="mute">Per confronto, vendite senza scontrino:</p><div class="card">
+ <div class="row"><span>Tabacchi venduti</span><b>${eur(t.ov)}</b></div>
+ <div class="row"><span>Gratta e Vinci venduti</span><b>${eur(t.gv)}</b></div>
+ <div class="row"><span>Saldo Lotto (${t.bs<0?'mi devono':'devo io'})</span><b>${eur(Math.abs(t.bs))}</b></div></div>
+ ${t.pm?`<p class="mute">Manca «di cui su scontrino» in ${t.pm} ${t.pm===1?'chiusura':'chiusure'} con POS o Satispay: completal${t.pm===1?'a':'e'} per avere il prospetto.</p>`:''}
+ <p class="mute hint tip" id="t-pp"><span class="tr"><b>A cosa serve</b>Dal 2026 il POS è collegato al registratore: l'Agenzia delle Entrate vede il totale del POS e la parte pagata sugli scontrini. La differenza va spiegata con le vendite senza scontrino.</span><span class="tr"><b>Senza scontrino</b>POS + Satispay − la parte su scontrino. Ci stanno dentro tabacchi, Lotto, Gratta e Vinci e ricariche pagati con carta.</span><span class="tr"><b>Da dove vengono</b>«di cui su scontrino» lo copi ogni sera dallo scontrino di chiusura. Tabacchi e Gratta e Vinci venduti vengono dagli ordini, il saldo Lotto dalle sere.</span></p>`}
 function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
  return `<h2>Spese e guadagno netto${ib('t-gn')}</h2><div class="card">
  <div class="row"><span>Guadagno totale</span><b>${eur(t.gt)}</b></div>
@@ -1598,7 +1615,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v124';
+const VER='casse-v125';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2092,6 +2109,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   // una chiusura con soli dati di fine periodo (es. giorno giusto in ferie) non chiede i campi della sera
   const vz=Object.keys(PER).some(k=>haDato(r,k))&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!g0('#ct')&&!Object.keys(r.rep).length?[]:vuoti();if(vz.length&&!(await ask({t:vz.length===1?'Manca un campo':`Mancano ${vz.length} campi`,m:`Non hai scritto: ${vz.map(x=>x[1]).join(', ')}.\nSe stasera era zero, scrivi 0.`,ok:'Salva lo stesso',no:'Scrivili'}))){const i=vz[0][0];i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return}
   if((r.ol||0)>(r.og||0)&&!(await ask({t:'Controlla Lotteria Italia',m:`«di cui Lotteria Italia» (${eur(r.ol)}) è più grande dell'Ordine Gratta e Vinci (${eur(r.og||0)}): l'ordine deve essere il totale, lotteria compresa.`,ok:'Salva comunque',no:'Correggi'})))return;
+  if((r.pe||0)>c2(r.pos+r.sat)&&!(await ask({t:'Controlla «di cui su scontrino»',m:`«di cui su scontrino» (${eur(r.pe)}) è più grande di POS + Satispay (${eur(c2(r.pos+r.sat))}): è una parte dei pagamenti elettronici.`,ok:'Salva comunque',no:'Correggi'})))return;
   if((r.dsa||0)>(r.dsv||0)&&!(await ask({t:'Controlla il distributore',m:`«di cui accessori» (${eur(r.dsa)}) è più grande del venduto dal distributore (${eur(r.dsv||0)}): gli accessori sono una parte del venduto.`,ok:'Salva comunque',no:'Correggi'})))return;
   if(r.c<0&&!(await ask({t:'Controlla il fondo cassa',m:`Il fondo cassa è più grande dei contanti in cassa: i contanti incassati risultano ${eur(r.c)}.`,ok:'Salva comunque',no:'Correggi'})))return;
   const old=db.days[cur];
