@@ -813,6 +813,8 @@ TR.zhP=[
 [/^Rispetto a (.+)$/,(m,x)=>'与'+(/^\d{4}$/.test(x)?x+'年':trS(x))+'对比'],
 [/^Nessuna chiusura in (.+): il confronto comparirà quando avrai i dati di un anno fa\.$/,(m,x)=>(/^\d{4}$/.test(x)?x+'年':trS(x))+'没有日结：有了一年前的数据后才会显示对比。'],
 [/^Il mese è ancora in corso, mentre (.+) è intero\.$/,'这个月还没结束，而 $1 是完整的一个月。'],
+[/^Stessi giorni: (.+) contro (.+), perché (il mese|l'anno) è ancora in corso\.$/,(m,a,b,p)=>'相同的日期：'+a+' 对比 '+b+'，因为'+(p==='il mese'?'本月':'今年')+'还没有结束。'],
+[/^rispetto a (.+)$/,'相比 $1'],
 [/^L'anno è ancora in corso, mentre il (\d{4}) è intero\.$/,'今年还没结束，而 $1 年是完整的一年。'],
 [/^(Buonasera|Buongiorno|Buon pomeriggio), (.+)$/,(m,a,n)=>({Buonasera:'晚上好',Buongiorno:'早上好','Buon pomeriggio':'下午好'})[a]+'，'+n],
 [/^Ogni martedì: copia la riga «Aggio Gioco» dall'estratto conto del Lotto \(terminale o portale\)\. È il tuo guadagno sul Lotto\. Se il martedì .+, scrivilo nell'ultimo giorno aperto prima\.$/,'每周二：从 Lotto 对账单（终端或网站）抄下「Aggio Gioco」这一行。这是你在 Lotto 上的利润。如果周二不营业，就记在之前最后一个营业日。'],
