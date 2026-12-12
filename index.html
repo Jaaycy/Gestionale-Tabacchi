@@ -90,7 +90,7 @@ h2{margin:24px 6px 8px}
 .btn:active,.seg button:active,.ps button:active,nav button:active,.ln:active{transform:scale(.96)}
 .btn:active{filter:brightness(1.1)}
 .ghost{background:rgba(225,212,187,.07);box-shadow:0 0 0 1px rgba(255,248,232,.16) inset,0 1.5px 0 rgba(255,255,255,.28) inset;color:var(--ink);border:0}#del{color:var(--ko)}
-.acts{display:flex;gap:10px;margin-top:20px}.ps{margin:4px 0 14px}.ps .sg-ind{width:calc((100% - 12px) / 2)}.sr{margin-top:20px;padding:14px 16px}.srt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.srt span{color:var(--mute)}.srt b{font-size:22px}.srm{margin-top:6px;font-size:14px;color:var(--mute)}.sr+.acts{margin-top:12px}.acts .btn{margin:0;padding:15px 18px}.acts #save{flex:1}
+.acts{display:flex;gap:10px;margin-top:20px}.ps{margin:4px 0 14px}.cfp{margin:2px 0 10px}.ps .sg-ind{width:calc((100% - 12px) / 2)}.sr{margin-top:20px;padding:14px 16px}.srt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.srt span{color:var(--mute)}.srt b{font-size:22px}.srm{margin-top:6px;font-size:14px;color:var(--mute)}.sr+.acts{margin-top:12px}.acts .btn{margin:0;padding:15px 18px}.acts #save{flex:1}
 .x{font:inherit;border:0;background:none;color:var(--ko);padding:4px}
 .mute{color:var(--mute);font-size:15px;margin:8px 0}
 .seg,.ps{position:relative;display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,248,232,.07),0 0 0 1px rgba(225,212,187,.10),0 1px 0 rgba(255,248,232,.06);border:0;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -1307,28 +1307,39 @@ function rpBody(){
  ${rpTab(y,S)}
  <p class="mute noprint">«—» = nessuna chiusura registrata. Tocca un mese per vedere solo quel mese. Il PDF contiene le tabelle complete, mese per mese, per la commercialista.</p>`}
 // (casse-v67) «Dettaglio e confronto»: le voci del Dettaglio del Riepilogo, una per riquadro, con l'anno prima e la differenza
+// (casse-v128) pillole «Settimana/Mese prima | Anno prima» (non in vista Anno); la scelta resta in db.cfp. Periodo in corso: stessi giorni del periodo di confronto (1–12 dic contro 1–12 nov o 1–12 dic dell'anno prima)
+function cfpRange(){const G1=mode==='giorno',pp=db.cfp&&mode!=='anno',[s,e]=rng(mode,anchor);
+ const pa=pp?(mode==='mese'?new Date(anchor.getFullYear(),anchor.getMonth()-1,1):new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-7))
+  :mode==='settimana'||G1?new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-364):new Date(anchor.getFullYear()-1,anchor.getMonth(),1);
+ let[ps,pe]=rng(mode,pa),cut=0;const oD=new Date(todayK+'T00:00');
+ if(!G1&&s<=oD&&oD<e){const q=new Date(ps);q.setDate(q.getDate()+Math.round((oD-s)/864e5));if(q<pe){pe=q;cut=1}}
+ return{s,e,ps,pe,pp,cut}}
 function vDettaglio(){
- const G1=mode==='giorno',[s,e]=rng(mode,anchor),t=tot(s,e),L=lab(mode,s,e);
- const pa=mode==='settimana'||G1?new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()-364):new Date(anchor.getFullYear()-1,anchor.getMonth(),1);
- const[ps,pe]=rng(mode,pa),p=tot(ps,pe),names=[...new Set([...db.reparti,...Object.keys(t.rep),...Object.keys(p.rep)])];
- const dl=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
+ const G1=mode==='giorno',{s,e,ps,pe,pp,cut}=cfpRange(),t=tot(s,e),L=lab(mode,s,e);
+ const p=tot(ps,pe),names=[...new Set([...db.reparti,...Object.keys(t.rep),...Object.keys(p.rep)])];
+ const dl=d=>d.toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}),dw=d=>d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
  const qa=G1?'Questo giorno':mode==='settimana'?'Questa settimana':mode==='mese'?'Questo mese':String(s.getFullYear()),
-  qb=mode==='anno'?String(ps.getFullYear()):'Anno prima';
- const cf=G1||mode==='settimana'?`Confronto con ${G1?dl(ps):dl(ps)+' – '+dl(pe)}: stesso giorno della settimana, 52 settimane prima.`:`Confronto con ${mode==='mese'?ps.toLocaleDateString(LOC(),{month:'long',year:'numeric'}):ps.getFullYear()}.`;
+  qb=mode==='anno'?String(ps.getFullYear()):!pp?'Anno prima':mode==='mese'?MESI[ps.getMonth()]:'Settimana prima',
+  qc=pp?(mode==='mese'?'mese prima':'settimana prima'):'anno prima';
+ const ml=d=>d.toLocaleDateString(LOC(),{month:'long',year:'numeric'}),dr=(a,b)=>LANG==='it'&&a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?`${a.getDate()}–${b.getDate()} ${ml(b)}`:dl(a)+' – '+dl(b),
+  inc=cut?`: stessi giorni, perché ${mode==='mese'?'il mese':mode==='anno'?"l'anno":'la settimana'} è ancora in corso`:'';
+ const cf=G1?`Confronto con ${dw(ps)}: stesso giorno della settimana, ${pp?'7 giorni':'52 settimane'} prima.`
+  :`Confronto con ${cut||mode==='settimana'?dr(ps,pe):mode==='mese'?ml(ps):ps.getFullYear()}${inc||(mode==='settimana'&&!pp?': stesso giorno della settimana, 52 settimane prima':'')}.`;
+ const cp=mode==='anno'?'':`<div class="ps cfp noprint" role="group" aria-label="Confronta con"><i class="sg-ind" aria-hidden="true" style="transform:${segT(pp?0:1)}"></i><button type="button" data-cp="1" class="${pp?'on':''}" aria-pressed="${pp}">${mode==='mese'?'Mese prima':'Settimana prima'}</button><button type="button" data-cp="0" class="${pp?'':'on'}" aria-pressed="${!pp}">Anno prima</button></div>`;
  const md=(x,n)=>G1?'':`<small>media ${media(x,n)==null?'—':eur(media(x,n))}</small>`;
  const dv=(l,a,b,st)=>{const v=t.n?varp(a,b):null;return `<div class="dv${st?' t':''}"><div class="dn1"><span>${l}</span><span class="chip${v==null?' nil':v>0?' up':v<0?' dn':''}">${pct(v)}</span></div>
  <div class="dn2"><div><em>${qa}</em><b>${eur(a)}</b>${md(a,t.n)}</div><div><em>${qb}</em><b>${eur(b)}</b>${md(b,p.n)}</div></div></div>`};
  return `<h1>Dettaglio e confronto</h1>
  <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
- <p class="mute dcf">${cf}${G1?'':` ${t.n} ${t.n===1?'chiusura':'chiusure'} (anno prima: ${p.n}).`}</p>
+ ${cp}<p class="mute dcf">${cf}${G1?'':` ${t.n} ${t.n===1?'chiusura':'chiusure'} (${qc}: ${p.n}).`}</p>
  <h2>Incassi per reparto</h2>
  <div class="card">${names.map(n=>dv(esc(n),t.rep[n],p.rep[n])).join('')}${dv('Totale reparti',sumRep(t),sumRep(p),1)}${dv('di cui saldo Brightstar',t.bs,p.bs)}</div>
  <h2>Incassi per pagamento</h2>
  <div class="card">${dv('Contanti',t.c,p.c)}${dv('POS',t.pos,p.pos)}${dv('Satispay',t.sat,p.sat)}${t.ds||p.ds?dv('Distributore 24/7',t.ds,p.ds):''}${dv('Totale incassato',incT(t),incT(p),1)}</div>
  <h2>Tabacco</h2>
  <div class="card">${dv('Ordini tabacco',t.ot,p.ot)}</div>
- <p class="mute">${G1?'':'«media» = importo diviso per le chiusure registrate. '}La percentuale dice di quanto è cambiato rispetto all'anno prima; manca quando non si può calcolare (nessuna chiusura o anno prima a zero).</p>`}
+ <p class="mute">${G1?'':'«media» = importo diviso per le chiusure registrate. '}La percentuale dice di quanto è cambiato rispetto ${pp?(mode==='mese'?'al mese prima':'alla settimana prima'):"all'anno prima"}; manca quando non si può calcolare (nessuna chiusura o confronto a zero).</p>`}
 function vReport(){
  return `<h1>Report annuale</h1>
  <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
@@ -1629,7 +1640,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v127';
+const VER='casse-v128';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1763,7 +1774,7 @@ let rollDir=1;const rolls=new Set();
 function rollFine(){rolls.forEach(f=>f());rolls.clear()}
 const rBlk=(e,M)=>{while(e&&e!==M){if(e.nodeType===1){const d=getComputedStyle(e).display;if(d!=='contents'&&!d.startsWith('table'))return e}e=e.parentNode}return M};
 // i pulsanti Giorno/Settimana/Mese/Anno (con la loro goccia) restano quelli vivi: non cambiano con le frecce
-const rFix=(a,b)=>a.nodeType===1&&b.nodeType===1&&a.nodeName===b.nodeName&&a.classList.contains('seg');
+const rFix=(a,b)=>a.nodeType===1&&b.nodeType===1&&a.nodeName===b.nodeName&&(a.classList.contains('seg')||a.classList.contains('cfp')&&a.textContent===b.textContent);
 function rDiff(a,b,out){if(rFix(a,b))return;
  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){out.push(a.nodeType===1?a:a.parentNode);return}
  if(a.nodeType===3){if(a.nodeValue!==b.nodeValue&&/\S/.test(a.nodeValue+b.nodeValue))out.push(a.parentNode);return}
@@ -1976,6 +1987,8 @@ function navInd(i){if(i<0)return;IND.dataset.e=i;const g=nvGeo();nvGo(g.c0+i*g.s
 // mentre il dito scorre la goccia lo segue, con un piccolo scatto su ogni voce (come il dente di un ingranaggio che entra in sede)
 const detent=(p,st)=>{const t=p/st,n=Math.floor(t),f=t-n;return (n+f-.82*Math.sin(2*Math.PI*f)/(2*Math.PI))*st};
 function navFollow(x){const r=NV.getBoundingClientRect(),g=nvGeo();nvGo(g.c0+detent(Math.max(0,Math.min(3*g.st,x-r.left-g.c0)),g.st))}
+function cfVai(P){const g=$('.cfp .sg-ind');document.querySelectorAll('.cfp button').forEach(b=>{const on=(b.dataset.cp==='1')===P;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});if(g)g.style.transform=segT(P?0:1);
+ if(!!db.cfp===P)return;db.cfp=P?1:0;save();const M=$('#app');rollDir=P?-1:1;if(PGNO()){M.innerHTML=vDettaglio();return}rollFine();const T=document.createElement('main');T.innerHTML=vDettaglio();rollKids(M,T)}
 function psVai(P){const g0=$('.ps .sg-ind');if(P===spP){if(g0)g0.style.transform=segT(+P);return}const from=g0?g0.style.transform:segT(+!P);spP=P;spEd='';render();const g=$('.ps .sg-ind');if(g&&!RM()){g.style.transition='none';g.style.transform=from;g.offsetWidth;g.style.transition='';g.style.transform=segT(+P)}} // render() ha già calcolato la posizione nuova: senza transition:none il punto di partenza non si vede
 function tick(b){if(!b||RM())return;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');setTimeout(()=>b.classList.remove('tick'),240)}
 addEventListener('resize',()=>{nvWH=null;const i=navIdx(view);if(i<0)return;const g=nvGeo();if(nvRaf){cancelAnimationFrame(nvRaf);nvRaf=0;nvLast=0}nvX=nvT=g.c0+i*g.st;nvV=0;nvHh=NVH;nvHv=0;nvDraw(nvX,NVA,NVH)});
@@ -2004,10 +2017,10 @@ $('#app').addEventListener('pointermove',e=>{if(!sgD||e.pointerId!==sgD.id)retur
  const g=sgD.sg.querySelector('.sg-ind'),r=sgD.sg.getBoundingClientRect(),n=sgD.sg.querySelectorAll('button').length,w=(r.width-8-4*(n-1))/n;if(g)g.style.transform=`translateX(${detent(Math.max(0,Math.min((n-1)*(w+4),e.clientX-r.left-4-w/2)),w+4)}px)`;
  const i=sgAt(sgD.sg,e.clientX);if(i!==sgD.i||sgD.first===undefined){sgD.first=1;const bs=sgD.sg.querySelectorAll('button');if(i!==sgD.i){hap();tick(bs[i])}sgD.i=i;bs.forEach((b,k)=>b.classList.toggle('on',k===i))}});
 // (casse-v61) se cambia periodo la pillola non si sposta qui: render() rimette la barra vecchia nella pagina (e spostarla nel DOM ferma l'animazione), poi segInd() la fa scivolare
-function segVai(sg,i){if(sg.classList.contains('ps')){psVai(i===1);return}sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));if(MODI[i]!==mode){mode=MODI[i];render();return}const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);segPrev=i}
+function segVai(sg,i){if(sg.classList.contains('cfp')){cfVai(i===0);return}if(sg.classList.contains('ps')){psVai(i===1);return}sg.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));if(MODI[i]!==mode){mode=MODI[i];render();return}const g=sg.querySelector('.sg-ind');if(g)g.style.transform=segT(i);segPrev=i}
 $('#app').addEventListener('pointerup',e=>{if(!sgD||e.pointerId!==sgD.id)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');
  if(d.moved){sgSkip=true;setTimeout(()=>sgSkip=false,400);segVai(d.sg,d.i)}});
-$('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,d.sg.classList.contains('ps')?+spP:MODI.indexOf(mode))});
+$('#app').addEventListener('pointercancel',()=>{if(!sgD)return;const d=sgD;sgD=null;d.sg.classList.remove('drag');segVai(d.sg,d.sg.classList.contains('cfp')?(db.cfp?0:1):d.sg.classList.contains('ps')?+spP:MODI.indexOf(mode))});
 // (casse-v104) tieni premuto 1 s: poi elimina al dito alzato (Safari vibra solo dentro il «touchend»), riserva dopo 350 ms
 let hdD=null;
 const hdStop=()=>{if(!hdD)return;clearTimeout(hdD.t);hdD.el.classList.remove('on');hdD=null};
@@ -2117,6 +2130,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
   if(l){l.scrollIntoView({block:'center'});l.querySelector('input.l').focus({preventScroll:true})}return}
  if(d.bs){bsS=+d.bs;document.querySelectorAll('[data-bs]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});calc();return}
  if(d.ps){if(sgSkip){sgSkip=false;return}psVai(d.ps==='1');return}
+ if(d.cp){if(sgSkip){sgSkip=false;return}cfVai(d.cp==='1');return}
  if(id==='ppdf'){ppdf();return}
  if(id==='bell'){$('#ntp')?ntChiudi():ntApri();return}
  if(d.nt){const N=ntf(),x=(d.nt[0]==='r'?N.rec:N.fare)[+d.nt.slice(1)];if(x)ntVai(x);return}
