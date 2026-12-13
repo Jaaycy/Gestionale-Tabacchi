@@ -1,6 +1,25 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
-TR.zh={"Commissioni POS e Satispay":"POS（刷卡机）和 Satispay 手续费",
+TR.zh={"Ferie e chiusure straordinarie":"休假和临时停业",
+"Ferie e chiusure":"休假和停业",
+"Chiusura straordinaria":"临时停业",
+"chiusura straordinaria":"临时停业",
+"Cosa cambia":"有什么变化",
+"In questi giorni la campanella non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto prima.":"这些天铃铛不会提示缺少日结，周末或月末的数据记在之前最后一个营业日。",
+"I conti":"账目",
+"Incassi e medie non cambiano: la media conta solo i giorni in cui fai la chiusura. Nel Riepilogo e nel PDF trovi quanti giorni la bottega è rimasta chiusa.":"营业额和平均值不变：平均值只算你做了日结的日子。在汇总和 PDF 里可以看到店铺停业了几天。",
+"Tieni premuto il cestino.":"长按垃圾桶。",
+"Nome, es. Ferie agosto (facoltativo)":"名称，例如 八月休假（可不填）",
+"Dal":"从",
+"Al":"到",
+"Per un giorno solo «Al» resta uguale a «Dal».":"只停一天时，「到」和「从」是同一天。",
+"Aggiungi chiusura":"添加停业",
+"Chiusura aggiunta":"已添加停业",
+"Chiusura eliminata":"已删除停业",
+"Scegli il primo giorno":"请选择第一天",
+"«Al» viene prima di «Dal»":"「到」早于「从」",
+"Quei giorni tornano giorni aperti.":"这些日子恢复为营业日。",
+"Commissioni POS e Satispay":"POS（刷卡机）和 Satispay 手续费",
 "Le commissioni POS e Satispay":"POS（刷卡机）和 Satispay 手续费",
 "le commissioni POS e Satispay":"POS（刷卡机）和 Satispay 手续费",
 "le commissioni POS e Satispay di":"POS（刷卡机）和 Satispay 手续费：",
@@ -808,6 +827,13 @@ TR.zh={"Commissioni POS e Satispay":"POS（刷卡机）和 Satispay 手续费",
 "gestionale di bottega":"小店账本"};
 // frasi composte: [modello, traduzione]. $1, $2... sono le parti che cambiano (tradotte a loro volta)
 TR.zhP=[
+// (casse-v133) ferie e chiusure straordinarie
+[/^(.+): (\d+) (giorno chiuso|giorni chiusi)$/,(m,a,n)=>a.split(', ').map(trS).join('、')+'：停业 '+n+' 天'],
+[/^(.+): (\d+) (giorno chiuso|giorni chiusi) \((anno prima|mese prima|settimana prima) (\d+)\)\.$/,(m,a,n,x,w,q)=>a.split(', ').map(trS).join('、')+'：停业 '+n+' 天（'+({'anno prima':'去年同期','mese prima':'上个月','settimana prima':'上一周'})[w]+'：'+q+' 天）。'],
+[/^· anno prima (\d+)$/,'· 去年同期 $1'],
+[/^Chiuso: (.+)\.$/,(m,a)=>'停业：'+trS(a)+'。'],
+[/^(.+) · (\d+) (chiusura straordinaria|chiusure straordinarie)$/,(m,a,n)=>trS(a)+' · '+n+' 次临时停业'],
+
 [/^Ordine (.+) di oggi$/,'今天向 $1 订货'],
 [/^Ordine il (lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)$/,'$1订货'],
 [/^Rispetto a (.+)$/,(m,x)=>'与'+(/^\d{4}$/.test(x)?x+'年':trS(x))+'对比'],

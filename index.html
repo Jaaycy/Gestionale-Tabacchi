@@ -164,6 +164,7 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .om .row{padding:7px 0;border:0}.om .row span{color:var(--mute);font-size:15px}
 .badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(217,182,115,.15);color:var(--acc);white-space:nowrap}
 .badge.g{background:rgba(179,171,153,.15);color:var(--mute)}.badge.a{background:rgba(159,211,169,.14);color:var(--ok)}
+.nw{white-space:nowrap}
 .newr{padding:14px 16px 4px;margin:0 -16px;border-top:1px solid var(--line)}
 .newr .opt{margin-top:10px}.newr .lbl{font-size:13px;color:var(--mute);margin:12px 0 0;text-align:center}
 .csp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
@@ -904,13 +905,18 @@ function pkCard(r){const u=svOn('ups')||r.ku!=null,p=svOn('pp')||r.kp!=null;if(!
 const dsOn=t=>svOn('ds')||!!(t.ds||t.dsa);
 // (casse-v92) giorni di chiusura: db.chiu numero (vecchio), -1 nessuno, oppure elenco di giorni 0 domenica … 6 sabato
 const chiuL=c=>Array.isArray(c)?c:c==null||c<0?[]:[c],chiuS=()=>chiuL(db.chiu);
+// (casse-v133) ferie e chiusure straordinarie: db.fer [{a,b,n}] (date comprese); chiuso = giorno fisso o ferie
+const feL=()=>db.fer||[],feDi=g=>feL().find(x=>x.a<=g&&g<=x.b),chiuso=g=>chiuS().includes(dK(g).getDay())||!!feDi(g);
+const tuttoChiuso=(a,b)=>{for(let g=a;g<=b;g=addD(g,1))if(!chiuso(g))return false;return true};
+// giorni di ferie tra a e b che sarebbero stati aperti e senza chiusura salvata (per Riepilogo, Dettaglio e PDF)
+function feGiorni(a,b){let n=0;const N=new Set();for(let g=a;g<=b;g=addD(g,1)){const x=feDi(g);if(x&&!chiuS().includes(dK(g).getDay())&&!db.days[g]){n++;N.add(x.n||'Chiusura straordinaria')}}return {n,N:[...N]}}
 // dati di fine periodo (scelte di Jackie 04/12): si scrivono nel «giorno giusto» = ultimo giorno aperto del periodo
 // mese: distributore, LisPoint, UPS; settimana da mercoledì a martedì (estratto conto del Lotto): Aggio Gioco Lotto
-const giusto=k=>{for(let i=0,g=k;i<7;i++,g=addD(g,-1))if(!chiuS().includes(dK(g).getDay()))return g;return k};
+const giusto=(k,a)=>{for(let g=k;g>=(a||addD(k,-6));g=addD(g,-1))if(!chiuso(g))return g;return k};
 const mFine=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0));
 const wIni=k=>addD(k,-((dK(k).getDay()+4)%7));
 const PER={ao:{w:1,f:['ao','eg']},lp:{w:0,f:['lp','lh']},ku:{w:0,f:['ku']},co:{w:0,f:['cp','cq']},ds:{w:0,f:['dsv','dsa']},cs:{w:0,f:['cm']}};
-const perDi=(k,w)=>{if(w){const a=wIni(k),b=addD(a,6);return {a,b,g:giusto(b)}}const m=k.slice(0,7),b=mFine(m);return {a:m+'-01',b,g:giusto(b)}};
+const perDi=(k,w)=>{if(w){const a=wIni(k),b=addD(a,6);return {a,b,g:giusto(b,a)}}const m=k.slice(0,7),b=mFine(m),a=m+'-01';return {a,b,g:giusto(b,a)}};
 const perPrima=(p,w)=>perDi(addD(p.a,-1),w);
 // periodo a cui appartiene un dato salvato il giorno d: dal giorno giusto in poi quel periodo, prima il precedente (prima della v92 si scrivevano dopo la fine)
 const perDato=(d,w)=>{const p=perDi(d,w);return d>=p.g?p:perPrima(p,w)};
@@ -961,18 +967,18 @@ function mesL(m){const d=dK(m+'-01'),t=mNome(d);return t+(d.getFullYear()!==dK(t
 function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Set(),lp:new Set(),ku:new Set(),co:new Set(),ds:new Set(),cs:new Set()};
  for(const d in db.days){const r=db.days[d];for(const k in PER)if(haDato(r,k))S[k].add(perDato(d,PER[k].w).a)}
  for(const o of db.ord||[])if(o.r==null&&o.d)wT.add(lun(o.d));
- const wk=(S,k,t)=>{if(!S.size)return;for(let a=[...S].sort()[0];a<L0;a=addD(a,7))if(!S.has(a))rec.push({k,a,b:addD(a,6),t,s:'Settimana '+setL(a)})};
+ const wk=(S,k,t)=>{if(!S.size)return;for(let a=[...S].sort()[0];a<L0;a=addD(a,7))if(!S.has(a)&&!tuttoChiuso(a,addD(a,6)))rec.push({k,a,b:addD(a,6),t,s:'Settimana '+setL(a)})};
  // (casse-v92) dati di fine periodo: «Da fare» il periodo appena finito (dal suo giorno giusto), «Da recuperare» quelli prima; il tocco apre il giorno giusto (g)
  const mN=m=>{const n=mesL(m);return n[0].toUpperCase()+n.slice(1)},per=(k,t)=>{const w=PER[k].w,p0=perDi(T,w),PT=T>=p0.g?p0:perPrima(p0,w),lab=p=>w?'Settimana '+setL(p.a):mN(p.a.slice(0,7)),Z=S[k];
-  if(Z.size)for(let p=perDi([...Z].sort()[0],w);p.a<PT.a;p=perDi(addD(p.b,1),w))if(!Z.has(p.a))rec.push({k,a:p.a,b:p.b,g:p.g,t,s:lab(p)});
-  if(!Z.has(PT.a))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
+  if(Z.size)for(let p=perDi([...Z].sort()[0],w);p.a<PT.a;p=perDi(addD(p.b,1),w))if(!Z.has(p.a)&&!tuttoChiuso(p.a,p.b))rec.push({k,a:p.a,b:p.b,g:p.g,t,s:lab(p)});
+  if(!Z.has(PT.a)&&!tuttoChiuso(PT.a,PT.b))fare.push({k,a:PT.a,b:PT.b,g:PT.g,t,s:lab(PT)})};
  per('ao','Aggio Gioco Lotto');wk(wT,'ot','Ordine tabacco');per('lp','Compensi LisPoint');if(svOn('ups'))per('ku','Compensi UPS');if(Object.values(db.days).some(r=>r.pos||r.sat))per('co','Commissioni POS e Satispay');if(svOn('ds'))per('ds','Distributore 24/7');if(csL().length)per('cs','Compensi altri servizi');
  // (casse-v122) giorno dell'ordine di un fornitore (Impostazioni › Fornitori): «Da fare» solo quel giorno, finché non lo togli col cestino o svuoti la lista
  for(const f of db.fo||[])if((db.fg||{})[f]===dK(T).getDay()&&(db.lox||{})[f]!==T){const n=lsDi(f).length;fare.unshift({k:'lo',f,t:'Ordine '+f+' di oggi',s:n?n+(n===1?' prodotto nella lista':' prodotti nella lista'):'Lista vuota: tocca per segnare cosa manca'})}
  // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
  const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString(LOC(),{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
  // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
- const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuS().includes(dK(g).getDay())&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
+ const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuso(g)&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
  // (casse-v132) promemoria tolti col cestino: solo quel periodo, il periodo dopo torna
  const NX=db.ntx||[],ok=x=>!NX.includes(x.k+':'+x.a);
  return {rec:rec.filter(ok),fare:fare.filter(ok)}}
@@ -1201,6 +1207,9 @@ function barreRep(t,p,names,lp){
  <div class="hb"><i class="b1" style="width:${w(a)};animation-delay:${i*40+60}ms"></i></div>
  <div class="hb"><i class="b0" style="width:${w(b)};animation-delay:${i*40}ms"></i><small>${eur(b)}</small></div></div>`).join('')}</div>`}
 
+// (casse-v133) «Ferie e chiusure: 12 giorni (Ferie agosto) · anno prima 0»: i numeri restano veri, la riga spiega un calo
+function feRiga(s,e,ps,pe,pc,c){const b=iso(e),A=feGiorni(iso(s),pc&&b>todayK?todayK:b),P=feGiorni(iso(ps),iso(pe));if(!A.n&&!P.n)return '';
+ const x=`${A.N.length?A.N.map(esc).join(', '):'Ferie e chiusure'}: ${nN(A.n,'giorno chiuso','giorni chiusi')}`,y=`${c||'anno prima'} ${P.n}`;return c?`<span> ${x} (${y}).</span>`:`<div class="hs">${x} <span class="nw">· ${y}</span></div>`}
 function vRiepilogo(){
  const G1=mode==='giorno';
  const[s,e]=rng(mode,anchor),t=tot(s,e),L=lab(mode,s,e);
@@ -1220,13 +1229,13 @@ function vRiepilogo(){
   // senza chiusura nel giorno la percentuale non ha senso: «—», ma gli importi di confronto restano
   const cv=x=>r?varp(ti,x):null;
   H=`<div class="ts hero"><span class="hl">${k===todayK?'Incassato oggi':'Totale incassato'}</span><div class="big">${bigEur(ti)}</div>
- ${r?(dq<0?`<div class="hq ko">Differenza ${eur(dq)} (reparti oltre l'incassato)</div>`:''):'<div class="hs">Nessuna chiusura per questo giorno.</div>'}${hd}
+ ${r?(dq<0?`<div class="hq ko">Differenza ${eur(dq)} (reparti oltre l'incassato)</div>`:''):`<div class="hs">${feDi(k)?'Chiuso: '+esc(feDi(k).n||'chiusura straordinaria')+'.':'Nessuna chiusura per questo giorno.'}</div>`}${hd}
  ${cmp(cv(wi),'rispetto a '+GS[ws.getDay()],GS[ws.getDay()][0].toUpperCase()+GS[ws.getDay()].slice(1),wi)}
  ${cmp(cv(pi),'rispetto a '+dl(ps,1),dl(ps,1)[0].toUpperCase()+dl(ps,1).slice(1),pi)}${GG}</div>`}
  else{G=grafico(mode,s,e,ps,pe);const hv=varp(ti,pi);
   H=`<div class="ts hero"><span class="hl">Totale incassato</span><div class="big">${bigEur(ti)}</div>
  ${cmp(hv,pc?'rispetto a '+drS(ps,pe):"rispetto all'anno prima",pc?drS(ps,pe):'Anno prima',pi)}
- <div class="hs">${t.n} ${t.n===1?'chiusura':'chiusure'} · media ${hm==null?'—':eur(hm)}</div>${hd}${GG}</div>`}
+ <div class="hs">${t.n} ${t.n===1?'chiusura':'chiusure'} · media ${hm==null?'—':eur(hm)}</div>${feRiga(s,e,ps,pe,pc)}${hd}${GG}</div>`}
  let note='';
  if(pc)note=`Confronto con ${drS(ps,pe)}: stessi giorni, perché ${mode==='mese'?'il mese':mode==='anno'?"l'anno":'la settimana'} è ancora in corso.`;
  else if(mode==='mese'&&s.getMonth()===1)note=`Febbraio ${s.getFullYear()} (${dd(s,e)} giorni) confrontato con febbraio ${ps.getFullYear()} (${dd(ps,pe)} giorni): periodi interi.`;
@@ -1339,7 +1348,7 @@ function vDettaglio(){
  return `<h1>Dettaglio e confronto</h1>
  <div class="noprint"><button class="btn ghost" id="back" style="margin:0 0 10px">‹ Torna al riepilogo</button></div>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
- ${cp}<p class="mute dcf">${cf}${G1?'':` ${t.n} ${t.n===1?'chiusura':'chiusure'} (${qc}: ${p.n}).`}</p>
+ ${cp}<p class="mute dcf">${cf}${G1?'':` ${t.n} ${t.n===1?'chiusura':'chiusure'} (${qc}: ${p.n}).`+feRiga(s,e,ps,pe,cut,qc)}</p>
  <h2>Incassi per reparto</h2>
  <div class="card">${names.map(n=>dv(esc(n),t.rep[n],p.rep[n])).join('')}${dv('Totale reparti',sumRep(t),sumRep(p),1)}${dv('di cui saldo Brightstar',t.bs,p.bs)}</div>
  <h2>Incassi per pagamento</h2>
@@ -1634,6 +1643,7 @@ function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd=''
   ask({t:'Eliminare «'+n+'»?',m:q===1?'Sparisce anche il prodotto della sua lista della spesa.':'Spariscono anche i '+q+' prodotti della sua lista della spesa.',ok:'Elimina',danger:1}).then(y=>{if(y)via();else swClose()});return}
  if(w==='cs'){const L=db.cs||[],o=L.find(z=>z.i===x);if(!o)return;const usa=Object.values(db.days).some(r=>r.cm&&r.cm[x]!=null);
   ask({t:'Eliminare «'+o.n+'»?',m:usa?'Sparisce dalla Chiusura; le cifre già scritte restano nei conti.':'Sparisce dalla Chiusura.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{if(usa)o.x=1;else db.cs=L.filter(z=>z!==o);save();render();toast('Servizio eliminato')});else swClose()});return}
+ if(w==='fe'){const o=feL()[+x];if(!o)return;ask({t:'Eliminare «'+(o.n||'Chiusura straordinaria')+'»?',m:'Quei giorni tornano giorni aperti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{feL().splice(+x,1);save();render();toast('Chiusura eliminata')});else swClose()});return}
  if(w==='rep'){const n=decodeURIComponent(x);ask({t:'Eliminare «'+n+'»?',m:'I dati già registrati restano nei totali.',ok:'Elimina',danger:1}).then(y=>{if(y){const sw0=swW(k);swGone(sw0,()=>{db.reparti=db.reparti.filter(z=>z!==n);save();render();toast('Reparto eliminato')})}else swClose()});return}
  if(w==='sf'&&!spP){const s0=sfL()[+x];if(s0&&s0.v){const sw0=swW(k);
   ask({t:'Eliminare «'+(s0.n||'spesa fissa')+'»?',m:sfPassati(s0)?'Sparisce anche dai mesi passati: il guadagno netto e il report dei mesi già chiusi cambiano.':'La spesa viene tolta dai conti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(sw0,()=>{sfL().splice(+x,1);save();render();toast('Spesa eliminata')});else swClose()});return}}
@@ -1646,7 +1656,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v132';
+const VER='casse-v133';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1676,9 +1686,21 @@ const TMN={c:'Chiaro',s:'Scuro',a:'Automatico'};
 const IMPG=[['La bottega',['pf','gg','ge','tm','ln']],['Conti',['rp','fo','sv']],['I tuoi dati',['bk','sp']],['Aiuto',['fq']]];
 const GGN=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const nN=(n,a,b)=>n+' '+(n===1?a:b);
+// (casse-v133) elenco delle ferie (quelle finite da più di un anno non si vedono, ma restano per il confronto con l'anno prima)
+const feTxt=x=>x.a===x.b?dK(x.a).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'}):drS(dK(x.a),dK(x.b));
+function feBox(){const L=feL().map((x,i)=>[x,i]).filter(([x])=>x.b>=addD(todayK,-365)).sort((p,q)=>p[0].a<q[0].a?-1:1);
+ return `<h2 id="hfe">Ferie e chiusure straordinarie${ib('t-fe')}</h2><p class="mute hint tip" id="t-fe"><span class="tr"><b>Cosa cambia</b>In questi giorni la campanella non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto prima.</span><span class="tr"><b>I conti</b>Incassi e medie non cambiano: la media conta solo i giorni in cui fai la chiusura. Nel Riepilogo e nel PDF trovi quanti giorni la bottega è rimasta chiusa.</span><span class="tr"><b>Eliminare</b>Tieni premuto il cestino.</span></p>
+ <div class="card spc">${L.map(([x,i])=>sw('fe:'+i,`<div class="row"><span>${esc(x.n||'Chiusura straordinaria')}</span><span class="badge">${feTxt(x)}</span></div>`,1)).join('')}
+ <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="fen" placeholder="Nome, es. Ferie agosto (facoltativo)" maxlength="30" enterkeyhint="done" autocomplete="off"></label>
+ <label class="row"><span>Dal</span><input type="date" id="fea" value="${todayK}"></label><label class="row last"><span>Al</span><input type="date" id="feb" value="${todayK}"></label>
+ <p class="dsc">Per un giorno solo «Al» resta uguale a «Dal».</p>
+ <button type="button" class="addr" id="feadd"><i>+</i>Aggiungi chiusura</button></div></div>`}
+function feAdd(){const A=$('#fea'),B=$('#feb'),n=($('#fen').value||'').trim().slice(0,30);let a=A.value,b=B.value||a;
+ if(!a){campoErr(A,'Scegli il primo giorno');return}if(b<a){campoErr(B,'«Al» viene prima di «Dal»');return}
+ const x={a,b};if(n)x.n=n;(db.fer||(db.fer=[])).push(x);if(save()){render();toast('Chiusura aggiunta')}}
 function impR(k){const p=db.prof||{},c=['ups','pp','ds','uc','ps'].filter(svOn).length+csL().length,g=chiuL(db.chiu);
  return {pf:p.rs||[p.n,p.c].filter(Boolean).join(' ')||'Da completare',
-  gg:ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'),
+  gg:(ggNo(db.chiu)||!g.length?'Sempre aperto':GG.filter(x=>g.includes(x[0])).map(x=>GGN[x[0]]).join(', ').replace(/, ([^,]*)$/,' e $1'))+(f=>f?' · '+nN(f,'chiusura straordinaria','chiusure straordinarie'):'')(feL().filter(x=>x.b>=todayK).length),
   tm:TMN[db.tm]||TMN.a,ln:LNGN[LANG]+(db.pdfl&&db.pdfl!==LANG?' · PDF '+LNGN[db.pdfl]:''),
   ge:(GN.find(x=>x[0]===(db.ge&&db.ge.f))||GN[2])[1],
   rp:nN(db.reparti.length,'reparto','reparti'),fo:(db.fo||[]).length?nN(db.fo.length,'fornitore','fornitori'):'Nessuno ancora',
@@ -1690,7 +1712,7 @@ const IMPS={pf:()=>['La tua tabaccheria','hpf','',`<div class="card pfc">${PF.ma
  tm:()=>['Aspetto','htm','',`<div class="card gnc"><div class="gnd tmd">${Object.entries(TMN).map(([a,l])=>{const on=(db.tm||'a')===a;return `<button type="button" class="ggn${on?' lon':''}" data-tm="${a}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div><p class="mute hint">Automatico segue l'iPhone: chiaro o scuro come hai scelto in Impostazioni › Schermo e luminosità.</p>`],
  ln:()=>{const pl=(a,o)=>Object.entries(LNGN).map(([k,l])=>`<button type="button" class="ggn${o===k?' lon':''}" data-${a}="${k}" aria-pressed="${o===k}" lang="${LNGS[k]||'it'}">${l}</button>`).join('');
   return ['Lingua · 语言','hln','',`<div class="fgr">Lingua dell'app</div><div class="card gnc"><div class="gnd tmd">${pl('ln',LANG)}</div></div><p class="mute hint">Le parole tecniche restano in italiano: Lotto, Gratta e Vinci, LisPoint, PagoPA, F24.</p><div class="fgr">Lingua dei PDF</div><div class="card gnc"><div class="gnd tmd">${pl('pl',TR[db.pdfl]?db.pdfl:'it')}</div></div><p class="mute hint">Il PDF per la commercialista parte in italiano. In cinese le pagine del PDF sono immagini: il testo non si può copiare.</p>`]},
- gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>`],
+ gg:()=>['Giorni di chiusura','hgg','',`<div class="card ggc">${ggBtn(db.chiu)}</div><p class="mute hint">Puoi sceglierne più di uno. Nei giorni di chiusura Tabetto non segna la chiusura mancante, e i dati di fine settimana o di fine mese si scrivono nell'ultimo giorno aperto.</p>${feBox()}`],
  rp:()=>['Reparti','hrp','t-rp',`<p class="mute hint tip" id="t-rp"><span class="tr"><b>Cosa sono</b>I reparti del registratore di cassa. Tocca un nome per cambiarlo.</span><span class="tr"><b>Calcolo</b>Accanto a ogni reparto vedi come si calcola il guadagno (IVA, aggio o solo incasso): si sceglie quando lo aggiungi.</span><span class="tr"><b>Eliminare</b>Tieni premuto il cestino: le cifre già scritte restano nei conti.</span></p>
  <div class="card spc">${db.reparti.map(n=>{const y=tipoR(n);return sw('rep:'+encodeURIComponent(n),`<div class="row"><input class="l" data-n="${esc(n)}" value="${esc(n)}"><span class="badge${y.t==='inc'?' g':y.t==='aggio'?' a':''}">${esc(tipoL(n))}</span></div>`,1)}).join('')}
  <div class="newr"><label class="row" style="padding:0;border:0"><input class="l" id="nn" placeholder="Nome del nuovo reparto" value="${esc(nrN)}"></label>
@@ -2039,7 +2061,7 @@ const swTe=e=>{if(swAct){e.preventDefault();swRun()}};
 function swSu(el){el.addEventListener('pointerdown',hdDown);el.addEventListener('pointerup',hdUp);el.addEventListener('pointercancel',hdStop);el.addEventListener('touchend',swTe);el.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()})}
 let swAct=null;
 function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
- if(/^(rep|sf|fo|cs):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
+ if(/^(rep|sf|fo|cs|fe):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
 // la riga eliminata si richiude in altezza e le righe sotto salgono morbide
 function swGone(w,cb){if(!w||!w.isConnected){cb();return}w.style.height=w.offsetHeight+'px';void w.offsetHeight;w.classList.add('gone');w.style.height='0px';setTimeout(cb,matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
 swSu($('#app'));
@@ -2056,6 +2078,7 @@ A.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='cpk'){const v=cpN(t.value);if(t.value===''){t.value=cpP(db.cpr||100);cp.r=t.value}else if(v!==(db.cpr||100)){if(v===100)delete db.cpr;else db.cpr=v;save()}}cpAgg();return}
  if(t.id==='ov'){const v=/\d/.test(t.value)?Math.abs(num(t.value)):null;t.value=v?fi(v):'';of.v=t.value;$('#opv').innerHTML=opv();return}
  if(t.id==='od'){if(!t.value)t.value=of.d||todayK;of.d=t.value;return}
+ if(t.id==='fea'||t.id==='feb'){const a=$('#fea'),b=$('#feb');if(!a.value)a.value=todayK;if(!b.value||b.value<a.value)b.value=a.value;return}
  if(t.id==='onm'){of.n=t.value;return}
  const sp=t.closest('.sp[data-t]');
  if(sp&&t.dataset.k){const x=spL(sp.dataset.t)[+sp.dataset.i];if(!x)return;const k=t.dataset.k;
@@ -2117,7 +2140,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(d.lsa!==undefined){mnApri(d.lsa);return}
  if(id==='lsgo'){view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render();foVai();return}
  if(id==='fadd'){foAdd();return}
- if(id==='csadd'){csAdd();return}
+ if(id==='csadd'){csAdd();return}if(id==='feadd'){feAdd();return}
  if(d.csp!==undefined){const p=CSP[+d.csp];if(p){csNm=p[0];csIv=p[1];render()}return}
  if(d.csi!==undefined){csNm=($('#csn')||{}).value||'';csIv=+d.csi;render();return}
  if(id==='cpsv'){Object.assign(cp,{c:'',pz:'',li:'',ni:'',alt:''});$('#cpf').innerHTML=cpForm();$('#cpc').focus({preventScroll:true});$('#cpf').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
