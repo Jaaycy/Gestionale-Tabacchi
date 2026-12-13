@@ -1,7 +1,8 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
 TR.zh={"Media per giorno":"每天平均",
-"anno prima 100,00 €":"去年同期 100,00 €",
+"sull'anno prima":"同比",
+"La riga sottile è la media dell'anno prima":"细线是去年同期的平均值",
 "Giorni chiusi":"停业日",
 "Trattino":"短竖线",
 "Incassato della sera (contanti, POS e Satispay) diviso per le chiusure fatte in quel giorno della settimana. Il distributore 24/7 non c'è: si scrive una volta al mese e gonfierebbe un giorno solo.":"当晚营业额（现金、POS（刷卡机）和 Satispay）除以星期几做过的日结次数。不含 24/7 自动售货机：它每月只记一次，会让某一天虚高。",
