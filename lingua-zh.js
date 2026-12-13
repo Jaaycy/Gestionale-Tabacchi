@@ -1,6 +1,13 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
-TR.zh={"Ferie e chiusure straordinarie":"休假和临时停业",
+TR.zh={"Media per giorno":"每天平均",
+"anno prima 100,00 €":"去年同期 100,00 €",
+"Giorni chiusi":"停业日",
+"Trattino":"短竖线",
+"Incassato della sera (contanti, POS e Satispay) diviso per le chiusure fatte in quel giorno della settimana. Il distributore 24/7 non c'è: si scrive una volta al mese e gonfierebbe un giorno solo.":"当晚营业额（现金、POS（刷卡机）和 Satispay）除以星期几做过的日结次数。不含 24/7 自动售货机：它每月只记一次，会让某一天虚高。",
+"Riposo, ferie e chiusure straordinarie non contano: la media non si abbassa.":"休息日、休假和临时停业不计算：平均值不会被拉低。",
+"La media dello stesso periodo dell'anno prima. Compare quando hai i dati di un anno fa.":"去年同期的平均值。有了一年前的数据才会显示。",
+"Ferie e chiusure straordinarie":"休假和临时停业",
 "Ferie e chiusure":"休假和停业",
 "Chiusura straordinaria":"临时停业",
 "chiusura straordinaria":"临时停业",
