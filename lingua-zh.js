@@ -1,6 +1,7 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
-TR.zh={"Contanti senza fondo":"现金（不含备用金）",
+TR.zh={"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分类","Tocca un reparto per vedere i suoi conti e come si calcola il guadagno.":"点一下分类，查看它的明细和利润的计算方法。","In fondo, più chiari: nel periodo non hanno movimenti.":"排在最后、颜色较浅：这个期间没有任何收支。",
+"Contanti senza fondo":"现金（不含备用金）",
 "Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo: i contanti incassati li vedi nel riquadro in alto, alla voce «Contanti senza fondo».":"数一数钱箱里所有的钱，包括备用金。Tabetto 会扣掉备用金：实收现金显示在上方的方框里，「现金（不含备用金）」一项。",
 "Saldo terminale":"终端余额",
 "Fine settimana":"周末",

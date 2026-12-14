@@ -29,7 +29,7 @@ if(tbM.addEventListener)tbM.addEventListener('change',function(){var o;try{o=JSO
 // (casse-v137) dopo un ricaricamento (tbR: versione nuova o lingua) avvio fermo breve: copre la pagina mentre l'iPhone la rimette a posto
 if(!navigator.webdriver)document.documentElement.classList.add('spl');if(tbQ||tbR)document.documentElement.classList.add('spq')</script>
 <style>
-:root{color-scheme:dark;--acc:#d9b673;--ink:#f1e9da;--mute:#b3ab99;--faint:#7d8197;--line:rgba(225,212,187,.10);--card:rgba(225,212,187,.065);--cardS:#1b2843;--ok:#9fd3a9;--ko:#ef9a84;--hi:#fbf4e6;--hm:rgba(251,244,230,.74);--r:18px;--ease:cubic-bezier(.23,1,.32,1);--glass:0 0 0 1px rgba(225,212,187,.11) inset,0 1px 0 rgba(255,255,255,.14) inset,0 20px 40px -22px rgba(3,8,20,.75)}
+:root{color-scheme:dark;--gu:#bccb9b;--acc:#d9b673;--ink:#f1e9da;--mute:#b3ab99;--faint:#7d8197;--line:rgba(225,212,187,.10);--card:rgba(225,212,187,.065);--cardS:#1b2843;--ok:#9fd3a9;--ko:#ef9a84;--hi:#fbf4e6;--hm:rgba(251,244,230,.74);--r:18px;--ease:cubic-bezier(.23,1,.32,1);--glass:0 0 0 1px rgba(225,212,187,.11) inset,0 1px 0 rgba(255,255,255,.14) inset,0 20px 40px -22px rgba(3,8,20,.75)}
 /* Tema Tabetto (casse-v44): blu notte #0F2042, crema #E1D4BB, oro #C5A059, marrone #6F4E37. Vetro trasparente solo su totali, pulsanti e voce scelta; barra in basso marrone. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* casse-v46: lo sfondo arriva anche sotto la Dynamic Island / barra di stato (su iPhone gli elementi fissi con inset:0 si fermavano sotto la barra) */
@@ -66,8 +66,8 @@ h2{margin:24px 6px 8px}
 .fgr{margin:20px 8px 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.fqi+.fgr{margin-top:6px}
 .fq{padding:0 12px 0 10px;margin-bottom:10px}.fq .row{padding:10px 0;border:0}
 .fq .tg{gap:12px;font-family:TabettoG,serif;font-size:18px;font-weight:600;line-height:1.25;min-height:34px}.fq .tg::after{content:none}
-.fq .ar{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 0 0 1px rgba(225,212,187,.10);color:var(--acc);transition:transform .28s var(--ease),scale .14s var(--ease)}
-.fq .ar svg{width:14px;height:14px}.fq .tg:active .ar{scale:.92}.fq .tg[aria-expanded=true] .ar{transform:rotate(90deg)}
+:is(.fq,.rg) .ar{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,8,20,.42),rgba(3,8,20,.26));box-shadow:inset 0 2px 5px rgba(0,0,0,.55),0 0 0 1px rgba(225,212,187,.10);color:var(--acc);transition:transform .28s var(--ease),scale .14s var(--ease)}
+:is(.fq,.rg) .ar svg{width:14px;height:14px}.fq .tg:active .ar,.rgh:active .ar{scale:.92}.fq .tg[aria-expanded=true] .ar,.rgh[aria-expanded=true] .ar{transform:rotate(90deg)}
 .fq .cl>div>p{margin:0 4px 16px 46px;color:var(--hm);font-size:15px;line-height:1.5}
 /* (casse-v79) Sicurezza e privacy */
 .spv{text-align:center;padding:22px 18px 18px;margin-bottom:12px}.spv .lk{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:radial-gradient(circle at 50% 35%,rgba(217,182,115,.22),rgba(217,182,115,.05) 70%);box-shadow:0 0 0 1px rgba(217,182,115,.35) inset}.spv .lk svg{width:26px;height:26px}
@@ -130,7 +130,7 @@ h3.mm{font-size:13px;margin:12px 0 0;padding:0 0 6px;color:var(--mute);font-weig
 .pb .pq{margin:6px 0 12px;text-align:center;font-size:15.5px;color:var(--ink)}.pb .pq b{color:var(--hi);font-variant-numeric:tabular-nums}
 .pbar{height:10px;border-radius:99px;background:rgba(3,8,20,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06);overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(180deg,#b88a5c,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,236,200,.35)}
-.pb.ok .pbar i{background:linear-gradient(180deg,#d9b673,#9a7a3e)}.pb.ok .pq b{color:var(--ok)}
+.pb.ok .pbar i{background:linear-gradient(180deg,#d9b673,#9a7a3e)}.pb.ok .pq b{color:var(--gu)}
 .gsc{padding-top:4px;padding-bottom:6px}.gs{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:8px;padding:12px 0 10px;border-bottom:1px solid var(--line)}.gs:last-of-type{border-bottom:0}
 .gs .gd{font:700 12.5px 'TabettoSC',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}.gs b{font-variant-numeric:tabular-nums;font-size:17px}
 .gs .pbar{grid-column:1/3;height:8px;position:relative;overflow:visible}.gsc u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--hm);opacity:.8}
@@ -250,7 +250,22 @@ h2 .ib{width:18px;height:18px;font-size:11px;vertical-align:0}
 .tip{display:none}.tip.on{display:block}.hint.tip:has(+.card){margin-bottom:14px}.tip .tr{display:block;margin-top:10px}.tip .tr:first-child{margin-top:0}.tip .tr b{display:block;font-weight:600;color:var(--ink);margin-bottom:1px}
 .card .row.last{border-bottom:0}.lb{white-space:nowrap}
 .card .row.nb{border-bottom:0;padding-bottom:2px}.card .hint{margin:0;padding:0 0 14px;border-bottom:1px solid var(--line);line-height:1.35}.card .hint:last-child{border-bottom:0;padding-bottom:12px}.card .hint+.row{padding-top:15px}
-.row.gu b{color:var(--ok);font-size:20px}
+.row.gu b{color:var(--gu);font-size:20px}.row.gu.gn:not(.neg) b{color:var(--acc)}
+.pdo{display:none}.card b,.ts b,.ts .big{font-variant-numeric:tabular-nums}
+.hs.cmp{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.hs.cmp .chip{margin:0}
+.rg{padding-top:2px;padding-bottom:4px}.rg .cl>div{visibility:hidden;transition:visibility 0s .3s}.rg .cl.open>div{visibility:visible;transition:none}.rgi{border-bottom:1px solid var(--line)}
+.rgh{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rgh .rn{flex:1;font-family:TabettoG,serif;font-size:19px;font-weight:600;line-height:1.2;color:var(--ink)}.rgh b{font-size:17px;font-weight:600;color:var(--gu);white-space:nowrap}
+.rgi.z .rgh{opacity:.5}.rgi.z .rgh b{color:var(--mute)}
+.rgd{padding:0 0 12px 46px}.rgd .row{padding:9px 0;font-size:15px}.rgd .row span{color:var(--hm)}.rgd .row b{font-weight:600}.rgd .row.sub span{padding-left:0;color:var(--mute)}
+.rgd :is(.dm,.dc){position:relative;border-bottom:0}.rgd .row.dc span::before{content:none}
+.rgd :is(.dm,.dc)::before{content:"";position:absolute;left:7px;top:0;width:10px;border:solid rgba(197,160,89,.6);border-width:0 0 0 1.5px;pointer-events:none}
+.rgd .dm::before{bottom:0}.rgd .dc::before{height:50%;border-width:0 0 1.5px 1.5px;border-bottom-left-radius:7px}
+.rgd .dm::after{content:"";position:absolute;left:7px;top:50%;width:10px;border-top:1.5px solid rgba(197,160,89,.6);pointer-events:none}
+.rgd :is(.dm,.dc)>span:first-child{padding-left:26px}.rgd .row:has(+.dm,+.dc){border-bottom:0}
+.rgd .dc{background:linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}.rgd .row:last-of-type{border-bottom:0;background:none}
+.rgt{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}.rgt .tr{display:block;margin-top:6px}.rgt .tr b{font-weight:600;color:var(--ink);margin-right:5px}
+.rgtot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 10px}.rgtot span{font-family:TabettoSC,TabettoG,serif;font-size:17px;letter-spacing:.04em;color:var(--acc)}.rgtot b{font-size:22px;font-weight:700;color:var(--gu)}.rgtot b.neg,.rgh b.neg{color:var(--ko)}
 /* Totale serata: riquadro finale in evidenza */
 .ts{position:relative;overflow:hidden;margin-top:6px;padding:22px 18px 18px;border-radius:22px;border:0;color:var(--hi);background:linear-gradient(155deg,rgba(176,128,88,.40),rgba(122,86,60,.30) 50%,rgba(84,58,44,.26));-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:0 0 0 1px rgba(255,236,200,.24) inset,0 1.5px 0 rgba(255,255,255,.32) inset,0 22px 44px -22px rgba(10,10,25,.7)}
 .ts::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:50%;top:-40px;margin-left:-130px;background:radial-gradient(circle,rgba(255,226,170,.16),rgba(255,226,170,0) 62%);pointer-events:none}
@@ -364,12 +379,12 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .ch text{fill:var(--mute);font-size:10px;font-variant-numeric:tabular-nums}
 .ch .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
 /* barre «vetro»: riempimento semitrasparente + bordo chiaro */
-.ch .b0{fill:rgba(225,212,187,.08);stroke:rgba(225,212,187,.18);stroke-width:.8}.ch .b1{fill:url(#gb1);stroke:rgba(255,248,232,.45);stroke-width:.8}
+.ch .b0{fill:rgba(225,212,187,.08);stroke:rgba(225,212,187,.18);stroke-width:.8}.ch .b1{fill:url(#gb1);stroke:rgba(255,236,200,.35);stroke-width:.8}
 
 .ch .hit{fill:transparent;transition:fill .2s}.ch .hit.sel{fill:rgba(217,182,115,.14)}
 .lg{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:2px 4px 6px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.lg .s0{background:rgba(225,212,187,.08);box-shadow:inset 0 0 0 1px rgba(225,212,187,.22)}.lg .s1{background:linear-gradient(180deg,rgba(246,238,223,.9),rgba(225,212,187,.3));box-shadow:inset 0 0 0 1px rgba(255,248,232,.45)}
+.lg .s0{background:rgba(225,212,187,.08);box-shadow:inset 0 0 0 1px rgba(225,212,187,.22)}.lg .s1{background:linear-gradient(180deg,#c49468,#6f4e37);box-shadow:inset 0 1px 0 rgba(255,236,200,.4)}
 #ci{margin:6px 4px 4px;font-size:14px;min-height:2.8em}
 #ci b{color:var(--ink);font-weight:600}
 .ph{display:none}
@@ -379,7 +394,7 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .hn{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}.hn b{font-weight:600;white-space:nowrap}
 .hb{display:flex;align-items:center;gap:8px}.hb small{color:var(--mute);white-space:nowrap}
 .hb i{display:block;min-width:0;border-radius:4px;transform-origin:0 50%;animation:growx .7s var(--ease) both}
-.hb .b1{background:linear-gradient(90deg,rgba(225,212,187,.25),rgba(225,212,187,.55) 70%,rgba(246,238,223,.9));box-shadow:inset 0 0 0 1px rgba(255,248,232,.35),inset 0 1px 0 rgba(255,255,255,.4)}.hb .b0{background:rgba(225,212,187,.08);box-shadow:inset 0 0 0 1px rgba(225,212,187,.18)}
+.hb .b1{background:linear-gradient(90deg,#6f4e37,#9a6c48 70%,#c49468);box-shadow:inset 0 1px 0 rgba(255,236,200,.35)}.hb .b0{background:rgba(225,212,187,.08);box-shadow:inset 0 0 0 1px rgba(225,212,187,.18)}
 @keyframes growx{from{transform:scaleX(0)}}
 .hq{margin-top:8px;font-size:14px;font-weight:700}.hq.ok{color:var(--ok)}.hq.ko{color:var(--ko)}
 /* (casse-v52) Report senza scorrimento: Tutto l'anno + mesi, sezioni a elenco; le tabelle complete (.rtab) restano nascoste e servono al PDF */
@@ -432,7 +447,7 @@ nav button.on svg{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 1p
 .btn:active,.ghost:active,.nav2 button:active,.hdx:active,.dtb:active,.pa:active,.pm button:active,.bell:active,.eye:active,.dlg .no:active,.mns .no:active{transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px rgba(225,212,187,.12);filter:none}
 @media screen{
 /* Tema chiaro «carta» (prova): luce dall'alto, rilievo leggero */
-.lt{color-scheme:light;background:#efe6d3;--acc:#8a6420;--ink:#2b2017;--mute:#6e6150;--faint:#9b8f7c;--line:rgba(111,78,55,.13);--card:#f8f2e6;--cardS:#f6efe1;--ok:#3f7d4c;--ko:#b24a30;--hm:rgba(43,32,23,.78);
+.lt{color-scheme:light;background:#efe6d3;--gu:#566f3e;--acc:#8a6420;--ink:#2b2017;--mute:#6e6150;--faint:#9b8f7c;--line:rgba(111,78,55,.13);--card:#f8f2e6;--cardS:#f6efe1;--ok:#3f7d4c;--ko:#b24a30;--hm:rgba(43,32,23,.78);
  --rl:0 1px 0 rgba(255,255,255,.9) inset,0 0 0 1px rgba(111,78,55,.10),0 1px 2px rgba(74,50,28,.10),0 8px 18px -10px rgba(74,50,28,.30);
  --pit:inset 0 2px 4px rgba(74,50,28,.20),inset 0 0 0 1px rgba(111,78,55,.12),0 1px 0 rgba(255,255,255,.75);
  --glass:var(--rl)}
@@ -445,7 +460,7 @@ html.lt::after{content:"";position:fixed;z-index:60;left:0;right:0;top:0;height:
 .lt .row input::placeholder{color:rgba(111,78,55,.38)}
 .lt .row input:focus{background:rgba(197,160,89,.12);box-shadow:inset 0 0 0 1.5px rgba(138,100,32,.55)}
 /* incavi: pillole, barra Giorno/Mese, cerchietti */
-.lt .seg,.lt .ps,.lt .pl,.lt .sg,.lt .fq .ar,.lt .ggd button:not(.lon),.lt .ggn:not(.lon),.lt .pbar,.lt .cpbox{background:linear-gradient(180deg,rgba(111,78,55,.11),rgba(111,78,55,.05));box-shadow:var(--pit)}
+.lt .seg,.lt .ps,.lt .pl,.lt .sg,.lt :is(.fq,.rg) .ar,.lt .ggd button:not(.lon),.lt .ggn:not(.lon),.lt .pbar,.lt .cpbox{background:linear-gradient(180deg,rgba(111,78,55,.11),rgba(111,78,55,.05));box-shadow:var(--pit)}
 .lt .seg button.on,.lt .ps button.on,.lt .pl button.on,.lt .sg button.on{color:#fbf4e6}
 /* pulsanti in rilievo */
 .lt .ghost,.lt .nav2 button,.lt .hdx,.lt .hdb,.lt .dtb:not(.sm),.lt .pa:not(.on),.lt .pm button:not(.on),.lt .mfd,.lt .eye,.lt .bell,.lt .cal .ar,.lt .dlg .no,.lt .mns .no,.lt .av{background:linear-gradient(180deg,#fdfaf3,#f1e7d4);box-shadow:var(--rl)}
@@ -1185,6 +1200,21 @@ function cardTab(t){
  ${csT(t).length?`<div class="row"><span>Altri servizi</span><b>${eur(t.gs)}</b></div>`:''}
  <div class="row gu tot"><span>Totale</span><b>${eur(t.gt)}</b></div></div>
  <p class="mute hint tip" id="t-gt"><span class="tr"><b>Guadagno totale</b>La somma di quello che guadagni da ogni reparto e servizio, prima di pagare le spese.</span><span class="tr"><b>Guadagno netto</b>Quello che ti resta davvero è nel riquadro qui sotto.</span></p>`}
+// (casse-v139) a schermo i reparti sono un registro: una riga per reparto (guadagno), si apre per i conti; reparti senza movimenti spenti in fondo
+const rgO=new Set();
+function cardRg(t){const T=document.createElement('template');T.innerHTML=cardTab(t);const S=[];let tot='';
+ for(const h of T.content.querySelectorAll('h2')){const c=h.nextElementSibling,tp=c.nextElementSibling;h.querySelectorAll('.ib').forEach(x=>x.remove());const n=h.textContent.trim();
+  if(!c.querySelector('.row.gu:not(.tot)')){const v=c.querySelector('.row.tot b').textContent;tot=`<b${/^[−-]/.test(v)?' class="neg"':''}>${esc(v)}</b>`;continue}
+  const R=[...c.querySelectorAll('.row')],gv=c.querySelector('.row.gu b').textContent,g=`<b${/^[−-]/.test(gv)?' class="neg"':''}>${esc(gv)}</b>`;let par=0,h1='';
+  R.forEach((r,i)=>{if(r.classList.contains('gu')){par=0;return}const sb=r.classList.contains('sub'),nx=R[i+1],ul=!(nx&&nx.classList.contains('sub'));
+   if(!sb){par=1;h1+=`<div class="row">${r.innerHTML}</div>`}else h1+=`<div class="row${par?(ul?' dc':' dm'):' sub'}">${r.innerHTML}</div>`});
+  // spento: tutte le cifre del reparto a zero (con «Nascondi le cifre» non si sa: restano accese)
+  S.push({n,g,h:h1,tp:tp&&tp.classList.contains('tip')?tp.innerHTML:'',z:R.every(r=>/^−? ?0,00/.test(r.querySelector('b').textContent.trim()))})}
+ S.sort((a,b)=>a.z-b.z);
+ return `<h2>Guadagno per reparto${ib('t-rg')}</h2><div class="card rg">${S.map((x,j)=>`<div class="rgi${x.z?' z':''}"><button type="button" class="rgh" data-rg="${esc(x.n)}" aria-expanded="${rgO.has(x.n)}" aria-controls="rg${j}"><span class="ar">${ARR}</span><span class="rn">${esc(x.n)}</span>${x.g}</button>
+ <div class="cl${rgO.has(x.n)?' open':''}" id="rg${j}"${rgO.has(x.n)?'':' inert'}><div><div class="rgd">${x.h}${x.tp?`<p class="rgt">${x.tp}</p>`:''}</div></div></div></div>`).join('')}
+ <div class="rgtot"><span>Guadagno totale</span>${tot}</div></div>
+ <p class="mute hint tip" id="t-rg"><span class="tr"><b>Reparti</b>Tocca un reparto per vedere i suoi conti e come si calcola il guadagno.</span><span class="tr"><b>Guadagno totale</b>La somma di quello che guadagni da ogni reparto e servizio, prima di pagare le spese.</span><span class="tr"><b>Reparti spenti</b>In fondo, più chiari: nel periodo non hanno movimenti.</span></p>`}
 // totale incassato = contanti + POS + Satispay + venduto dal distributore (casse-v89)
 const incT=t=>c2((t.c||0)+(t.pos||0)+(t.sat||0)+(t.ds||0));
 const sumRep=t=>Object.values(t.rep).reduce((a,b)=>a+b,0);
@@ -1225,7 +1255,7 @@ function grafico(m,s,e,ps,pe){
   if(t)g+=`<text x="${f(x0+gw/2)}" y="${H-5}" text-anchor="middle" pointer-events="none">${t}</text>`}
  const yr=m==='settimana'?'':` (${s.getFullYear()} / ${ps.getFullYear()})`;
  return `<div class="card ch"><div class="lg"><span><i class="s1"></i>Periodo</span><span><i class="s0"></i>Anno prima</span></div>
- <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico del totale incassato: periodo e anno prima${yr}"><defs><linearGradient id="gb1" gradientUnits="userSpaceOnUse" x1="0" y1="${T+ph}" x2="0" y2="${T}"><stop offset="0" stop-color="#E1D4BB" stop-opacity=".22"/><stop offset=".6" stop-color="#E1D4BB" stop-opacity=".5"/><stop offset="1" stop-color="#f6eedf" stop-opacity=".9"/></linearGradient></defs>${g}</svg>
+ <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico del totale incassato: periodo e anno prima${yr}"><defs><linearGradient id="gb1" gradientUnits="userSpaceOnUse" x1="0" y1="${T+ph}" x2="0" y2="${T}"><stop offset="0" stop-color="#6f4e37"/><stop offset=".6" stop-color="#9a6c48"/><stop offset="1" stop-color="#c49468"/></linearGradient></defs>${g}</svg>
  <p id="ci" class="mute">${chInfo()}</p></div>`}
 function chInfo(){const c=chart;if(!c)return'';
  if(selB<0||selB>=c.a.length){
@@ -1257,7 +1287,7 @@ function vRiepilogo(){
  const names=[...new Set([...db.reparti,...Object.keys(t.rep),...Object.keys(p.rep)])];
  const ti=incT(t),pi=incT(p),hm=media(c2(ti-t.ds),t.n),hd=t.ds?`<div class="hs">di cui distributore 24/7 · <b>${eur(t.ds)}</b></div>`:'';
  const chip=v=>`<span class="chip${v==null?' nil':v>0?' up':v<0?' dn':''}">${pct(v)}</span>`;
- const cmp=(v,con,senza,x)=>`<div class="hs cmp">${chip(v)} <span>${v==null?senza:con}</span> · <b>${eur(x)}</b></div>`,GS=['domenica scorsa','lunedì scorso','martedì scorso','mercoledì scorso','giovedì scorso','venerdì scorso','sabato scorso'];
+ const cmp=(v,con,senza,x)=>`<div class="hs cmp">${chip(v)} <span class="noprint">${senza}</span><span class="pdo">${v==null?senza:con} ·</span> <b>${eur(x)}</b></div>`,GS=['domenica scorsa','lunedì scorso','martedì scorso','mercoledì scorso','giovedì scorso','venerdì scorso','sabato scorso'];
  const dl=(d,y)=>d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
  const k=iso(s),r=G1?db.days[k]:null,gn=c2(t.gt-spese(s,e).tot);
  const GG=`<div class="tg2"><div class="tb"><span>Guadagno totale</span><b${t.gt<0?' class="neg"':''}>${eur(t.gt)}</b></div><div class="tb"><span>Guadagno netto</span><b${gn<0?' class="neg"':''}>${eur(gn)}</b></div></div>`;
@@ -1296,8 +1326,8 @@ return `<tr${st?' class="s"':''}><td>${l}</td><td>${eur(a)}${md(a,t.n)}</td><td>
  <div class="seg noprint"><i class="sg-ind" aria-hidden="true" style="transform:${segT(segPrev)}"></i>${['giorno','settimana','mese','anno'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
  <div class="nav2 noprint"><button data-s="-1" aria-label="Periodo precedente">‹</button><b>${L}</b><button data-s="1" aria-label="Periodo successivo">›</button></div>
  <div class="ph">Tabaccheria – riepilogo ${L}</div>
- ${G1?'':mancaP(s,e)}${H}${G}${mode==='mese'||mode==='anno'?cardGs(s,e,ps,pe):''}
- ${cardTab(t)}${cardNetto(t,s,e)}${mode==='mese'||mode==='anno'?cfrAP(t,s,e,p,ps,pe,pc)+cardPos(t):''}
+ ${G1?'':mancaP(s,e)}${H}${G}<div class="pdo">${(cardTab(t)+cardNetto(t,s,e)).replace(/<p class="mute hint tip"[\s\S]*?<\/p>/g,'').replace(/<button type="button" class="ib"[\s\S]*?<\/button>/g,'')}</div>
+ <div class="noprint">${cardNetto(t,s,e)}${cardRg(t)}</div>${mode==='mese'||mode==='anno'?cardGs(s,e,ps,pe)+cfrAP(t,s,e,p,ps,pe,pc)+cardPos(t):''}
  <div class="rtab"><h2>Dettaglio</h2>
  <div class="card"><table class="rt"><tr><th>Voce</th>${th}<th>Differenza<small>in %</small></th></tr>${rows}</table></div>
  ${note?`<p class="mute">${note}</p>`:''}
@@ -1656,7 +1686,7 @@ function cardNetto(t,s,e){const q=spese(s,e),gn=c2(t.gt-q.tot);
  <div class="row"><span>Spese fisse</span><b>− ${eur(q.sf)}</b></div>
  <div class="row"><span>Spese occasionali</span><b>− ${eur(q.so)}</b></div>${q.co?`
  <div class="row"><span>Commissioni POS e Satispay</span><b>− ${eur(q.co)}</b></div>`:''}
- <div class="row gu tot${gn<0?' neg':''}"><span>Guadagno netto</span><b>${eur(gn)}</b></div>${mode==='mese'||mode==='anno'?pareggio(t.gt,q.tot,s,e):''}</div>
+ <div class="row gu tot gn${gn<0?' neg':''}"><span>Guadagno netto</span><b>${eur(gn)}</b></div>${mode==='mese'||mode==='anno'?pareggio(t.gt,q.tot,s,e):''}</div>
  <p class="mute hint tip" id="t-gn"><span class="tr"><b>Guadagno netto</b>Guadagno totale − spese.</span><span class="tr"><b>Spese</b>Senza IVA, perché l'IVA delle fatture la recuperi. Le fisse contano dal mese in cui le hai inserite: intere nel mese, divise per i giorni nella settimana e nel giorno.</span><span class="tr"><b>Commissioni POS e Satispay</b>Quelle che copi una volta al mese nella Chiusura. Non hanno IVA.</span><span class="tr"><b>Merce sugli scaffali</b>Non è ancora contata.</span>${mode==='mese'||mode==='anno'?`<span class="tr"><b>Punto di pareggio</b>Quanto devi guadagnare per pagare le spese del periodo. Le fisse contano intere dal primo del mese, le occasionali solo quelle già scritte. Gli ordini merce non ci sono perché sono già tolti dal guadagno.</span>`:''}</p>`}
 // (casse-v134) media incassata per giorno della settimana (contanti + POS + Satispay, senza distributore) ÷ chiusure di quel giorno; solo in app
 function gsMed(s,e){const a=iso(s),b=iso(e),S=[0,0,0,0,0,0,0],N=[0,0,0,0,0,0,0];
@@ -1707,7 +1737,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v138';
+const VER='casse-v139';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2165,6 +2195,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(b.classList.contains('spt')){const sp=b.closest('.sp'),k=sp.dataset.t+':'+sp.dataset.i;spEd=spEd===k?'':k;
   document.querySelectorAll('.sp[data-t]').forEach(z=>{const o=z===sp&&spEd===k;z.classList.toggle('ed',o);const t=z.querySelector('.spt');if(t)t.setAttribute('aria-expanded',o)});return}
  if(d.smm){const o=b.getAttribute('aria-expanded')!=='true';spMo[d.smm]=o;b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o;return}
+ if(d.rg!=null){const on=b.getAttribute('aria-expanded')!=='true',c=$('#'+b.getAttribute('aria-controls'));on?rgO.add(d.rg):rgO.delete(d.rg);b.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on;return}
  if(d.fm){const on=b.getAttribute('aria-expanded')!=='true',c=$('#fm'+d.fm);b.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on;return}
  if(d.fq){const on=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-fq]').forEach(x=>{const o=x===b&&on,c=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-expanded',o);c.classList.toggle('open',o);c.inert=!o});return}
  if(d.ln){if(d.ln!==LANG){db.lang=d.ln;if(save()){try{sessionStorage.setItem('tbR','1');sessionStorage.setItem('tbL','1')}catch(e){}location.reload()}}return}
