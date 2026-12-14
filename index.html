@@ -714,6 +714,25 @@ html:lang(zh-Hans){font-synthesis:none;line-break:strict}
 :lang(zh-Hans) :is(h2,.ts .tl,.ts.hero .hl,.lsg h3,.pb .pk,#ob .ls){font-family:'TabettoSC',"Songti SC","STSong","Noto Serif CJK SC",serif}
 :lang(zh-Hans) :is(h2,.fgr,.hero .hl,.ts .tl,.pb .pk,.ntf h3,.cpsec,#ob .ls,.lsg h3){letter-spacing:.03em;text-transform:none}
 :lang(zh-Hans) :is(.hint,.tip,p.mute,.fq p,.tr){line-height:1.65}
+/* (casse-v138) Chiusura ordinata: spunta oro, gruppi di fine settimana e fine mese */
+.ck{display:inline-block;width:13px;height:7px;margin-left:10px;border:solid var(--acc);border-width:0 0 2px 2px;transform:translateY(-3px) rotate(-45deg) scale(0);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),opacity .15s}
+.fatto>.ck{transform:translateY(-3px) rotate(-45deg) scale(1);opacity:1}
+#q~.card .row input:not(.l){flex:none;width:7.2em}
+.fm .row.last{border-bottom:1px solid var(--line)}.fm .fmg:last-child .row:last-child{border-bottom:0}
+.fmh{display:flex;align-items:center;gap:8px;padding:12px 0 2px;font-family:'TabettoSC',Georgia,serif;font-size:14.5px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.fmh>span{flex:1}
+.fmx{margin-top:14px}.fmx+.fmx{margin-top:10px}.fmx>.row{gap:10px}.fmx>.row .tg{flex:1}
+.fmx>.row em{font-style:italic;font-family:'TabettoG',Georgia,serif;font-weight:600;font-size:16px;color:var(--mute);white-space:nowrap}
+.fmx>.row em{margin-right:12px}.fmx>.row em.og{color:var(--acc)}.fmx .tg .ck{margin-left:0;flex:none;transform:translateY(-1px) rotate(-45deg) scale(0)}.fmx .tg.fatto>.ck{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.fmx .fm{padding:0 4px 4px 6px}.fmx .fm .row{padding:12px 0;border-bottom:1px solid var(--line)}.fmx .fm .fmg:last-child .row:last-child{border-bottom:0}
+#q .srm{margin-top:6px}
+#q~.card :is(.dm,.dc){position:relative}#q~.card .row.dc span::before{content:none}
+#q~.card :is(.dm,.dc)::before{content:"";position:absolute;left:7px;top:0;width:10px;border:solid rgba(197,160,89,.6);border-width:0 0 0 1.5px;pointer-events:none}
+#q~.card .dm::before{bottom:0}#q~.card .dc::before{height:50%;border-width:0 0 1.5px 1.5px;border-bottom-left-radius:7px}
+#q~.card .dm::after{content:"";position:absolute;left:7px;top:50%;width:10px;border-top:1.5px solid rgba(197,160,89,.6);pointer-events:none}
+#q~.card :is(.dm,.dc)>span:first-child{padding-left:26px}#q~.card .uc.dm{padding-left:12px}
+#q~.card :is(.row:has(+.dm,+.dc,+#cf.open),.dm){border-bottom:0;background:linear-gradient(var(--line),var(--line)) 26px 100%/calc(100% - 26px) 1px no-repeat}#q~.card .uca.dc{padding-left:26px}
+@media (prefers-reduced-motion:reduce){.ck{transition:none}}
 </style>
 </head>
 <body>
@@ -859,35 +878,34 @@ function vChiusura(){
  const rep=db.reparti.map(n=>`<label class="row"><span>${esc(n)}</span><input data-r="${esc(n)}" inputmode="decimal" placeholder="0,00" value="${fi(rp[n])}"></label>`).join('')
   // reparti eliminati che hanno un importo in questa chiusura: compaiono in grigio, restano nella quadratura e nel salvataggio
   +Object.keys(rp).filter(n=>!db.reparti.includes(n)).map(n=>`<label class="row old"><span>${esc(n)}<em>eliminato</em></span><input data-r="${esc(n)}" inputmode="decimal" placeholder="0,00" value="${fi(rp[n])}"></label>`).join('');
- const N=ntf(),nn=N.rec.length+N.fare.length,sh=ntShow;ntShow=false;
+ const N=ntf(),nn=N.rec.length+N.fare.length,sh=ntShow,X=[csCard(r),pkCard(r),dsCard(r)];ntShow=false;
  return `${saluto()}<div class="hd"><h1>Chiusura</h1><div class="hr"><span class="pill" id="qp"></span><button type="button" class="bell noprint" id="bell" aria-label="Notifiche${nn?': '+nn+' da fare':''}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>${nn?`<span class="bdg">${nn>9?'9+':nn}</span>`:''}</button></div></div>
  <div id="q"></div>
  <div class="card" style="margin-top:14px"><label class="row"><span>Data</span><input id="d" type="date" value="${cur}"></label></div>
- <h2>Cassa${ib('t-ca')}</h2><div class="card">
+ <h2 id="hca">Cassa${ib('t-ca')}<i class="ck" aria-hidden="true"></i></h2><div class="card">
   <div class="row"><button class="tg" id="tg" aria-expanded="${cfOpen}">Contanti in cassa</button><input id="ct" aria-label="Contanti in cassa, fondo compreso" inputmode="decimal" placeholder="0,00" value="${db.days[cur]&&(r.c||ucT(r))?fi(c2((r.c||0)+(r.f||0)-ucT(r))):''}"></div>
-  <div id="cf" class="cl${cfOpen?' open':''}"${cfOpen?'':' inert'}><div><label class="row sub"><span>Fondo cassa</span><input id="f" inputmode="decimal" placeholder="0,00" value="${fi(r.f!=null?r.f:db.fondo)}"></label>${svOn('uc')||(r.uc||[]).length?`<div id="ucl">${(r.uc||[]).map(ucRow).join('')}</div><button type="button" class="addr uca" id="uca"><i>+</i>Uscita dalla cassa</button>`:''}<div class="row sub" id="cn"></div></div></div>
+  <div id="cf" class="cl${cfOpen?' open':''}"${cfOpen?'':' inert'}><div><label class="row sub ${svOn('uc')||(r.uc||[]).length?'dm':'dc'}"><span>Fondo cassa</span><input id="f" inputmode="decimal" placeholder="0,00" value="${fi(r.f!=null?r.f:db.fondo)}"></label>${svOn('uc')||(r.uc||[]).length?`<div id="ucl">${(r.uc||[]).map(ucRow).join('')}</div><button type="button" class="addr uca dc" id="uca"><i>+</i>Uscita dalla cassa</button>`:''}</div></div>
   <label class="row"><span>POS</span><input id="pos" inputmode="decimal" placeholder="0,00" value="${fi(r.pos)}"></label>
   <label class="row"><span>Satispay</span><input id="sat" inputmode="decimal" placeholder="0,00" value="${fi(r.sat)}"></label>
   <label class="row sub dc last"><span>di cui su scontrino</span><input id="pse" inputmode="decimal" placeholder="0,00" value="${r.pe!=null?fi(r.pe):''}"></label></div>
- <p class="mute hint tip" id="t-ca"><span class="tr"><b>Contanti in cassa</b>Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo e ti mostra i contanti incassati.</span><span class="tr"><b>di cui su scontrino</b>Ogni sera: copia la riga dei pagamenti elettronici dallo scontrino di chiusura del registratore. È la parte di POS e Satispay pagata su merce con scontrino: il resto (tabacchi, Lotto, Gratta e Vinci, ricariche) Tabetto lo mette nel prospetto POS del PDF per la commercialista.</span>${svOn('uc')||(r.uc||[]).length?'<span class="tr"><b>Uscita dalla cassa</b>Se hai pagato qualcosa con i soldi della cassa (es. il corriere), scrivilo qui: Tabetto lo rimette nell\'incasso, così i conti tornano. La spesa va scritta anche in Spese.</span>':''}</p>
- <h2>Incassi per reparto${ib('t-rep')}</h2><div class="card">${rep}</div>
+ <p class="mute hint tip" id="t-ca"><span class="tr"><b>Contanti in cassa</b>Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo: i contanti incassati li vedi nel riquadro in alto, alla voce «Contanti senza fondo».</span><span class="tr"><b>di cui su scontrino</b>Ogni sera: copia la riga dei pagamenti elettronici dallo scontrino di chiusura del registratore. È la parte di POS e Satispay pagata su merce con scontrino: il resto (tabacchi, Lotto, Gratta e Vinci, ricariche) Tabetto lo mette nel prospetto POS del PDF per la commercialista.</span>${svOn('uc')||(r.uc||[]).length?'<span class="tr"><b>Uscita dalla cassa</b>Se hai pagato qualcosa con i soldi della cassa (es. il corriere), scrivilo qui: Tabetto lo rimette nell\'incasso, così i conti tornano. La spesa va scritta anche in Spese.</span>':''}</p>
+ <h2 id="hre">Incassi per reparto${ib('t-rep')}<i class="ck" aria-hidden="true"></i></h2><div class="card">${rep}</div>
  <p class="mute hint tip" id="t-rep"><span class="tr"><b>Ogni sera</b>Copia il totale di ogni reparto dallo scontrino di chiusura del registratore.</span><span class="tr"><b>Tabacco</b>Non va qui: il suo guadagno si calcola dagli ordini in Spese.</span></p>
- <h2 id="hb">Brightstar${ib('t-bw')}</h2><div class="card"><div class="row"><span>Saldo terminale della sera</span><span class="sg" role="group" aria-label="Saldo terminale della sera"><button type="button" data-bs="1" class="${bsS>0?'on':''}" aria-pressed="${bsS>0}">Devo io</button><button type="button" data-bs="-1" class="${bsS<0?'on':''}" aria-pressed="${bsS<0}">Mi devono</button></span></div>
-  <label class="row sub"><span>Importo saldo</span><input id="bs" aria-label="Importo del saldo Brightstar" inputmode="decimal" placeholder="0,00" value="${r.bs?fi(Math.abs(r.bs)):''}"></label>
-  <label class="row"><span>Aggio Gioco Lotto</span><input id="ao" inputmode="decimal" placeholder="0,00" value="${r.ao!=null?fi(r.ao):r.eg!=null?fi(aggioLotto(r.eg)):''}"></label>
+ <h2 id="hb">Brightstar${ib('t-bw')}<i class="ck" aria-hidden="true"></i></h2><div class="card"><div class="row"><span>Saldo terminale</span><span class="sg" role="group" aria-label="Saldo terminale"><button type="button" data-bs="1" class="${bsS>0?'on':''}" aria-pressed="${bsS>0}">Devo io</button><button type="button" data-bs="-1" class="${bsS<0?'on':''}" aria-pressed="${bsS<0}">Mi devono</button></span></div>
+  <label class="row sub dc"><span>Importo saldo</span><input id="bs" aria-label="Importo del saldo Brightstar" inputmode="decimal" placeholder="0,00" value="${r.bs?fi(Math.abs(r.bs)):''}"></label>
   <label class="row"><span>Ordine Gratta e Vinci</span><input id="og" inputmode="decimal" placeholder="0,00" value="${fi(r.og)}"></label>
   <label class="row sub dc last"><span>di cui Lotteria Italia</span><input id="ol" inputmode="decimal" placeholder="0,00" value="${fi(r.ol)}"></label></div>
- <p class="mute hint tip" id="t-bw"><span class="tr"><b>Saldo terminale della sera</b>Ogni sera: copia il saldo del terminale e scegli «Devo io» o «Mi devono». È solo un promemoria di quanto ti addebiteranno, non un guadagno.</span><span class="tr"><b>Aggio Gioco Lotto</b>Ogni martedì: copia la riga «Aggio Gioco» dall'estratto conto del Lotto (terminale o portale). È il tuo guadagno sul Lotto. Se il martedì ${gx('sei chiuso','sei chiusa','non apri')}, scrivilo nell'ultimo giorno aperto prima.</span><span class="tr"><b>Ordine Gratta e Vinci</b>Il giorno dell'ordine: scrivi quanto paghi, come sull'ordine.</span><span class="tr"><b>di cui Lotteria Italia</b>Solo se nell'ordine ci sono anche biglietti della Lotteria: la parte pagata per quelli.</span></p>
- <h2 id="hl">LisPoint${ib('t-lp')}</h2><div class="card"><label class="row"><span>Compensi LIS Pay</span><input id="lp" inputmode="decimal" placeholder="0,00" value="${fi(r.lp)}"></label>
-  <label class="row last"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
+ <p class="mute hint tip" id="t-bw"><span class="tr"><b>Saldo terminale</b>Ogni sera: copia il saldo del terminale e scegli «Devo io» o «Mi devono». È solo un promemoria di quanto ti addebiteranno, non un guadagno.</span><span class="tr"><b>Ordine Gratta e Vinci</b>Il giorno dell'ordine: scrivi quanto paghi, come sull'ordine.</span><span class="tr"><b>di cui Lotteria Italia</b>Solo se nell'ordine ci sono anche biglietti della Lotteria: la parte pagata per quelli.</span></p>
+ ${fmT('w','Fine settimana',`<div class="fmg">${fmH('hao','Lotto','t-ao')}<label class="row"><span>Aggio Gioco Lotto</span><input id="ao" inputmode="decimal" placeholder="0,00" value="${r.ao!=null?fi(r.ao):r.eg!=null?fi(aggioLotto(r.eg)):''}"></label></div>`)}
+ ${fmT('m','Fine mese',`<div class="fmg">${fmH('hl','LisPoint','t-lp')}<label class="row"><span>Compensi LIS Pay</span><input id="lp" inputmode="decimal" placeholder="0,00" value="${fi(r.lp)}"></label>
+  <label class="row"><span>Compensi LIS Holding</span><input id="lh" inputmode="decimal" placeholder="0,00" value="${fi(r.lh)}"></label></div>
+  <div class="fmg">${fmH('hco','Commissioni','t-co')}<label class="row"><span>Commissioni POS</span><input id="cp" inputmode="decimal" placeholder="0,00" value="${fi(r.cp)}"></label>
+  <label class="row"><span>Commissioni Satispay</span><input id="cq" inputmode="decimal" placeholder="0,00" value="${fi(r.cq)}"></label></div>
+  ${X.map(x=>x[0]).join('')}`)}
+ <p class="mute hint tip" id="t-ao"><span class="tr"><b>Aggio Gioco Lotto</b>Ogni martedì: copia la riga «Aggio Gioco» dall'estratto conto del Lotto (terminale o portale). È il tuo guadagno sul Lotto. Se il martedì ${gx('sei chiuso','sei chiusa','non apri')}, scrivilo nell'ultimo giorno aperto prima.</span></p>
  <p class="mute hint tip" id="t-lp"><span class="tr"><b>Compensi LIS Pay</b>Bollette, PagoPA, bollo auto, MAV/RAV, F24: copia il totale «Compensi» dall'estratto conto LisPoint.</span><span class="tr"><b>Compensi LIS Holding</b>Ricariche: copia il totale «Compensi» dall'estratto conto.</span><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto.</span></p>
- <h2 id="hco">Commissioni POS e Satispay${ib('t-co')}</h2><div class="card"><label class="row"><span>POS</span><input id="cp" inputmode="decimal" placeholder="0,00" value="${fi(r.cp)}"></label>
-  <label class="row last"><span>Satispay</span><input id="cq" inputmode="decimal" placeholder="0,00" value="${fi(r.cq)}"></label></div>
  <p class="mute hint tip" id="t-co"><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto: copi quelle del mese appena finito. La campanella ti ricorda e ti porta alla Chiusura giusta.</span><span class="tr"><b>Commissioni POS</b>Copia il «Totale commissioni» dal PDF «Detrazioni fiscali» del portale incassi. La riga porta il mese dopo: per novembre copi la riga 12.</span><span class="tr"><b>Commissioni Satispay</b>Copia la riga «Commissioni» del riepilogo mensile di Satispay.</span><span class="tr"><b>Nei conti</b>Non hanno IVA: Tabetto le toglie dal guadagno netto, come una spesa.</span></p>
- ${csCard(r)}
- ${pkCard(r)}
- ${dsCard(r)}
- <div class="card sr" id="sr" hidden></div>
+ ${X.map(x=>x[1]).join('')}
  <div class="acts"><button class="btn" id="save">Salva chiusura</button>${db.days[cur]?'<button class="btn ghost" id="del">Elimina</button>':''}</div>`}
 
 const g0=s=>num(($(s)||{}).value);
@@ -896,9 +914,9 @@ const svOn=k=>!!(db.sv||{})[k];
 // (casse-v118) servizi a compensi mensili aggiunti dal tabaccaio: db.cs [{i codice, n nome, iva 1 = cifra con IVA 22%, x 1 = eliminato ma con cifre scritte}], cifre del giorno in r.cm {codice: compenso}
 const CSP=[['Western Union',0],['MoneyGram',0],['Ria',0],['Mooney',0],['PayTipper',0],['PuntoPoste',1],['BRT Fermopoint',1],['InPost',1],['Amazon Hub',1]];
 const csL=()=>(db.cs||[]).filter(x=>!x.x),csN=r=>!!r.cm&&Object.keys(r.cm).length>0,csT=t=>(db.cs||[]).filter(x=>!x.x||t.cs[x.i]),csI=x=>x.iva?' (con IVA)':'';
-function csCard(r){const m=r.cm||{},L=(db.cs||[]).filter(x=>!x.x||m[x.i]!=null);if(!L.length)return '';
- return `<h2 id="hcs">Altri servizi${ib('t-cs')}</h2><div class="card">${L.map((x,j)=>`<label class="row${j===L.length-1?' last':''}"><span>${esc(x.n)}${csI(x)}</span><input data-cm="${esc(x.i)}" inputmode="decimal" placeholder="0,00" value="${fi(m[x.i])}"></label>`).join('')}</div>
- <p class="mute hint tip" id="t-cs"><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto.</span><span class="tr"><b>Cosa scrivere</b>Il totale dei compensi del mese, dall'estratto conto di ogni servizio. Per i servizi «con IVA» Tabetto toglie da solo il 22%.</span></p>`}
+function csCard(r){const m=r.cm||{},L=(db.cs||[]).filter(x=>!x.x||m[x.i]!=null);if(!L.length)return ['',''];
+ return [`<div class="fmg">${fmH('hcs','Altri servizi','t-cs')}${L.map((x,j)=>`<label class="row${j===L.length-1?' last':''}"><span>${esc(x.n)}${csI(x)}</span><input data-cm="${esc(x.i)}" inputmode="decimal" placeholder="0,00" value="${fi(m[x.i])}"></label>`).join('')}</div>`,
+ `<p class="mute hint tip" id="t-cs"><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto.</span><span class="tr"><b>Cosa scrivere</b>Il totale dei compensi del mese, dall'estratto conto di ogni servizio. Per i servizi «con IVA» Tabetto toglie da solo il 22%.</span></p>`]}
 function csR(t){const L=csT(t);if(!L.length)return '';
  return `<h2>Altri servizi${ib('t-css')}</h2><div class="card">${L.map(x=>`<div class="row"><span>${esc(x.n)}${csI(x)}</span><b>${eur((t.cs[x.i]||{}).v||0)}</b></div>`).join('')}
  <div class="row gu"><span>Guadagno</span><b>${eur(t.gs)}</b></div></div>
@@ -910,11 +928,11 @@ function csAdd(){const i=$('#csn'),n=(i.value||'').trim().slice(0,30);if(!n){cam
  if(o){delete o.x;o.n=n}else{const c={i:'c'+(L.reduce((a,x)=>Math.max(a,+String(x.i).slice(1)||0),0)+1),n};if(csIv)c.iva=1;L.push(c)}
  csNm='';csIv=0;if(!save())return;hap();render();toast(o?'Servizio riattivato':'Servizio aggiunto')}
 // (casse-v116) Uscite di cassa: soldi presi dalla cassa (es. corriere). Non sono spese in più (si scrivono già in Spese): si riaggiungono ai contanti incassati
-const ucT=r=>c2((r.uc||[]).reduce((a,x)=>a+(+x.v||0),0)),ucRow=x=>`<div class="row sub uc"><input class="l" data-uc="n" aria-label="Per cosa" placeholder="Per cosa (es. UPS)" maxlength="30" enterkeyhint="next" autocomplete="off" value="${esc(x.n||'')}"><input data-uc="v" aria-label="Importo uscita" inputmode="decimal" placeholder="0,00" value="${fi(x.v)}"></div>`;
-function pkCard(r){const u=svOn('ups')||r.ku!=null,p=svOn('pp')||r.kp!=null;if(!u&&!p)return '';
+const ucT=r=>c2((r.uc||[]).reduce((a,x)=>a+(+x.v||0),0)),ucRow=x=>`<div class="row sub uc dm"><input class="l" data-uc="n" aria-label="Per cosa" placeholder="Per cosa (es. UPS)" maxlength="30" enterkeyhint="next" autocomplete="off" value="${esc(x.n||'')}"><input data-uc="v" aria-label="Importo uscita" inputmode="decimal" placeholder="0,00" value="${fi(x.v)}"></div>`;
+function pkCard(r){const u=svOn('ups')||r.ku!=null,p=svOn('pp')||r.kp!=null;if(!u&&!p)return ['',''];
  const f=(id,l,v,last)=>`<label class="row${last?' last':''}"><span>${l}</span><input id="${id}" inputmode="decimal" placeholder="0,00" value="${fi(v)}"></label>`;
- return `<h2 id="hpk">Compensi pacchi${ib('t-pk')}</h2><div class="card">${u?f('ku','Compensi UPS',r.ku,!p):''}${p?f('kp','Compensi ProntoPacco',r.kp,1):''}</div>
- <p class="mute hint tip" id="t-pk"><span class="tr"><b>Compensi UPS</b>Nell'ultimo giorno aperto del mese, la cifra della mail.</span><span class="tr"><b>Compensi ProntoPacco</b>Nel giorno della fattura, il totale della fattura.</span><span class="tr"><b>IVA</b>Scrivi le cifre con l'IVA: Tabetto toglie da solo il 22% e il resto è guadagno.</span></p>`}
+ return [`<div class="fmg">${fmH('hpk','Pacchi','t-pk')}${u?f('ku','Compensi UPS',r.ku,!p):''}${p?f('kp','Compensi ProntoPacco',r.kp,1):''}</div>`,
+ `<p class="mute hint tip" id="t-pk"><span class="tr"><b>Compensi UPS</b>Nell'ultimo giorno aperto del mese, la cifra della mail.</span><span class="tr"><b>Compensi ProntoPacco</b>Nel giorno della fattura, il totale della fattura.</span><span class="tr"><b>IVA</b>Scrivi le cifre con l'IVA: Tabetto toglie da solo il 22% e il resto è guadagno.</span></p>`]}
 // (casse-v89) Distributore automatico 24/7: 1 volta al mese dal portale; (casse-v92) scheda sempre visibile con l'interruttore acceso
 const dsOn=t=>svOn('ds')||!!(t.ds||t.dsa);
 // (casse-v92) giorni di chiusura: db.chiu numero (vecchio), -1 nessuno, oppure elenco di giorni 0 domenica … 6 sabato
@@ -940,16 +958,21 @@ function fuoriGiorno(r){const o=db.days[cur]||{},L=[];
  for(const k in PER){const {w,f}=PER[k];if(!f.some(x=>r[x]!=null&&JSON.stringify(r[x])!==JSON.stringify(o[x])))continue;const p0=perDi(cur,w);if(cur===p0.g)continue;
   const pp=perPrima(p0,w),fatto=Object.keys(db.days).some(d=>d!==cur&&haDato(db.days[d],k)&&perDato(d,w).a===pp.a);L.push({k,p:cur<p0.g&&!fatto?pp:p0})}
  return L}
-const FL={ao:['hb','ao'],lp:['hl','lp'],ku:['hpk','ku'],co:['hco','cp'],ds:['hds','dsv'],cs:['hcs','hcs']};
+const FL={ao:['hao','ao'],lp:['hl','lp'],ku:['hpk','ku'],co:['hco','cp'],ds:['hds','dsv'],cs:['hcs','hcs']};
 const FN={ao:["L'Aggio Gioco Lotto","l'Aggio Gioco Lotto"],lp:['I compensi LisPoint','i compensi LisPoint'],ku:['I compensi UPS','i compensi UPS'],co:['Le commissioni POS e Satispay','le commissioni POS e Satispay'],ds:['Il Distributore 24/7','le cifre del distributore'],cs:['I compensi degli altri servizi','i compensi degli altri servizi']};
 function fuoriMsg(L){const gl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}),w=L.every(x=>PER[x.k].w),m=L.every(x=>!PER[x.k].w);
  const righe=L.map(({k,p})=>`${FN[k][0]} ${PER[k].w?'della settimana '+setL(p.a):'di '+mesL(p.a.slice(0,7))} ${k==='lp'||k==='ku'||k==='cs'||k==='co'?'si scrivono':'si scrive'} nella Chiusura di ${gl(p.g)}.`);
  const c=L.map(x=>FN[x.k][1]);
  return {t:w?'Si scrive a fine settimana':m?'Si scrive a fine mese':'Si scrivono a fine periodo',m:righe.join('\n')+`\nLa campanella ti ci porta. Per salvare questa chiusura cancella ${c.length>1?c.slice(0,-1).join(', ')+' e '+c[c.length-1]:c[0]}.`,ok:'Capito',no:false}}
-function dsCard(r){if(!svOn('ds')&&r.dsv==null&&r.dsa==null)return '';
- return `<h2 id="hds">Distributore 24/7${ib('t-ds')}</h2><div class="card"><label class="row"><span>Totale venduto</span><input id="dsv" inputmode="decimal" placeholder="0,00" value="${fi(r.dsv)}"></label>
-  <label class="row sub dc last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>
- <p class="mute hint tip" id="t-ds"><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto, dal portale del distributore.</span><span class="tr"><b>Totale venduto</b>Copia «Totale prodotti venduti».</span><span class="tr"><b>di cui accessori</b>Somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali. Se hai solo il PDF, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche.</span></p>`}
+function fmApri(i){const c=i&&i.closest('.cl:not(.open)');if(!c||!c.id.startsWith('fm'))return;c.classList.add('open');c.inert=false;$('[aria-controls='+c.id+']').setAttribute('aria-expanded','true')}
+function fmH(id,n,t){return `<div class="fmh" id="${id}"><span>${n}${ib(t)}</span></div>`}
+// (casse-v138) tendine «Fine settimana» e «Fine mese»: aperte da sole nel giorno giusto o se hanno cifre; accanto il giorno in cui si scrivono
+function fmT(w,n,html){const g=perDi(cur,w==='w').g,o=g===cur||/value="[^"]/.test(html);
+ return `<div class="card fq fmx"><div class="row"><button type="button" class="tg" data-fm="${w}" aria-expanded="${o}" aria-controls="fm${w}"><span class="ar">${ARR}</span>${n}<i class="ck" aria-hidden="true"></i></button><em${g===cur?' class="og"':''}>${g===cur?'Oggi':dK(g).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}</em></div><div class="cl${o?' open':''}" id="fm${w}"${o?'':' inert'}><div class="fm">${html}</div></div></div>`}
+function dsCard(r){if(!svOn('ds')&&r.dsv==null&&r.dsa==null)return ['',''];
+ return [`<div class="fmg">${fmH('hds','Distributore 24/7','t-ds')}<label class="row"><span>Totale venduto</span><input id="dsv" inputmode="decimal" placeholder="0,00" value="${fi(r.dsv)}"></label>
+  <label class="row sub dc last"><span>di cui accessori</span><input id="dsa" inputmode="decimal" placeholder="0,00" value="${fi(r.dsa)}"></label></div>`,
+ `<p class="mute hint tip" id="t-ds"><span class="tr"><b>Quando</b>Una volta al mese, nell'ultimo giorno aperto, dal portale del distributore.</span><span class="tr"><b>Totale venduto</b>Copia «Totale prodotti venduti».</span><span class="tr"><b>di cui accessori</b>Somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali. Se hai solo il PDF, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche.</span></p>`]}
 function read(){const g=s=>num(($(s)||{}).value),rep={},cm={};
  document.querySelectorAll('[data-r]').forEach(i=>{if(i.value.trim()!=='')rep[i.dataset.r]=num(i.value)});
  // altri servizi: come LisPoint, anche 0 conta come scritto
@@ -1007,7 +1030,7 @@ function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x
  const one=r.length===1&&!['lp','ku','co','ds','cs'].includes(r[0].k),per=mode==='settimana'?'in questa settimana':mode==='mese'?'in questo mese':"in quest'anno";
  return `<button type="button" class="av mx noprint" id="avr">⚠︎ Guadagno incompleto: ${per} ${one?'manca':'mancano'} ${P.length===1?P[0]:P.slice(0,-1).join(', ')+' e '+P[P.length-1]} ›</button>`}
 async function ntVai(x){ntChiudi();
- const vai=(h,i)=>{const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
+ const vai=(h,i)=>{fmApri($('#'+i));const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
  const dl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
  if(x.k==='lo'){if(!(await lascia()))return;const n=lsDi(x.f).length;view='spese';LSO=n?x.f:null;render();if(!n){mnApri(x.f);return}const g=[...document.querySelectorAll('.lsg[data-g]')].find(z=>z.dataset.g===x.f);if(g)setTimeout(()=>scrollTo({top:g.getBoundingClientRect().top+scrollY-90,behavior:RM()?'auto':'smooth'}),60);return}
  if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';impS='bk';render();vai('hbk','bk');return}
@@ -1031,19 +1054,19 @@ function calc(){const q=$('#q');if(!q)return;
  const badge=st==='ko'?`<div class="qb ko${pop}"><i>!</i><div><span>Differenza</span><b>${eur(d)}</b><span class="qt">I reparti superano l'incassato di ${eur(-d)}: controlla gli importi copiati dal registratore e i contanti contati.</span></div></div>`
   :st==='e'?`<p class="mute" style="margin:0 4px 10px">Inserisci gli importi per vedere il totale della serata.</p>`:'';
  q.innerHTML=`${st==='ko'?badge:''}<div class="ts${st==='ko'?' ko':''}${pop}"><span class="tl">Incassato stasera</span><div class="tv">${bigEur(inc)}</div>
- <div class="hs">Totale reparti ${eur(tr)}</div>
- <div class="tg2"><div class="tb"><span>Contanti</span><b${r.c<0?' class="neg"':''}>${eur(r.c)}</b></div><div class="tb"><span>POS + Satispay</span><b>${eur(el)}</b></div></div></div>`;
- const cn=$('#cn');if(cn)cn.innerHTML=r.c<0?`<span class="ko">Contanti incassati (senza fondo)</span><b class="ko">${eur(r.c)}</b>`:`<span>Contanti incassati (senza fondo)</span><b>${eur(r.c)}</b>`;
- srRiga(inc);
+ <div class="hs">Totale reparti ${eur(tr)}</div>${srRiga(inc)}
+ <div class="tg2"><div class="tb"><span>Contanti senza fondo</span><b${r.c<0?' class="neg"':''}>${eur(r.c)}</b></div><div class="tb"><span>POS + Satispay</span><b>${eur(el)}</b></div></div></div>`;
+ const pn=q=>{const i=$(q);return !!i&&i.value.trim()!==''},ok=(id,v)=>{const h=$('#'+id);if(h)h.classList.toggle('fatto',!!v)},rI=[...document.querySelectorAll('[data-r]')];
+ ok('hca',pn('#ct')&&pn('#pos')&&pn('#sat')&&(!(r.pos||r.sat)||pn('#pse')));ok('hre',rI.length&&rI.every(i=>i.value.trim()!==''));ok('hb',pn('#bs'));
+ document.querySelectorAll('.fmx').forEach(x=>x.querySelector('.tg').classList.toggle('fatto',[...x.querySelectorAll('input:not(#kp)')].every(i=>i.value.trim()!=='')));
  const p=$('#qp');if(p){p.className='pill'+(st==='ko'?' ko':st==='ok'?' al':'')+pop;p.textContent=st==='e'?'Da compilare':st==='ko'?eur(d):eur(inc)}}
 
 // (casse-v86) riga «Stasera» sopra Salva: incassato contro la media degli ultimi 4 giorni uguali (stesso giorno della settimana) con incassi
 const GP=[['delle tue ultime','domeniche','della tua ultima','domenica'],['dei tuoi ultimi','lunedì','del tuo ultimo','lunedì'],['dei tuoi ultimi','martedì','del tuo ultimo','martedì'],['dei tuoi ultimi','mercoledì','del tuo ultimo','mercoledì'],['dei tuoi ultimi','giovedì','del tuo ultimo','giovedì'],['dei tuoi ultimi','venerdì','del tuo ultimo','venerdì'],['dei tuoi ultimi','sabati','del tuo ultimo','sabato']];
 function srMedia(k){const v=[],d=new Date(k+'T12:00');for(let i=0;i<26&&v.length<4;i++){d.setDate(d.getDate()-7);const r=db.days[iso(d)];if(!r)continue;const x=c2((r.c||0)+(r.pos||0)+(r.sat||0));if(x>0)v.push(x)}
  return v.length?{n:v.length,m:media(v.reduce((a,b)=>c2(a+b),0),v.length)}:null}
-function srRiga(inc){const el=$('#sr');if(!el)return;el.hidden=!(inc>0);if(el.hidden)return;
- const M=srMedia(cur),g=GP[new Date(cur+'T12:00').getDay()],v=M&&varp(inc,M.m);
- el.innerHTML=`<div class="srt"><span>Stasera</span><b>${eur(inc)}</b></div>${M?`<div class="srm">${v==null?'':`<span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span> `}sulla media ${M.n>1?g[0]+' '+M.n+' '+g[1]:g[2]+' '+g[3]} · ${eur(M.m)}</div>`:''}`}
+function srRiga(inc){const M=inc>0&&srMedia(cur);if(!M)return '';const D=new Date(cur+'T12:00').getDay(),g=GP[D],v=varp(inc,M.m);
+ return `<div class="hs srm" id="sr">${v==null?'':`<span class="chip${v>0?' up':v<0?' dn':''}">${pct(v)}</span> `}sulla media ${M.n>1?(D?'degli ultimi ':'delle ultime ')+M.n+' '+g[1]:(D?"dell'ultimo ":"dell'ultima ")+g[3]}</div>`}
 // (casse-v86) campi di ogni sera rimasti vuoti (solo per una chiusura nuova): Contanti, POS, Satispay, reparti, saldo Brightstar
 function vuoti(){if(db.days[cur])return [];const l=[['#ct','Contanti in cassa'],['#pos','POS'],['#sat','Satispay']].map(([q,n])=>[$(q),n]);
  db.reparti.forEach(n=>l.push([document.querySelector(`[data-r="${CSS.escape(n)}"]`),n]));l.push([$('#bs'),'Saldo Brightstar']);if(g0('#pos')||g0('#sat'))l.push([$('#pse'),'di cui su scontrino']);
@@ -1684,7 +1707,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v137';
+const VER='casse-v138';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2142,6 +2165,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(b.classList.contains('spt')){const sp=b.closest('.sp'),k=sp.dataset.t+':'+sp.dataset.i;spEd=spEd===k?'':k;
   document.querySelectorAll('.sp[data-t]').forEach(z=>{const o=z===sp&&spEd===k;z.classList.toggle('ed',o);const t=z.querySelector('.spt');if(t)t.setAttribute('aria-expanded',o)});return}
  if(d.smm){const o=b.getAttribute('aria-expanded')!=='true';spMo[d.smm]=o;b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o;return}
+ if(d.fm){const on=b.getAttribute('aria-expanded')!=='true',c=$('#fm'+d.fm);b.setAttribute('aria-expanded',on);c.classList.toggle('open',on);c.inert=!on;return}
  if(d.fq){const on=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('[data-fq]').forEach(x=>{const o=x===b&&on,c=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-expanded',o);c.classList.toggle('open',o);c.inert=!o});return}
  if(d.ln){if(d.ln!==LANG){db.lang=d.ln;if(save()){try{sessionStorage.setItem('tbR','1');sessionStorage.setItem('tbL','1')}catch(e){}location.reload()}}return}
  if(d.pl){const ok=()=>{db.pdfl=d.pl;b.parentNode.querySelectorAll('[data-pl]').forEach(x=>{const on=x===b;x.classList.toggle('lon',on);x.setAttribute('aria-pressed',on)});if(save())toast('Salvato')};
@@ -2194,7 +2218,7 @@ A.addEventListener('click',async e=>{const h=e.target.closest('[data-b]');
  if(id==='avr'){view='chiusura';render();ntApri();return}
  if(id==='save'){const r=read();
   if(!r.c&&!r.pos&&!r.sat&&!r.bs&&!r.og&&!r.ol&&r.eg==null&&r.ao==null&&r.lp==null&&r.lh==null&&r.ku==null&&r.kp==null&&r.cp==null&&r.cq==null&&r.dsv==null&&r.dsa==null&&!csN(r)&&!g0('#ct')&&!Object.keys(r.rep).length){campoErr($('#ct'),'Inserisci almeno un importo');return}
-  const fg=fuoriGiorno(r);if(fg.length){await ask(fuoriMsg(fg));const i=$('#'+FL[fg[0].k][1]);if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}
+  const fg=fuoriGiorno(r);if(fg.length){await ask(fuoriMsg(fg));const i=$('#'+FL[fg[0].k][1]);if(i){fmApri(i);i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}
   // una chiusura con soli dati di fine periodo (es. giorno giusto in ferie) non chiede i campi della sera
   const vz=Object.keys(PER).some(k=>haDato(r,k))&&!r.c&&!r.pos&&!r.sat&&!r.bs&&!g0('#ct')&&!Object.keys(r.rep).length?[]:vuoti();if(vz.length&&!(await ask({t:vz.length===1?'Manca un campo':`Mancano ${vz.length} campi`,m:`Non hai scritto: ${vz.map(x=>x[1]).join(', ')}.\nSe stasera era zero, scrivi 0.`,ok:'Salva lo stesso',no:'Scrivili'}))){const i=vz[0][0];i.scrollIntoView({block:'center'});i.focus({preventScroll:true});return}
   if((r.ol||0)>(r.og||0)&&!(await ask({t:'Controlla Lotteria Italia',m:`«di cui Lotteria Italia» (${eur(r.ol)}) è più grande dell'Ordine Gratta e Vinci (${eur(r.og||0)}): l'ordine deve essere il totale, lotteria compresa.`,ok:'Salva comunque',no:'Correggi'})))return;

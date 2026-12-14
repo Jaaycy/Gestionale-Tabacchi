@@ -1,6 +1,12 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
-TR.zh={"Media per giorno":"每天平均",
+TR.zh={"Contanti senza fondo":"现金（不含备用金）",
+"Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo: i contanti incassati li vedi nel riquadro in alto, alla voce «Contanti senza fondo».":"数一数钱箱里所有的钱，包括备用金。Tabetto 会扣掉备用金：实收现金显示在上方的方框里，「现金（不含备用金）」一项。",
+"Saldo terminale":"终端余额",
+"Fine settimana":"周末",
+"Fine mese":"月末",
+"Pacchi":"快递",
+"Media per giorno":"每天平均",
 "sull'anno prima":"同比",
 "La riga sottile è la media dell'anno prima":"细线是去年同期的平均值",
 "Giorni chiusi":"停业日",
@@ -835,6 +841,9 @@ TR.zh={"Media per giorno":"每天平均",
 "gestionale di bottega":"小店账本"};
 // frasi composte: [modello, traduzione]. $1, $2... sono le parti che cambiano (tradotte a loro volta)
 TR.zhP=[
+// (casse-v138) confronto con la media nel riquadro della Chiusura
+[/^sulla media (?:degli ultimi|delle ultime) (\d+) (.+)$/,(m,n,g)=>'相比最近 '+n+' 个'+trS(g)+'的平均'],
+[/^sulla media (?:dell'ultimo|dell'ultima) (.+)$/,(m,g)=>'相比上一个'+trS(g)+'的平均'],
 // (casse-v133) ferie e chiusure straordinarie
 [/^(.+): (\d+) (giorno chiuso|giorni chiusi)$/,(m,a,n)=>a.split(', ').map(trS).join('、')+'：停业 '+n+' 天'],
 [/^(.+): (\d+) (giorno chiuso|giorni chiusi) \((anno prima|mese prima|settimana prima) (\d+)\)\.$/,(m,a,n,x,w,q)=>a.split(', ').map(trS).join('、')+'：停业 '+n+' 天（'+({'anno prima':'去年同期','mese prima':'上个月','settimana prima':'上一周'})[w]+'：'+q+' 天）。'],
