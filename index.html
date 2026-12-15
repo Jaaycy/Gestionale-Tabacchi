@@ -317,6 +317,11 @@ h2 .ib{width:18px;height:18px;font-size:11px;vertical-align:0}
 .av{display:block;width:100%;font:inherit;font-size:13.5px;text-align:left;color:var(--mute);background:rgba(179,171,153,.07);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin:0 0 12px}
 .av+.av{margin-top:-4px}
 .av.mx{color:#e3c27f;background:rgba(217,182,115,.08);border-color:rgba(217,182,115,.42)}
+/* (casse-v146) bozza ripresa: riga piccola in cima alla Chiusura */
+.bz{display:flex;align-items:center;gap:10px;font-size:13.5px;line-height:1.35;color:#e3c27f;background:rgba(217,182,115,.08);border:1px dashed rgba(217,182,115,.42);border-radius:12px;padding:7px 7px 7px 12px;margin:22px 0 12px;animation:bzIn .32s var(--ease)}
+.bz span{flex:1}.bz button{font:inherit;font-weight:600;color:inherit;background:none;border:1px solid rgba(217,182,115,.42);border-radius:9px;padding:6px 11px;min-height:32px;transition:transform .15s}.bz button:active{transform:scale(.96)}
+.lt .bz{color:#7a5618;background:rgba(138,100,32,.07);border-color:rgba(138,100,32,.38)}.lt .bz button{border-color:rgba(138,100,32,.38)}
+@keyframes bzIn{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.bz{animation:none}}
 .hd>:not(h1){margin-top:10px}
 /* bollino col totale accanto al titolo: dalla casse-v44 il totale è nel riquadro in cima, il bollino resta nascosto (stato per i test) */
 #qp{display:none}
@@ -919,7 +924,8 @@ function info(t,m){return ask({t,m,ok:'OK',no:false})}
 // Pallino «i» che mostra/nasconde il suggerimento con quell'id
 const ib=id=>`<button type="button" class="ib" data-tip="${id}" aria-expanded="false" aria-controls="${id}" aria-label="Mostra suggerimento"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5.6" r="1.35"/><rect x="8.9" y="8.3" width="2.2" height="7" rx="1.1"/></svg></button>`;
 function vChiusura(){
- const r=db.days[cur]||{},rp=r.rep||{};bsS=r.bs<0?-1:1;
+ // (casse-v146) bozza: cifre scritte e non salvate (db.bz[giorno]), rimesse al loro posto
+ const B=(db.bz||{})[cur],r=B||db.days[cur]||{},rp=r.rep||{};bsS=r.bs<0?-1:1;
  const rep=db.reparti.map(n=>`<label class="row"><span>${esc(n)}</span><input data-r="${esc(n)}" inputmode="decimal" placeholder="0,00" value="${fi(rp[n])}"></label>`).join('')
   // reparti eliminati che hanno un importo in questa chiusura: compaiono in grigio, restano nella quadratura e nel salvataggio
   +Object.keys(rp).filter(n=>!db.reparti.includes(n)).map(n=>`<label class="row old"><span>${esc(n)}<em>eliminato</em></span><input data-r="${esc(n)}" inputmode="decimal" placeholder="0,00" value="${fi(rp[n])}"></label>`).join('');
@@ -928,10 +934,10 @@ function vChiusura(){
  const LO=svOn('lo')||!!r.bs,GV=svOn('gv')||r.og!=null||r.ol!=null,LA=svOn('lo')||r.ao!=null||r.eg!=null,LI=svOn('lis')||r.lp!=null||r.lh!=null,SAT=svOn('sat')||!!r.sat||r.cq!=null,
   cm=r.cm||{},cg=r.cg||{},PG=(db.cs||[]).filter(x=>x.k==='p'&&(!x.x||cm[x.i]!=null)),GI=(db.cs||[]).filter(x=>x.k==='g'&&(!x.x||cg[x.i]!=null)),PZ=pzR(r);
  return `${saluto()}<div class="hd"><h1>Chiusura</h1><div class="hr"><span class="pill" id="qp"></span><button type="button" class="bell noprint" id="bell" aria-label="Notifiche${nn?': '+nn+' da fare':''}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>${nn?`<span class="bdg">${nn>9?'9+':nn}</span>`:''}</button></div></div>
- <div id="q"></div>
+ ${B?'<div class="bz" role="status"><span>Ho ripreso le cifre che non avevi salvato</span><button type="button" id="bzx">Scarta</button></div>':''}<div id="q"></div>
  <div class="card" style="margin-top:14px"><label class="row"><span>Data</span><input id="d" type="date" value="${cur}"></label></div>
  <h2 id="hca">Cassa${ib('t-ca')}<i class="ck" aria-hidden="true"></i></h2><div class="card">
-  <div class="row"><button class="tg" id="tg" aria-expanded="${cfOpen}">Contanti in cassa</button><input id="ct" aria-label="Contanti in cassa, fondo compreso" inputmode="decimal" placeholder="0,00" value="${db.days[cur]&&(r.c||ucT(r))?fi(c2((r.c||0)+(r.f||0)-ucT(r))):''}"></div>
+  <div class="row"><button class="tg" id="tg" aria-expanded="${cfOpen}">Contanti in cassa</button><input id="ct" aria-label="Contanti in cassa, fondo compreso" inputmode="decimal" placeholder="0,00" value="${(B||db.days[cur])&&(r.c||ucT(r))?fi(c2((r.c||0)+(r.f||0)-ucT(r))):''}"></div>
   <div id="cf" class="cl${cfOpen?' open':''}"${cfOpen?'':' inert'}><div><label class="row sub ${svOn('uc')||(r.uc||[]).length?'dm':'dc'}"><span>Fondo cassa</span><input id="f" inputmode="decimal" placeholder="0,00" value="${fi(r.f!=null?r.f:db.fondo)}"></label>${svOn('uc')||(r.uc||[]).length?`<div id="ucl">${(r.uc||[]).map(ucRow).join('')}</div><button type="button" class="addr uca dc" id="uca"><i>+</i>Uscita dalla cassa</button>`:''}</div></div>
   <label class="row"><span>POS</span><input id="pos" inputmode="decimal" placeholder="0,00" value="${fi(r.pos)}"></label>
   ${SAT?`<label class="row"><span>Satispay</span><input id="sat" inputmode="decimal" placeholder="0,00" value="${fi(r.sat)}"></label>`:''}
@@ -1077,11 +1083,13 @@ function ntf(){const T=todayK,L0=lun(T),rec=[],fare=[],wT=new Set(),S={ao:new Se
  // (casse-v60) backup: dopo 30 giorni dall'ultimo (o mai fatto); tolta col cestino torna dopo 7 giorni
  const bkG=k=>k?Math.round((dK(T)-dK(k))/864e5):1e9;if(Object.keys(db.days).length&&bkG(db.bk)>=30&&bkG(db.bkx)>=7)fare.push({k:'bk',t:'Fai il backup',s:db.bk?'Ultimo: '+dK(db.bk).toLocaleDateString(LOC(),{day:'numeric',month:'long'}):'Non risulta ancora un backup'});
  // (casse-v63) chiusure mancanti degli ultimi 7 giorni (fino a ieri), tranne il giorno di chiusura; tolte col cestino non tornano
- const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!chiuso(g)&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
+ const DK=Object.keys(db.days);if(DK.length){const p0=DK.reduce((a,b)=>a<b?a:b),X=db.cmx||[];for(let g=addD(T,-7);g<T;g=addD(g,1))if(g>=p0&&!db.days[g]&&!(db.bz||{})[g]&&!chiuso(g)&&!X.includes(g)){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});rec.push({k:'cm',a:g,b:g,t:'Chiusura mancante',s:l[0].toUpperCase()+l.slice(1)})}}
+ // (casse-v146) bozze dei giorni passati: restano finché si salvano o si scartano (niente cestino)
+ for(const g of Object.keys(db.bz||{}).sort())if(g<T){const l=dK(g).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});fare.push({k:'bz',a:g,b:g,t:'Chiusura lasciata a metà',s:l[0].toUpperCase()+l.slice(1)})}
  // (casse-v132) promemoria tolti col cestino: solo quel periodo, il periodo dopo torna
  const NX=db.ntx||[],ok=x=>!NX.includes(x.k+':'+x.a);
  return {rec:rec.filter(ok),fare:fare.filter(ok)}}
-function ntPanel(N){const it=(x,c,i)=>sw('nt:'+(x.k==='lo'?'lo:'+encodeURIComponent(x.f):x.k==='bk'?'bk':x.k==='cm'?'cm:'+x.a:'px:'+x.k+':'+x.a),it0(x,c,i),1),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
+function ntPanel(N){const it=(x,c,i)=>x.k==='bz'?it0(x,c,i):sw('nt:'+(x.k==='lo'?'lo:'+encodeURIComponent(x.f):x.k==='bk'?'bk':x.k==='cm'?'cm:'+x.a:'px:'+x.k+':'+x.a),it0(x,c,i),1),it0=(x,c,i)=>`<button type="button" class="it" data-nt="${c}${i}"><span class="dt ${c}"></span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ch2">›</span></button>`;
  if(!N.rec.length&&!N.fare.length)return '<div class="ntf noprint" id="ntp"><p class="nt0">Tutto a posto: niente da copiare ✓</p></div>';
  return `<div class="ntf noprint" id="ntp">${N.rec.length?'<h3 class="r">Da recuperare</h3>'+N.rec.map((x,i)=>it(x,'r',i)).join(''):''}${N.fare.length?'<h3 class="g">Da fare</h3>'+N.fare.map((x,i)=>it(x,'g',i)).join(''):''}</div>`}
 // Riepilogo: avviso se nel periodo mostrato manca un dato passato (solo settimana, mese, anno)
@@ -1094,22 +1102,23 @@ function mancaP(s,e){const a=iso(s),b=iso(e),r=ntf().rec.filter(x=>x.k!=='cm'&&x
 async function ntVai(x){ntChiudi();
  const vai=(h,i)=>{fmApri($('#'+i));const H=$('#'+h);if(H)H.scrollIntoView({behavior:'smooth',block:'start'});const I=$('#'+i);if(I)setTimeout(()=>I.focus({preventScroll:true}),350)};
  const dl=k=>dK(k).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
- if(x.k==='lo'){if(!(await lascia()))return;const n=lsDi(x.f).length;view='spese';LSO=n?x.f:null;render();if(!n){mnApri(x.f);return}const g=[...document.querySelectorAll('.lsg[data-g]')].find(z=>z.dataset.g===x.f);if(g)setTimeout(()=>scrollTo({top:g.getBoundingClientRect().top+scrollY-90,behavior:RM()?'auto':'smooth'}),60);return}
- if(x.k==='bk'){if(!(await lascia()))return;view='impostazioni';impS='bk';render();vai('hbk','bk');return}
- if(x.k==='ot'){if(!(await lascia()))return;of={e:-1,d:x.b<todayK?x.b:todayK,n:'',r:null,v:'',s:0,o:1};view='spese';render();vai('ordsec','ov');toast('Nuovo ordine tabacco del '+dl(of.d));return}
- if(x.k==='cm'){if(!(await lascia()))return;cur=x.a;view='chiusura';render();toast('Chiusura di '+dl(x.a));return}
+ if(x.k==='lo'){const n=lsDi(x.f).length;view='spese';LSO=n?x.f:null;render();if(!n){mnApri(x.f);return}const g=[...document.querySelectorAll('.lsg[data-g]')].find(z=>z.dataset.g===x.f);if(g)setTimeout(()=>scrollTo({top:g.getBoundingClientRect().top+scrollY-90,behavior:RM()?'auto':'smooth'}),60);return}
+ if(x.k==='bk'){view='impostazioni';impS='bk';render();vai('hbk','bk');return}
+ if(x.k==='ot'){of={e:-1,d:x.b<todayK?x.b:todayK,n:'',r:null,v:'',s:0,o:1};view='spese';render();vai('ordsec','ov');toast('Nuovo ordine tabacco del '+dl(of.d));return}
+ if(x.k==='cm'||x.k==='bz'){cur=x.a;view='chiusura';render();toast('Chiusura di '+dl(x.a));return}
  // dati di fine periodo: sempre la Chiusura del giorno giusto
- let [h,i]=FL[x.k];if(cur!==x.g||view!=='chiusura'){if(!(await lascia()))return;cur=x.g;view='chiusura';render();toast('Chiusura di '+dl(x.g))}
+ let [h,i]=FL[x.k];if(cur!==x.g||view!=='chiusura'){cur=x.g;view='chiusura';render();toast('Chiusura di '+dl(x.g))}
  // solo servizi di pagamento aggiunti: stanno nel gruppo di LisPoint
  if(x.k==='cs'&&!$('#hcs'))h=i='hl';vai(h,i)}
 // true se due chiusure hanno gli stessi importi (l'ordine dei reparti non conta)
 // (casse-v60) true se nella Chiusura ci sono importi scritti e non ancora salvati
 function chDirty(){if(view!=='chiusura'||!$('#q'))return false;const r=read(),o=db.days[cur];
  return o?!stesso(o,r):!!(r.c||r.pos||r.sat||r.bs||r.og||r.ol||r.ao!=null||r.lp!=null||r.lh!=null||r.ku!=null||r.kp!=null||r.cp!=null||r.cq!=null||r.dsv!=null||r.dsa!=null||csN(r)||r.cg!=null||r.cx!=null||Object.keys(r.rep).length)}
-// prima di lasciare la Chiusura con importi non salvati: tendina di conferma (true = si può andare)
-function lascia(){if(!chDirty())return Promise.resolve(true);return ask({t:'Uscire senza salvare?',m:'Nella chiusura ci sono importi che non hai ancora salvato. Se esci, li perdi.',ok:'Esci',no:'Resta',danger:1})}
 const stesso=(a,b)=>{const k=o=>JSON.stringify([o.c,o.f,o.pos,o.sat,o.ot||0,o.aa||0,o.bs||0,o.eg==null?null:o.eg,o.ao==null?null:o.ao,o.og||0,o.ol||0,o.lp==null?null:o.lp,o.lh==null?null:o.lh,o.ku==null?null:o.ku,o.kp==null?null:o.kp,o.cp==null?null:o.cp,o.cq==null?null:o.cq,o.dsv==null?null:o.dsv,o.dsa==null?null:o.dsa,o.uc||[],o.cm||{},o.cg||{},o.cx||{},o.pe==null?null:o.pe,Object.entries(o.rep||{}).sort()]);return k(a)===k(b)};
-function calc(){const q=$('#q');if(!q)return;
+// (casse-v146) bozza della Chiusura: si scrive a ogni cifra, così se iOS chiude Tabetto a metà non si perde nulla; non entra nei conti né nel backup
+const bzVia=g=>{if(!db.bz)return;delete db.bz[g];if(!Object.keys(db.bz).length)delete db.bz};
+function bzAgg(){if(view!=='chiusura')return;const z=db.bz||{},o=JSON.stringify(z);if(chDirty())z[cur]=read();else delete z[cur];if(Object.keys(z).length)db.bz=z;else delete db.bz;if(JSON.stringify(db.bz||{})!==o)save()}
+function calc(){const q=$('#q');if(!q)return;bzAgg();
  const r=read(),tr=Object.values(r.rep).reduce((a,b)=>a+b,0),el=r.pos+r.sat,inc=r.c+el,d=Math.round((inc-tr)*100)/100;
  // stato: e = nessun importo inserito, ok = importi inseriti, ko = reparti oltre l'incassato (errore da controllare).
  const st=!r.c&&!r.pos&&!r.sat&&!Object.keys(r.rep).length?'e':d<0?'ko':'ok';
@@ -1797,7 +1806,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v145';
+const VER='casse-v146';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Perché il tabacco non è tra i reparti?", "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» qui sopra e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo a questa pagina, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2196,7 +2205,7 @@ const nvEnd=e=>{if(!nvD||e.pointerId!==nvD.id)return;const d=nvD;nvD=null;NV.cla
  else{nvSkip=true;setTimeout(()=>nvSkip=false,400);const v=NB[d.i].dataset.v;if(v===view&&!(v==='impostazioni'&&impS))scrollTo({top:0,behavior:'smooth'});else navVai(v)}}; // (casse-v65) dal Report, Riepilogo riporta alla pagina Riepilogo
 // (casse-v70) da Dettaglio o Report, tornando al Riepilogo si ritrova l'altezza lasciata (un altro tocco su Riepilogo = in cima)
 let rpY=0,imY=0,clOpen=false;function rpTorna(){scrollTo(0,Math.min(rpY,document.documentElement.scrollHeight-innerHeight))}
-async function navVai(v){const dalSub=SUB(view)&&v==='riepilogo';if(!(await lascia())){NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view));return}view=v;impS=null;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render();if(dalSub)rpTorna()}
+async function navVai(v){const dalSub=SUB(view)&&v==='riepilogo';view=v;impS=null;NB.forEach(b=>b.classList.toggle('on',b.dataset.v===v));navInd(navIdx(v));render();if(dalSub)rpTorna()}
 NV.addEventListener('pointerup',nvEnd);
 NV.addEventListener('pointercancel',e=>{if(!nvD)return;nvD=null;NV.classList.remove('drag');NB.forEach(b=>b.classList.toggle('on',b.dataset.v===(SUB(view)?'riepilogo':view)));navInd(navIdx(view))});
 let sgD=null,sgSkip=false;
@@ -2249,7 +2258,7 @@ A.addEventListener('change',async e=>{const t=e.target;
   else if(k==='d'){if(!t.value){t.value=x.d;return}x.d=t.value;spMo[x.d.slice(0,7)]=true}
   else{const v=t.value.trim();x.n=SFD.find(k=>v!==k&&trS(k)===v)||v}
   save();spHU();return}
- if(t.id==='d'){if(t.value&&t.value!==cur&&!(await lascia())){t.value=cur;const b=t.nextElementSibling;if(b&&b.classList.contains('dtb'))b.firstChild.textContent=calLab(t);return}cur=t.value||cur;render()}
+ if(t.id==='d'){cur=t.value||cur;render()}
  else if(t.inputMode==='decimal'){t.value=/\d/.test(t.value)?fi(num(t.value)):'';calc()}
  else if(t.dataset.cs!==undefined){const L=db.cs||[],x=L.find(z=>z.i===t.dataset.cs),n=t.value.trim().slice(0,30);if(!x)return;
   if(!n||n===x.n||L.some(z=>z!==x&&csK(z)===csK(x)&&z.n.toLowerCase()===n.toLowerCase())){t.value=x.n;return}
@@ -2342,12 +2351,13 @@ A.addEventListener('click',async e=>{if(nvSkip)return;const h=e.target.closest('
   if(r.c<0&&!(await ask({t:'Controlla il fondo cassa',m:`Il fondo cassa è più grande dei contanti in cassa: i contanti incassati risultano ${eur(r.c)}.`,ok:'Salva comunque',no:'Correggi'})))return;
   const old=db.days[cur];
   if(old&&!stesso(old,r)&&!(await ask({t:'Sostituire la chiusura?',m:`Esiste già una chiusura salvata per ${new Date(cur+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Sostituirla con questi importi?`,ok:'Sostituisci',no:'Annulla'})))return;
-  db.days[cur]=r;db.fondo=r.f;if(!save()){render();return}hap();render();salvaFx()}
+  db.days[cur]=r;db.fondo=r.f;bzVia(cur);if(!save()){render();return}hap();render();salvaFx()}
  else if(d.mm){const[y,m]=d.mm.split('-');anchor=new Date(+y,+m-1,1,12);clOpen=true;segVai($('.seg'),MODI.indexOf('mese'));const t=$('#ctg');if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:PGNO()?'auto':'smooth'})}
  else if(id==='ctg'){clOpen=!clOpen;b.setAttribute('aria-expanded',clOpen);const c=$('#clst');c.classList.toggle('open',clOpen);c.inert=!clOpen}
  else if(id==='uca'){$('#ucl').insertAdjacentHTML('beforeend',ucRow({}));$('#ucl .uc:last-child input').focus()}
  else if(id==='tg'){cfOpen=!cfOpen;b.setAttribute('aria-expanded',cfOpen);const c=$('#cf');c.classList.toggle('open',cfOpen);c.inert=!cfOpen}
- else if(id==='del'){if(await ask({t:'Eliminare la chiusura?',m:'Chiusura del '+new Date(cur+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Gli ordini merce restano.',ok:'Elimina',danger:1})){delete db.days[cur];if(!save()){render();return}render();toast('Chiusura eliminata')}}
+ else if(id==='del'){if(await ask({t:'Eliminare la chiusura?',m:'Chiusura del '+new Date(cur+'T12:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'. Gli ordini merce restano.',ok:'Elimina',danger:1})){delete db.days[cur];bzVia(cur);if(!save()){render();return}render();toast('Chiusura eliminata')}}
+ else if(id==='bzx'){if(await ask({t:'Scartare le cifre non salvate?',m:db.days[cur]?"La chiusura torna com'era l'ultima volta che l'hai salvata.":'La chiusura torna vuota.',ok:'Scarta',no:'Annulla',danger:1})){bzVia(cur);save();render()}}
  else if(d.m){if(sgSkip){sgSkip=false;return}const sg=b.closest('.seg');if(sg)segVai(sg,MODI.indexOf(d.m));else{mode=d.m;render()}}
  else if(d.s){const k=+d.s,a=new Date(anchor);
   if(mode==='giorno')a.setDate(a.getDate()+k);else if(mode==='settimana')a.setDate(a.getDate()+7*k);else if(mode==='mese'){a.setDate(1);a.setMonth(a.getMonth()+k)}else{const g=a.getDate();a.setDate(1);a.setFullYear(a.getFullYear()+k);a.setDate(Math.min(g,new Date(a.getFullYear(),a.getMonth()+1,0).getDate()))}
@@ -2371,7 +2381,7 @@ A.addEventListener('click',async e=>{if(nvSkip)return;const h=e.target.closest('
   const np=$('#np');if(np)nrP=Math.abs(num(np.value))||nrP;
   if(n!==accK()){db.tipi=db.tipi||{};db.tipi[n]=nrT==='aggio'?{t:'aggio',p:nrP}:{t:nrT}}
   db.reparti.push(n);nrN='';save();render();toast('Reparto aggiunto')}
- else if(id==='bk')saveFile(`backup-tabetto-${iso(new Date())}.json`,'application/json',JSON.stringify(db)).then(ok=>{if(ok){db.bk=todayK;delete db.bkx;save();const u=$('#ubk');if(u){u.textContent=bkTxt()[0];u.classList.remove('ko')}}})});
+ else if(id==='bk')saveFile(`backup-tabetto-${iso(new Date())}.json`,'application/json',JSON.stringify({...db,bz:undefined})).then(ok=>{if(ok){db.bk=todayK;delete db.bkx;save();const u=$('#ubk');if(u){u.textContent=bkTxt()[0];u.classList.remove('ko')}}})});
 
 // ===== (casse-v48) tendine a goccia, calendario di Tabetto, suggerimenti morbidi, annullo al salvataggio =====
 // (casse-v87) l'interruttore scivola al suo posto e la pagina si ridisegna a movimento finito: ridisegnarla subito lo farebbe scattare
@@ -2468,7 +2478,7 @@ document.addEventListener('click',async e=>{const p=e.target.closest('#mns');if(
  if(b.dataset.mf!==undefined){mnF=b.dataset.mf;p.querySelectorAll('[data-mf]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('#mfn').textContent=mnF;mnFd(false);const i=$('#mnp');if(i)i.focus({preventScroll:true});return}
  if(b.dataset.mn==='fd'){mnFd(b.getAttribute('aria-expanded')!=='true');return}
  const m=b.dataset.mn;if(m==='x')mnChiudi();else if(m==='ok')mnAdd();
- else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'||impS!=='fo'&&!impTutto()){if(!(await lascia()))return;view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
+ else if(m==='fo'){mnChiudi(true);if(view!=='impostazioni'||impS!=='fo'&&!impTutto()){view='impostazioni';impS='fo';NB.forEach(x=>x.classList.toggle('on',x.dataset.v==='impostazioni'));navInd(navIdx('impostazioni'));render()}foVai()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
  if(t.id==='mnp'){e.preventDefault();$('#mnt').focus({preventScroll:true})}else if(t.id==='mnt'){e.preventDefault();mnAdd()}else if(t.id==='fn'){e.preventDefault();foAdd()}else if(t.id==='csn'||t.id.startsWith('csn-')){e.preventDefault();csAdd(t.id.slice(4)||'s')}});
 // calendario di Tabetto al posto di quello del telefono (il campo data vero resta nascosto: i dati e i conti non cambiano)
