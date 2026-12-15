@@ -921,3 +921,32 @@ TR.zhP=[
 ];
 // date scritte a mano («18–24 novembre» con i mesi già in cinese) → ordine cinese «十一月18–24日»
 TR.zhD=s=>s.replace(/(\d+)–(\d+) ([一二三四五六七八九十]+月)/g,'$3$1–$2日').replace(/(\d+) ([一二三四五六七八九十]+月)/g,'$2$1日');
+// (casse-v144) giochi, POS e servizi di pagamento attivabili
+Object.assign(TR.zh,{"I servizi che usi":"你使用的服务","I tuoi POS e gli altri servizi li trovi in Impostazioni › Servizi attivi.":"你的 POS（刷卡机）和其他服务在「设置 › 已开启的服务」里。",
+"Giochi":"彩票游戏","POS e Satispay":"POS（刷卡机）和 Satispay","Servizi di pagamento":"缴费服务","In bottega":"店里的其他服务","Altri giochi":"其他游戏",
+"Aggiungi i tuoi":"添加你自己的","Nei gruppi qui sotto puoi aggiungere i giochi, i POS e i servizi che usi, con un nome pronto o scritto da te.":"在下面的各组里，可以添加你使用的游戏、POS（刷卡机）和服务：选现成的名字，或者自己写。",
+"Lotto e Gratta e Vinci":"Lotto 和 Gratta e Vinci","Sono di Brightstar: accendi solo quelli che vendi.":"它们属于 Brightstar：只开启你卖的那些。",
+"SuperEnalotto, scommesse e gli altri che ti pagano un aggio: ogni settimana scrivi l'aggio dell'estratto conto, come per il Lotto.":"SuperEnalotto、投注和其他给你佣金的游戏：每周填写对账单上的佣金，和 Lotto 一样。",
+"Brightstar. Ogni sera il saldo del terminale, ogni settimana l'Aggio Gioco.":"Brightstar。每晚填写终端余额，每周填写 Aggio Gioco。","Brightstar. Il giorno dell'ordine scrivi quanto paghi, Lotteria Italia compresa.":"Brightstar。订货当天填写你付的金额，包括 Lotteria Italia。",
+"Chi ti dà il POS deve mandarti ogni mese il totale delle commissioni trattenute: Tabetto ti chiede solo quel totale, niente percentuali.":"POS（刷卡机）的提供方每个月必须把扣掉的手续费合计发给你：Tabetto 只需要这个合计，不用百分比。",
+"Più POS":"多台 POS（刷卡机）","Aggiungili tutti: ognuno ha la sua casella delle commissioni. La sera, nella Chiusura, scrivi la somma di quello che hanno incassato.":"把它们都添加进来：每台都有自己的手续费栏。晚上日结时，填写它们收款的总和。",
+"Canone":"月租","Se paghi un canone per il POS, scrivilo in Spese › Spese fisse.":"如果 POS（刷卡机）有月租，请写在「费用 › 固定费用」里。",
+"Ogni sera l'incasso, una volta al mese le commissioni del riepilogo.":"每晚填写收款，每月一次填写汇总里的手续费。",
+"Bollette, PagoPA, ricariche: il circuito ti paga un compenso a fine mese, che Tabetto conta come guadagno.":"账单、PagoPA、充值：缴费网络每月底付你佣金，Tabetto 把它算作利润。",
+"Il tuo circuito":"你的缴费网络","LisPoint è già pronto. Se ne usi un altro, come Mooney, aggiungilo qui sotto.":"LisPoint 已经准备好了。如果你用别的，比如 Mooney，在下面添加。",
+"Compensi LIS Pay e LIS Holding, una volta al mese.":"LIS Pay 和 LIS Holding 佣金，每月一次。",
+"Nome del gioco":"游戏名称","Aggiungi gioco":"添加游戏","Nome del POS":"POS（刷卡机）名称","Nome del POS (es. Nexi)":"POS（刷卡机）名称（例如 Nexi）","Aggiungi POS":"添加 POS（刷卡机）",
+"Nome del circuito":"缴费网络名称","Aggiungi servizio di pagamento":"添加缴费服务",
+"Scrivi il nome del gioco":"请填写游戏名称","Scrivi il nome del POS":"请填写 POS（刷卡机）名称","Questo gioco c'è già":"这个游戏已经有了","Questo POS c'è già":"这台 POS（刷卡机）已经有了",
+"Gioco aggiunto":"游戏已添加","POS aggiunto":"POS（刷卡机）已添加","Gioco eliminato":"游戏已删除","POS eliminato":"POS（刷卡机）已删除","Servizio riattivato":"服务已重新开启",
+"Hai più POS: scrivi la somma di quello che hanno incassato stasera.":"你有多台 POS（刷卡机）：填写它们今晚收款的总和。",
+"Ogni settimana, come il Lotto: copia l'aggio di ogni gioco dal suo estratto conto. È tutto guadagno.":"每周一次，和 Lotto 一样：从每个游戏的对账单抄下佣金。全部都是利润。",
+"Nell'ultimo giorno aperto della settimana (da mercoledì a martedì).":"在一周（周三到周二）最后一个营业日。",
+"Gli altri circuiti":"其他缴费网络","Copia il totale dei compensi del mese dai loro estratti conto: è tutto guadagno.":"从它们的对账单抄下当月佣金合计：全部都是利润。","Copia il totale dei compensi del mese dall'estratto conto: è tutto guadagno.":"从对账单抄下当月佣金合计：全部都是利润。",
+"Copia il totale delle commissioni del mese dal resoconto mensile del tuo POS: chi ti dà il POS deve mandartelo ogni mese.":"从你的 POS（刷卡机）月度报告抄下当月手续费合计：POS 的提供方每个月都必须发给你。",
+"Copiato ogni settimana dagli estratti conto: è tutto guadagno.":"每周从对账单抄下：全部都是利润。","Quando conta":"什么时候计入","Nel giorno in cui lo scrivi.":"在你填写的那一天。",
+"Copiati una volta al mese dagli estratti conto: sono tutto guadagno.":"每月一次从对账单抄下：全部都是利润。",
+"Aggio altri giochi":"其他游戏佣金","Compensi servizi di pagamento":"缴费服务佣金","Guadagno altri giochi":"其他游戏利润","Guadagno servizi di pagamento":"缴费服务利润",
+"Commissioni POS":"POS（刷卡机）手续费"});
+TR.zhP.unshift([/^Commissioni POS (.+)$/,'POS（刷卡机）手续费 $1'],[/^Compensi (\D.*)$/,'$1 佣金'],[/^Aggio (\D.*)$/,'$1 佣金'],
+ [/^Copia il totale delle commissioni del mese dal resoconto mensile di (.+): chi ti dà il POS deve mandartelo ogni mese\.$/,'从 $1 的月度报告抄下当月手续费合计：POS 的提供方每个月都必须发给你。']);
