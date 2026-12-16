@@ -945,3 +945,7 @@ Object.assign(TR.zh,{"I servizi che usi":"你使用的服务","I tuoi POS e gli 
 "Commissioni POS":"POS（刷卡机）手续费"});
 TR.zhP.unshift([/^Commissioni POS (.+)$/,'POS（刷卡机）手续费 $1'],[/^Compensi (\D.*)$/,'$1 佣金'],[/^Aggio (\D.*)$/,'$1 佣金'],
  [/^Copia il totale delle commissioni del mese dal resoconto mensile di (.+): chi ti dà il POS deve mandartelo ogni mese\.$/,'从 $1 的月度报告抄下当月手续费合计：POS 的提供方每个月都必须发给你。']);
+
+// (casse-v147) pezzi rimasti in italiano: aggio degli altri giochi, «di N mesi» nell'avviso, etichette dei reparti con IVA 10% e con aggio
+Object.assign(TR.zh,{"L'aggio degli altri giochi":"其他游戏佣金","l'aggio degli altri giochi":"其他游戏佣金","(IVA 10%)":"（增值税 10%）","i Compensi LisPoint":"LisPoint 佣金","i Compensi UPS":"UPS 佣金","il Distributore 24/7":"24小时售货机"});
+TR.zhP.unshift([/^(.+) \(aggio ([\d,]+)%\)$/,'$1（佣金 $2%）'],[/^(.+) di (\d+) mesi$/,'$1（$2 个月）']);
