@@ -949,3 +949,6 @@ TR.zhP.unshift([/^Commissioni POS (.+)$/,'POS（刷卡机）手续费 $1'],[/^Co
 // (casse-v147) pezzi rimasti in italiano: aggio degli altri giochi, «di N mesi» nell'avviso, etichette dei reparti con IVA 10% e con aggio
 Object.assign(TR.zh,{"L'aggio degli altri giochi":"其他游戏佣金","l'aggio degli altri giochi":"其他游戏佣金","(IVA 10%)":"（增值税 10%）","i Compensi LisPoint":"LisPoint 佣金","i Compensi UPS":"UPS 佣金","il Distributore 24/7":"24小时售货机"});
 TR.zhP.unshift([/^(.+) \(aggio ([\d,]+)%\)$/,'$1（佣金 $2%）'],[/^(.+) di (\d+) mesi$/,'$1（$2 个月）']);
+// (casse-v148) avviso cifre strane in Chiusura
+Object.assign(TR.zh,{"Controlla la cifra":"检查数字","Controlla le cifre":"检查数字","È molto diversa dal solito:":"和平时差别很大：","Sono molto diverse dal solito:":"和平时差别很大：","Se è giusta, salva comunque.":"如果没错，就照样保存。","Se sono giuste, salva comunque.":"如果没错，就照样保存。"});
+TR.zhP.unshift([/^(.+) (−?[\d.,]+ €), di solito circa ([\d.,]+ €)$/,(m,n,v,x)=>trS(n)+' '+v+'，平时大约 '+x]);
