@@ -965,3 +965,16 @@ TR.zhP.unshift([/^Prima del (.+)$/,(m,d)=>d+' 之前'],
  [/^«di cui accessori» e «di cui tabacco» insieme \((.+)\) sono più del venduto dal distributore \((.+)\): sono una parte del venduto\.$/,'「其中配件」和「其中烟草」加起来（$1）超过了售货机的销售额（$2）：它们只是销售额的一部分。']);
 // nota del Report: frase aggiunta dopo quella del tabacco dagli ordini
 {const P=TR.zhP.find(x=>String(x[0])==='/^(Contanti al netto del fondo cassa\\..*)$/');if(P){const f=P[1];P[1]=(m,x)=>f(m,x).replace(/ *Tabacco venduto dal (.+?): guadagno = 10% del venduto \(reparto Tabacco e distributore\), gli ordini di tabacco sono solo soldi usciti\./,(q,d)=>'自 '+d+' 起卖出的烟草：利润 = 销售额的 10%（烟草分类和售货机），烟草进货只算支出。')}}
+// (casse-v150) guadagno Gratta e Vinci dalle vendite: reparto di tipo Gratta e Vinci (aggio 8%)
+Object.assign(TR.zh,{"Gratta e Vinci 8%":"Gratta e Vinci 8%",
+"Per i Gratta e Vinci battuti al registratore: guadagno = 8% dell'incassato. Dal primo giorno che lo scrivi in Chiusura, gli ordini Gratta e Vinci contano solo come soldi usciti. Non battere qui la Lotteria Italia: resta calcolata dagli ordini.":"用于在收银机上打的 Gratta e Vinci：利润 = 营业额的 8%。从你第一次在日结里填写它的那天起，Gratta e Vinci 进货只算支出。不要在这里打 Lotteria Italia：它仍按进货计算。",
+"Guadagni l'8% di quello che batti nel reparto Gratta e Vinci. Gli ordini sono solo soldi usciti.":"你赚在 Gratta e Vinci 分类里打的金额的 8%。进货只算支出。",
+"Vendi 1.000 € → guadagni 80 €.":"卖出 1.000 € → 利润 80 €。",
+"Il guadagno è calcolato dagli ordini: valore = ordine ÷ 0,92.":"利润按进货计算：销售额 = 进货 ÷ 0,92。",
+"Copia il totale del tasto Gratta e Vinci, senza i biglietti della Lotteria Italia.":"抄下 Gratta e Vinci 按键的合计，不含 Lotteria Italia 的彩票。",
+"Solo soldi usciti":"只算支出",
+"Il guadagno dei Gratta e Vinci lo calcola Tabetto da quello che batti nel reparto. La Lotteria Italia resta calcolata dall'ordine.":"Gratta e Vinci 的利润由 Tabetto 按你在分类里打的金额计算。Lotteria Italia 仍按进货计算。",
+"Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte. Se invece batti i Gratta e Vinci al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Gratta e Vinci»: da quel giorno il guadagno è l'8% di quello che vendi (1.000 € → 80 €) e gli ordini contano solo come soldi usciti. La Lotteria Italia resta calcolata dagli ordini: non batterla in quel reparto.":"按你付的进货款计算，进货价已经扣掉了你 8% 的佣金。例子：进货 920 € → 销售额 1.000 € → 利润 80 €。Lotteria Italia 的佣金是 10%：填在「其中 Lotteria Italia」，Tabetto 会单独计算。如果你在收银机上打 Gratta e Vinci，就在「设置 › 商品分类」里添加一个「Gratta e Vinci」类型的分类：从那天起利润是你卖出金额的 8%（1.000 € → 80 €），进货只算支出。Lotteria Italia 仍按进货计算：不要在那个分类里打。"});
+// nota del Report: frase dei Gratta e Vinci venduti
+{const P=TR.zhP.find(x=>String(x[0])==='/^(Contanti al netto del fondo cassa\\..*)$/');if(P){const f=P[1];P[1]=(m,x)=>f(m,x).replace(/ *Gratta e Vinci venduti dal (.+?): guadagno = 8% del reparto Gratta e Vinci, gli ordini Gratta e Vinci sono solo soldi usciti\./,(q,d)=>'自 '+d+' 起卖出的 Gratta e Vinci：利润 = Gratta e Vinci 分类的 8%，Gratta e Vinci 进货只算支出。')}}
+Object.assign(TR.zh,{"merce":"商品","a scelta":"自选","aggio 10%":"佣金 10%","aggio 8%":"佣金 8%","senza guadagno":"不算利润","Come si calcola il guadagno":"利润怎么算"});
