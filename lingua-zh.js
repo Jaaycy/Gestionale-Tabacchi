@@ -952,3 +952,16 @@ TR.zhP.unshift([/^(.+) \(aggio ([\d,]+)%\)$/,'$1（佣金 $2%）'],[/^(.+) di (\
 // (casse-v148) avviso cifre strane in Chiusura
 Object.assign(TR.zh,{"Controlla la cifra":"检查数字","Controlla le cifre":"检查数字","È molto diversa dal solito:":"和平时差别很大：","Sono molto diverse dal solito:":"和平时差别很大：","Se è giusta, salva comunque.":"如果没错，就照样保存。","Se sono giuste, salva comunque.":"如果没错，就照样保存。"});
 TR.zhP.unshift([/^(.+) (−?[\d.,]+ €), di solito circa ([\d.,]+ €)$/,(m,n,v,x)=>trS(n)+' '+v+'，平时大约 '+x]);
+// (casse-v149) guadagno del tabacco dalle vendite: reparto di tipo Tabacco e «di cui tabacco» del distributore
+Object.assign(TR.zh,{"Tabacco 10%":"烟草 10%","Venduto":"销售额","di cui tabacco":"其中烟草","di cui tabacco distributore":"其中售货机烟草",
+"Per sigarette, trinciati e sigari battuti al registratore: guadagno = 10% dell'incassato. Dal primo giorno che lo scrivi in Chiusura, gli ordini di tabacco in Spese contano solo come soldi usciti.":"用于在收银机上打的香烟、烟丝和雪茄：利润 = 营业额的 10%。从你第一次在日结里填写它的那天起，「费用」里的烟草进货只算支出。",
+"Conta solo come soldi usciti: il guadagno del tabacco lo calcola Tabetto da quello che vendi.":"只算支出：烟草的利润由 Tabetto 按你卖出的金额计算。",
+"Guadagni il 10% del tabacco che vendi, battuto in cassa o venduto dal distributore. Gli ordini di tabacco sono solo soldi usciti.":"你赚卖出烟草的 10%，包括收银机上打的和售货机卖出的。烟草进货只算支出。",
+"Vendi 1.200 € → guadagni 120 €.":"卖出 1.200 € → 利润 120 €。",
+"Il guadagno è calcolato dagli ordini: valore = ordine ÷ 0,9.":"利润按进货计算：销售额 = 进货 ÷ 0,9。",
+"Somma Sigarette, Tabacco senza combustione, Trinciati e Sigari. Guadagni il 10%.":"把 Sigarette、Tabacco senza combustione、Trinciati 和 Sigari 加起来。你赚 10%。",
+"Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €. Se invece batti il tabacco al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Tabacco»: da quel giorno il guadagno è il 10% di quello che vendi (1.200 € → 120 €) e gli ordini contano solo come soldi usciti.":"因为烟草通常不在收银机上打：香烟在送货时就已经付清，税也含在里面。所以 Tabetto 按进货计算利润，你在「费用 › 进货」里选「烟草」填写。你的佣金是销售额的 10%。例子：进货 900 € → 销售额 1.000 € → 利润 100 €。如果你在收银机上打烟草，就在「设置 › 商品分类」里添加一个「烟草」类型的分类：从那天起利润是你卖出金额的 10%（1.200 € → 120 €），进货只算支出。"});
+TR.zhP.unshift([/^Prima del (.+)$/,(m,d)=>d+' 之前'],
+ [/^«di cui accessori» e «di cui tabacco» insieme \((.+)\) sono più del venduto dal distributore \((.+)\): sono una parte del venduto\.$/,'「其中配件」和「其中烟草」加起来（$1）超过了售货机的销售额（$2）：它们只是销售额的一部分。']);
+// nota del Report: frase aggiunta dopo quella del tabacco dagli ordini
+{const P=TR.zhP.find(x=>String(x[0])==='/^(Contanti al netto del fondo cassa\\..*)$/');if(P){const f=P[1];P[1]=(m,x)=>f(m,x).replace(/ *Tabacco venduto dal (.+?): guadagno = 10% del venduto \(reparto Tabacco e distributore\), gli ordini di tabacco sono solo soldi usciti\./,(q,d)=>'自 '+d+' 起卖出的烟草：利润 = 销售额的 10%（烟草分类和售货机），烟草进货只算支出。')}}
