@@ -660,6 +660,8 @@ TR.zh={"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分�
 "Sicurezza e privacy":"安全与隐私",
 "Domande frequenti":"常见问题",
 "Tabetto · versione":"Tabetto · 版本",
+"© 2026 Tabetto. Tutti i diritti riservati.":"© 2026 Tabetto。保留所有权利。",
+"I tuoi dati restano solo su questo telefono. Tabetto non usa account, cookie né servizi esterni.":"你的数据只保存在这部手机上。Tabetto 不使用账户、cookie 或外部服务。",
 "Tabetto · pagina":"Tabetto · 页",
 "Spesa fissa":"固定开支",
 "Spesa":"费用",
