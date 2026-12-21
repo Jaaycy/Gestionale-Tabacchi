@@ -1,6 +1,13 @@
 // (casse-v121) Tabetto in cinese semplificato: frase italiana → frase cinese. Le parole tecniche (Lotto, Gratta e Vinci, LisPoint, PagoPA, F24...) restano in italiano.
 // Per aggiungere una lingua: copia questo file (es. lingua-en.js), cambia TR.zh in TR.en e traduci le frasi a destra.
-TR.zh={"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分类","Tocca un reparto per vedere i suoi conti e come si calcola il guadagno.":"点一下分类，查看它的明细和利润的计算方法。","In fondo, più chiari: nel periodo non hanno movimenti.":"排在最后、颜色较浅：这个期间没有任何收支。",
+TR.zh={"Campanella":"铃铛",
+"Accesa: a fine mese Tabetto te lo ricorda. Spenta: niente promemoria e lo scrivi quando arriva, come ProntoPacco che fattura ogni tot pacchi.":"亮着：月底 Tabetto 会提醒你。关掉：没有提醒，什么时候收到就什么时候填，比如 ProntoPacco 每满一定数量的包裹才开一次发票。",
+"Accesa: a fine mese Tabetto te lo ricorda. Spenta: niente promemoria.":"亮着：月底 Tabetto 会提醒你。关掉：没有提醒。",
+"Promemoria ogni mese":"每月提醒",
+"Promemoria spento":"提醒已关闭",
+"Promemoria acceso":"提醒已打开",
+"Canone POS":"POS 月费",
+"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分类","Tocca un reparto per vedere i suoi conti e come si calcola il guadagno.":"点一下分类，查看它的明细和利润的计算方法。","In fondo, più chiari: nel periodo non hanno movimenti.":"排在最后、颜色较浅：这个期间没有任何收支。",
 "Contanti senza fondo":"现金（不含备用金）",
 "Conta tutti i soldi nel cassetto, fondo compreso. Tabetto toglie il fondo: i contanti incassati li vedi nel riquadro in alto, alla voce «Contanti senza fondo».":"数一数钱箱里所有的钱，包括备用金。Tabetto 会扣掉备用金：实收现金显示在上方的方框里，「现金（不含备用金）」一项。",
 "Saldo terminale":"终端余额",
@@ -170,8 +177,8 @@ TR.zh={"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分�
 "Totale venduto":"销售总额",
 "di cui accessori":"其中配件",
 "Una volta al mese, nell'ultimo giorno aperto, dal portale del distributore.":"每月一次，在最后一个营业日，从售货机网站抄。",
-"Copia «Totale prodotti venduti».":"抄下「Totale prodotti venduti」（销售商品总额）。",
-"Somma Accessori Tabacchi, Dispositivi Monouso e Prodotti Personali. Se hai solo il PDF, togli dal totale sigarette, tabacco, trinciati, sigari e ricariche.":"把 Accessori Tabacchi、Dispositivi Monouso 和 Prodotti Personali 加起来。如果只有 PDF，就从总额里减去香烟、烟草、烟丝、雪茄和充值。",
+"Copia il totale venduto del mese, tutti i prodotti compresi.":"抄下本月的销售总额，包括所有商品。",
+"Somma accessori, sigarette elettroniche e prodotti per la persona. Se hai solo il totale, togli sigarette, tabacco, trinciati, sigari e ricariche.":"把配件、电子烟和个人用品加起来。如果只有总额，就从总额里减去香烟、烟草、烟丝、雪茄和充值。",
 "Settimana":"周",
 "Ordine tabacco":"烟草进货",
 "Compensi LisPoint":"LisPoint 佣金",
@@ -650,7 +657,7 @@ TR.zh={"Guadagno per reparto":"各分类毛利","Reparti spenti":"变灰的分�
 "Oppure scegli":"或者选择",
 "Il compenso dell'estratto conto ha l'IVA?":"对账单上的佣金含增值税吗？",
 "Con IVA 22%":"含增值税 22%",
-"Come UPS: Tabetto toglie il 22% e conta il resto come guadagno.":"和 UPS 一样：Tabetto 扣掉 22%，剩下的算利润。",
+"Come per i corrieri: Tabetto toglie il 22% e conta il resto come guadagno.":"和快递一样：Tabetto 扣掉 22%，剩下的算利润。",
 "Come LisPoint: la cifra conta tutta come guadagno.":"和 LisPoint 一样：金额全部算利润。",
 "Aggiungi servizio":"添加服务",
 "Backup":"备份",
@@ -961,7 +968,7 @@ Object.assign(TR.zh,{"Tabacco 10%":"烟草 10%","Venduto":"销售额","di cui ta
 "Guadagni il 10% del tabacco che vendi, battuto in cassa o venduto dal distributore. Gli ordini di tabacco sono solo soldi usciti.":"你赚卖出烟草的 10%，包括收银机上打的和售货机卖出的。烟草进货只算支出。",
 "Vendi 1.200 € → guadagni 120 €.":"卖出 1.200 € → 利润 120 €。",
 "Il guadagno è calcolato dagli ordini: valore = ordine ÷ 0,9.":"利润按进货计算：销售额 = 进货 ÷ 0,9。",
-"Somma Sigarette, Tabacco senza combustione, Trinciati e Sigari. Guadagni il 10%.":"把 Sigarette、Tabacco senza combustione、Trinciati 和 Sigari 加起来。你赚 10%。",
+"Somma sigarette, tabacco senza combustione, trinciati e sigari. Guadagni il 10%.":"把香烟、加热烟草、烟丝和雪茄加起来。你赚 10%。",
 "Perché spesso non si batte in cassa: le sigarette le paghi già alla consegna, tasse comprese. Così Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €. Se invece batti il tabacco al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Tabacco»: da quel giorno il guadagno è il 10% di quello che vendi (1.200 € → 120 €) e gli ordini contano solo come soldi usciti.":"因为烟草通常不在收银机上打：香烟在送货时就已经付清，税也含在里面。所以 Tabetto 按进货计算利润，你在「费用 › 进货」里选「烟草」填写。你的佣金是销售额的 10%。例子：进货 900 € → 销售额 1.000 € → 利润 100 €。如果你在收银机上打烟草，就在「设置 › 商品分类」里添加一个「烟草」类型的分类：从那天起利润是你卖出金额的 10%（1.200 € → 120 €），进货只算支出。"});
 TR.zhP.unshift([/^Prima del (.+)$/,(m,d)=>d+' 之前'],
  [/^«di cui accessori» e «di cui tabacco» insieme \((.+)\) sono più del venduto dal distributore \((.+)\): sono una parte del venduto\.$/,'「其中配件」和「其中烟草」加起来（$1）超过了售货机的销售额（$2）：它们只是销售额的一部分。']);
