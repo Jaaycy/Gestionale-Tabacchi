@@ -37,7 +37,6 @@ TR.zh={"Campanella":"铃铛",
 "Per un giorno solo «Al» resta uguale a «Dal».":"只停一天时，「到」和「从」是同一天。",
 "Aggiungi chiusura":"添加停业",
 "Chiusura aggiunta":"已添加停业",
-"Chiusura eliminata":"已删除停业",
 "Scegli il primo giorno":"请选择第一天",
 "«Al» viene prima di «Dal»":"「到」早于「从」",
 "Quei giorni tornano giorni aperti.":"这些日子恢复为营业日。",
@@ -636,7 +635,6 @@ TR.zh={"Campanella":"铃铛",
 "Come si calcola il guadagno?":"利润怎么计算？",
 "Come gli Accessori: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,22). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).":"和配件一样：利润 = 不含税销售额 − 不含税进货（÷ 1,22）。进货写在「费用 › 进货」（选择分类）。",
 "Come gli Accessori ma con IVA 10%: guadagno = vendite senza IVA − acquisti senza IVA (÷ 1,10). Gli acquisti si scrivono in Spese › Ordini merce (scegli il reparto).":"和配件一样，但增值税是 10%：利润 = 不含税销售额 − 不含税进货（÷ 1,10）。进货写在「费用 › 进货」（选择分类）。",
-"Come il tabacco: guadagni una percentuale fissa. Guadagno = incassato del reparto × aggio %.":"和烟草一样：赚固定比例。利润 = 该分类营业额 × 佣金 %。",
 "Conta solo nell'incasso, senza calcolo del guadagno.":"只计入营业额，不计算利润。",
 "Aggiungi reparto":"添加分类",
 "Fornitori":"供应商",
@@ -926,7 +924,7 @@ TR.zhP=[
 // date scritte a mano («18–24 novembre» con i mesi già in cinese) → ordine cinese «十一月18–24日»
 TR.zhD=s=>s.replace(/(\d+)–(\d+) ([一二三四五六七八九十]+月)/g,'$3$1–$2日').replace(/(\d+) ([一二三四五六七八九十]+月)/g,'$2$1日');
 // (casse-v144) giochi, POS e servizi di pagamento attivabili
-Object.assign(TR.zh,{"I servizi che usi":"你使用的服务","I tuoi POS e gli altri servizi li trovi in Impostazioni › Servizi attivi.":"你的 POS（刷卡机）和其他服务在「设置 › 已开启的服务」里。",
+Object.assign(TR.zh,{
 "Giochi":"彩票游戏","POS e Satispay":"POS（刷卡机）和 Satispay","Servizi di pagamento":"缴费服务","In bottega":"店里的其他服务","Altri giochi":"其他游戏",
 "Aggiungi i tuoi":"添加你自己的","Nei gruppi qui sotto puoi aggiungere i giochi, i POS e i servizi che usi, con un nome pronto o scritto da te.":"在下面的各组里，可以添加你使用的游戏、POS（刷卡机）和服务：选现成的名字，或者自己写。",
 "Lotto e Gratta e Vinci":"Lotto 和 Gratta e Vinci","Sono di Brightstar: accendi solo quelli che vendi.":"它们属于 Brightstar：只开启你卖的那些。",
