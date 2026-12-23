@@ -60,7 +60,7 @@ TR.zh={"Campanella":"铃铛",
 "Prospetto POS":"POS（刷卡机）对账表",
 "Senza scontrino":"未开小票",
 "di cui senza scontrino":"其中未开小票的",
-"Per confronto, vendite senza scontrino:":"对照：未开小票的销售",
+"Per confronto, vendite senza scontrino:":"对照，未开小票的销售：",
 "Tabacchi venduti":"烟草销售额",
 "Gratta e Vinci venduti":"Gratta e Vinci 销售额",
 "Saldo Lotto (devo io)":"Lotto 余额（我欠）",
@@ -321,7 +321,6 @@ TR.zh={"Campanella":"铃铛",
 "Mostra le cifre":"显示数字",
 "Nascondi le cifre":"隐藏数字",
 "Periodo precedente":"上一期",
-"Tabaccheria – riepilogo":"烟草店 – 汇总",
 "Periodo successivo":"下一期",
 "Dettaglio":"明细",
 "Voce":"项目",
@@ -363,7 +362,6 @@ TR.zh={"Campanella":"铃铛",
 "Spese occasionali senza IVA":"临时费用（不含增值税）",
 "IVA delle spese":"费用的增值税",
 "Tutto l'anno":"全年",
-"Tabaccheria – report annuale":"烟草店 – 年度报表",
 "Totali mensili degli incassi. Importi in euro. Generato il":"每月营业额合计。金额单位：欧元。生成日期：",
 "Contanti al netto del fondo cassa. «—» = nessuna chiusura registrata nel mese. Tabacco e Monopolio: valore di vendita = ordini ÷ 0,9, guadagno = valore − ordini.":"现金已扣除备用金。「—」= 当月没有日结。烟草专卖：销售额 = 进货 ÷ 0,9，利润 = 销售额 − 进货。",
 "Compensi pacchi (UPS, ProntoPacco): cifre IVA compresa, guadagno = cifra ÷ 1,22.":"快递佣金（UPS、ProntoPacco）：金额含增值税，利润 = 金额 ÷ 1,22。",
@@ -884,7 +882,7 @@ TR.zhP=[
 [/^Confronto con (.+): stesso giorno della settimana, 52 settimane prima\.$/,'对比 $1：一年前同一个星期几（52 周前）。'],
 [/^Confronto con (.+)\.$/,'对比 $1。'],
 [/^«Differenza in %» = di quanto (.+) è cambiato rispetto all'anno prima; «—» quando non si può calcolare \((.+)\)\.$/,'「差额 %」= $1比去年同期变化了多少；无法计算时（$2）显示「—」。'],
-[/^(\d+) chiusure registrate \(anno prima: (\d+)\)\. Sotto ogni importo, in grigio, la media per chiusura \(importo diviso per le chiusure registrate\)\. «Differenza in %» = di quanto il periodo è cambiato rispetto all'anno prima; «—» quando non si può calcolare \(nessuna chiusura o anno prima a zero\)\.$/,'已记录 $1 次日结（去年同期：$2 次）。每个金额下面的灰色数字是每次日结的平均值（金额除以已记录的日结次数）。「差额 %」= 这个期间比去年同期变化了多少；无法计算时（没有日结或去年同期为零）显示「—」。'],
+[/^(\d+) chiusure registrate \(anno prima: (\d+)\)\. «Media» = importo diviso per le chiusure registrate\. «Differenza in %» = di quanto il periodo è cambiato rispetto all'anno prima; «—» quando non si può calcolare \(nessuna chiusura o anno prima a zero\)\.$/,'已记录 $1 次日结（去年同期：$2 次）。「平均」= 金额除以已记录的日结次数。「差额 %」= 这个期间比去年同期变化了多少；无法计算时（没有日结或去年同期为零）显示「—」。'],
 [/^(.+): senza IVA = importo ÷ 1,22; Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia \(parte dell'ordine\): ÷ 0,9, guadagno 10%\. LisPoint: compensi dagli estratti conto\.$/,'$1：不含增值税 = 金额 ÷ 1,22；Brightstar：Lotto 利润 = Lotto 对账单上的 Aggio Gioco；Gratta e Vinci：销售额 = 进货 ÷ 0,92，利润 = 销售额 − 进货；Lotteria Italia（进货的一部分）：÷ 0,9，利润 10%。LisPoint：佣金来自对账单。'],
 [/^il (\d{4}) mese per mese, con PDF e CSV$/,'$1 年，逐月列出，可导出 PDF 和 CSV'],
 [/^(il giorno|la settimana|il mese|l'anno) voce per voce, con l'anno prima$/,'$1逐项列出，并对比去年同期'],
@@ -994,3 +992,13 @@ Object.assign(TR.zh,{"Guida": "使用指南", "Capitoli": "章节", "Come si usa
 
 // (casse-v157) modalità prova
 Object.assign(TR.zh,{"Modalità prova": "试用模式", "cifre inventate": "虚构的数字", "Esci": "退出", "Prova Tabetto": "试用 Tabetto", "Tre mesi di cifre inventate: i tuoi dati non si toccano": "三个月的虚构数字：你的数据完全不动", "Esci dalla prova": "退出试用", "Torni ai tuoi dati, come li avevi lasciati": "回到你的数据，和你离开时一样", "Vuoi solo dare un'occhiata?": "只想先看看？", "Prova con cifre inventate": "用虚构的数字试一试", "Uscire dalla prova?": "退出试用吗？", "Le cifre inventate e quello che hai scritto nella prova spariscono. Ritrovi i tuoi dati come li avevi lasciati.": "虚构的数字和你在试用里写的东西都会消失。你的数据和你离开时一样。", "Esci dalla prova per usarlo": "退出试用后才能用", "Nella prova backup, ripristino e cancellazione sono spenti: così i tuoi dati veri restano al sicuro.": "试用时备份、恢复和删除都关闭了：这样你真实的数据一直是安全的。", "Prova non avviata": "试用没有开始", "La memoria del telefono è piena. I tuoi dati non sono stati toccati.": "手机存储空间满了。你的数据没有被动过。"});
+
+// (casse-v162) PDF rifatti: titoli, cifre principali, note e dati della tabaccheria
+Object.assign(TR.zh,{"Guadagno totale mese per mese":"每月毛利","Importi in euro. Generato il":"金额单位：欧元。生成日期：","(senza distributore)":"（不含售货机）","Indirizzo":"地址","es. Via Roma 12":"例如 Via Roma 12","CAP":"邮编","es. 56010":"例如 56010",
+"Il confronto con l'anno prima comparirà quando ci saranno i dati.":"有了去年同期的数据后才会显示对比。"});
+Object.assign(TR.zh,{"Guadagno degli altri reparti (€)":"其他分类的利润 (€)"});
+{const P=TR.zhP.find(x=>String(x[0])==='/^(Contanti al netto del fondo cassa\\..*)$/');if(P){const f=P[1];P[1]=(m,x)=>[[/ *(\S+): senza IVA = importo ÷ 1,22\./,(q,a)=>trS(a)+'：不含增值税 = 金额 ÷ 1,22。'],
+ [/ *Brightstar: guadagno Lotto = Aggio Gioco degli estratti conto del Lotto; Gratta e Vinci: valore = ordini ÷ 0,92, guadagno = valore − ordini; Lotteria Italia \(parte dell'ordine\): ÷ 0,9, guadagno 10%\./,'Brightstar：Lotto 利润 = Lotto 对账单上的 Aggio Gioco；Gratta e Vinci：销售额 = 进货 ÷ 0,92，利润 = 销售额 − 进货；Lotteria Italia（进货的一部分）：÷ 0,9，利润 10%。'],
+ [/ *Altri giochi: aggio dagli estratti conto\./,'其他游戏：佣金来自对账单。'],[/ *(LisPoint|Servizi di pagamento): compensi dagli estratti conto\./,(q,a)=>trS(a)+'：佣金来自对账单。'],
+ [/ *Guadagno totale = tabacco \+ ([^.]+)\./,(q,a)=>'毛利 = 烟草 + '+a.split(' + ').map(z=>({'altri giochi':'其他游戏','altri servizi':'其他服务','compensi pacchi':'快递佣金','servizi di pagamento':'支付服务'})[z]||trS(z)).join(' + ')+'。']].reduce((s,[r,o])=>s.replace(r,o),f(m,x))}}
+TR.zhP.unshift([/^Riepilogo (.*\d.*)$/,'汇总 $1'],[/^(\d+) chiusure registrate\. «Media» = importo diviso per le chiusure registrate\. Il confronto con l'anno prima comparirà quando ci saranno i dati\.$/,'已记录 $1 次日结。「平均」= 金额除以已记录的日结次数。有了去年同期的数据后才会显示对比。']);
