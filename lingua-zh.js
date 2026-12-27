@@ -1012,3 +1012,40 @@ Object.assign(TR.zh,{"Guadagno degli altri reparti (€)":"其他分类的利润
  [/ *Altri giochi: aggio dagli estratti conto\./,'其他游戏：佣金来自对账单。'],[/ *(LisPoint|Servizi di pagamento): compensi dagli estratti conto\./,(q,a)=>trS(a)+'：佣金来自对账单。'],
  [/ *Guadagno totale = tabacco \+ ([^.]+)\./,(q,a)=>'毛利 = 烟草 + '+a.split(' + ').map(z=>({'altri giochi':'其他游戏','altri servizi':'其他服务','compensi pacchi':'快递佣金','servizi di pagamento':'支付服务'})[z]||trS(z)).join(' + ')+'。']].reduce((s,[r,o])=>s.replace(r,o),f(m,x))}}
 TR.zhP.unshift([/^Riepilogo (.*\d.*)$/,'汇总 $1'],[/^(\d+) chiusure registrate\. «Media» = importo diviso per le chiusure registrate\. Il confronto con l'anno prima comparirà quando ci saranno i dati\.$/,'已记录 $1 次日结。「平均」= 金额除以已记录的日结次数。有了去年同期的数据后才会显示对比。']);
+
+// (casse-v170) listino prodotti e prodotti negli ordini
+Object.assign(TR.zh,{
+"Prodotti":"商品","Listino":"价目表","A cosa serve":"有什么用","Prezzo cambiato":"价格变动","Da quando":"从什么时候开始","Perché «circa»":"为什么是「约」","circa":"约","Guadagno (circa)":"利润（约）","Costo del venduto":"已售商品的成本","Ordini pagati (IVA compresa)":"已付订单（含增值税）",
+"Venduti senza IVA − costo di quello che hai venduto. Il costo lo ricava Tabetto dal listino e da quanto spesso riordini ogni prodotto; gli ordini sono solo soldi usciti.":"销售额（不含增值税）− 已售商品的成本。成本由 Tabetto 根据价目表和每种商品的补货频率算出；订单只算支出的钱。",
+"Con il prezzo di vendita e la fattura Tabetto sa quanto guadagni su ogni pezzo. La sera scrivi sempre e solo il totale del reparto.":"有了售价和发票，Tabetto 就知道你每件赚多少。晚上仍然只填分类的合计。",
+"Quello nuovo vale da oggi: i mesi passati restano come sono. Se era un errore, tocca «Era sbagliato».":"新价格从今天起生效：过去的月份不变。如果原来是写错了，请点「之前写错了」。",
+"Tieni premuto il cestino: i mesi passati non cambiano.":"按住垃圾桶：过去的月份不变。",
+"Comincia da due o tre prodotti, quelli che vendi di più. Gli altri li aggiungi con calma.":"先从卖得最多的两三种商品开始，其他的慢慢再加。",
+"Adesso aggiungi i prodotti a un ordine, in Spese: dal primo di quel mese il guadagno si calcola su quello che vendi.":"现在到「费用」里给一张订单添加商品：从那个月的第一天起，利润按你卖出的商品计算。",
+"Cartine corte":"短烟纸","Accendini":"打火机","Filtri":"滤嘴","Nome del prodotto":"商品名称","Lo vendi a":"售价","Vendi a":"售价","Aggiungi prodotto":"添加商品","prezzo":"价格","Prezzo di vendita":"售价","Pezzi a confezione":"每盒件数","Scrivi a quanto lo vendi":"请填写售价","Era sbagliato":"之前写错了",
+"Scrivi il nome del prodotto":"请填写商品名称","Questo prodotto c'è già":"这个商品已经有了","Prodotto aggiunto":"商品已添加","Prodotto eliminato":"商品已删除","Prezzo corretto anche prima":"以前的价格也已更正","Unire i due prodotti?":"合并这两个商品？","Unisci":"合并",
+"Sparisce dall'elenco; i mesi passati non cambiano.":"会从列表中消失；过去的月份不变。","Sparisce dall'elenco.":"会从列表中消失。",
+"Un ordine è senza prodotti: aprilo in Spese e leggi la fattura.":"有一张订单没有商品：在「费用」里打开它并读取发票。",
+"Facoltativi: servono per sapere quanto guadagni su quello che vendi.":"可选：用来计算你卖出的商品赚多少。","Confezioni":"盒数","Pezzi l'una":"每盒件数","Costo senza IVA":"成本（不含税）","facolt.":"可选","Leggi la fattura":"读取发票","A mano":"手动添加","Non li conto come merce da vendere. Se ne vendi uno, toccalo:":"这些不算作出售的商品。如果你会卖其中一个，点一下它：","Completa anche gli altri: il costo si divide tra tutti":"请把其他商品也填完：成本由所有商品分摊",
+"Quanti pezzi ha una confezione?":"一盒有多少件？","Quante confezioni hai comprato?":"买了多少盒？","A quanto lo vendi?":"售价是多少？","Scrivi quanto lo hai pagato":"请填写进价",
+"Fattura non letta":"发票没有读取","Serve il file .xml della fattura elettronica: lo scarichi dal programma delle fatture o dal sito dell'Agenzia delle Entrate.":"需要电子发票的 .xml 文件：可以从开票软件或税务局（Agenzia delle Entrate）网站下载。","Il file contiene più fatture: scaricale una alla volta.":"文件里有多张发票：请一张一张下载。","È una nota di credito, non un ordine.":"这是红字发票（nota di credito），不是订单。","In questa fattura non c'è merce con l'IVA dei tuoi reparti.":"这张发票里没有符合你分类增值税率的商品。",
+"Ordine già scritto: aggiungo i prodotti":"订单已经写过：只添加商品","Fattura letta: controlla e salva":"发票已读取：请检查后保存","Due aliquote IVA":"两种增值税率",
+"A quanto li vendi?":"这些商品卖多少钱？","Facoltativi: con i prezzi Tabetto calcola il guadagno su quello che vendi. Gli altri prodotti li aggiungi con calma.":"可选：有了价格，Tabetto 就按你卖出的商品计算利润。其他商品慢慢再加。",
+"Leggi la fattura elettronica o scrivi i prodotti a mano: con il prezzo di vendita, Tabetto calcola il guadagno su quello che vendi e non su quello che compri.":"读取电子发票或手动填写商品：有了售价，Tabetto 就按你卖出的而不是买进的商品计算利润。"
+});
+TR.zhP.unshift(
+[/^(\d+) prodott[oi]$/,'$1 种商品'],
+[/^Dal (.+)\. Prima il guadagno era venduti − acquisti\.$/,(m,d)=>'从'+trS(d)+'开始。之前利润 = 销售 − 采购。'],
+[/^Il listino copre il (\d+)% della merce che compri: completalo in Impostazioni › Prodotti\.$/,'价目表覆盖了你进货的 $1%：请到「设置 › 商品」补全。'],
+[/^Da sistemare per primi: (.+)\.$/,(m,x)=>'请先补全：'+x+'。'],
+[/^(\d+) ordini sono senza prodotti: aprili in Spese e leggi la fattura\.$/,'有 $1 张订单没有商品：在「费用」里打开它们并读取发票。'],
+[/^Copre il$/,'覆盖了你进货的'],[/^della merce che compri$/,'。'],
+[/^Ti costa (.+), guadagni$/,(m,x)=>'成本 '+x+'，每件赚'],[/^al pezzo$/,'。'],[/^Costa$/,'成本每件'],[/^al pezzo, guadagni$/,'，赚'],
+[/^Costa (.+) al pezzo\. A quanto lo vendi\?$/,(m,x)=>'每件成本 '+x+'。售价是多少？'],
+[/^Costa (.+) al pezzo, più di quanto lo vendi: controlla i pezzi\.$/,(m,x)=>'每件成本 '+x+'，比售价还高：请检查件数。'],
+[/^(.+ €) dal (.+), prima (.+ €)(?: ·)?$/,(m,a,d,b)=>trS(d)+'起 '+a+'，之前 '+b+(m.endsWith('·')?' ·':'')],
+[/^Merce senza prodotto: (.+) senza IVA$/,(m,x)=>'未填商品的货物：'+x+'（不含增值税）'],
+[/^Togli (.+)$/,'删除 $1'],
+[/^Ho letto solo la merce con IVA (\d+)%\. Per il resto aggiungi un altro ordine\.$/,'只读取了增值税 $1% 的商品。其余的请另加一张订单。'],
+[/^«(.+)» diventa «(.+)», con il suo prezzo\. Gli ordini già scritti si aggiornano\.$/,(m,a,b)=>'「'+a+'」会变成「'+b+'」，并使用它的价格。已写的订单会自动更新。']
+);
