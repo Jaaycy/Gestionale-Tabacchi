@@ -1036,7 +1036,7 @@ Object.assign(TR.zh,{
 // (casse-v171) categorie dei prodotti
 Object.assign(TR.zh,{"Categorie":"类别","Categoria":"类别","Rinomina":"改名","+ Nuova":"+ 新建","Nome della categoria":"类别名称","Senza categoria":"未分类","Categoria rinominata":"类别已改名","Categoria tolta":"类别已删除","Cartine":"烟纸","Nuovo prodotto":"新商品","Manca un ordine":"还缺一张订单","Vai agli ordini":"去看订单","manca il prezzo":"缺售价","mancano i pezzi":"缺件数","Scrivi quanti pezzi ha una confezione":"请填写每盒件数",
 "Aggiungi i prodotti a un ordine: dal primo di quel mese il guadagno si calcola su quello che vendi.":"请给一张订单添加商品：从那个月的第一天起，利润按你卖出的商品计算。",
-"Le decidi tu: servono solo a trovare i prodotti e non cambiano i conti. Se cancelli il nome di una categoria, i suoi prodotti passano in «Senza categoria».":"由你决定：只是方便查找商品，不影响账目。如果删掉类别名称，它的商品会归到「未分类」。",
+"Le decidi tu: servono solo a trovare i prodotti e non cambiano i conti. Per cambiare nome apri la tendina e tocca il titolo, oppure «Rinomina». Se cancelli il nome, i suoi prodotti passano in «Senza categoria».":"由你决定：只是方便查找商品，不影响账目。要改名，请展开类别并点标题，或点「改名」。如果删掉名称，它的商品会归到「未分类」。",
 "Apri il prodotto e tieni premuto il cestino: i mesi passati non cambiano.":"打开商品并按住垃圾桶：过去的月份不变。"});
 TR.zhP.unshift(
 [/^(\d+) da completare$/,'$1 个待补全'],[/^guadagni (.+) al pezzo$/,(m,x)=>'每件赚 '+x],[/^Ti costa$/,'每件成本'],[/^al pezzo senza IVA$/,'（不含增值税）'],
