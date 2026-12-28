@@ -1033,7 +1033,13 @@ Object.assign(TR.zh,{
 "A quanto li vendi?":"这些商品卖多少钱？","Facoltativi: con i prezzi Tabetto calcola il guadagno su quello che vendi. Gli altri prodotti li aggiungi con calma.":"可选：有了价格，Tabetto 就按你卖出的商品计算利润。其他商品慢慢再加。",
 "Leggi la fattura elettronica o scrivi i prodotti a mano: con il prezzo di vendita, Tabetto calcola il guadagno su quello che vendi e non su quello che compri.":"读取电子发票或手动填写商品：有了售价，Tabetto 就按你卖出的而不是买进的商品计算利润。"
 });
+// (casse-v171) categorie dei prodotti
+Object.assign(TR.zh,{"Categorie":"类别","Categoria":"类别","Rinomina":"改名","+ Nuova":"+ 新建","Nome della categoria":"类别名称","Senza categoria":"未分类","Categoria rinominata":"类别已改名","Categoria tolta":"类别已删除","Cartine":"烟纸","Nuovo prodotto":"新商品","Manca un ordine":"还缺一张订单","Vai agli ordini":"去看订单","manca il prezzo":"缺售价","mancano i pezzi":"缺件数","Scrivi quanti pezzi ha una confezione":"请填写每盒件数",
+"Aggiungi i prodotti a un ordine: dal primo di quel mese il guadagno si calcola su quello che vendi.":"请给一张订单添加商品：从那个月的第一天起，利润按你卖出的商品计算。",
+"Le decidi tu: servono solo a trovare i prodotti e non cambiano i conti. Se cancelli il nome di una categoria, i suoi prodotti passano in «Senza categoria».":"由你决定：只是方便查找商品，不影响账目。如果删掉类别名称，它的商品会归到「未分类」。",
+"Apri il prodotto e tieni premuto il cestino: i mesi passati non cambiano.":"打开商品并按住垃圾桶：过去的月份不变。"});
 TR.zhP.unshift(
+[/^(\d+) da completare$/,'$1 个待补全'],[/^guadagni (.+) al pezzo$/,(m,x)=>'每件赚 '+x],[/^Ti costa$/,'每件成本'],[/^al pezzo senza IVA$/,'（不含增值税）'],
 [/^(\d+) prodott[oi]$/,'$1 种商品'],
 [/^Dal (.+)\. Prima il guadagno era venduti − acquisti\.$/,(m,d)=>'从'+trS(d)+'开始。之前利润 = 销售 − 采购。'],
 [/^Il listino copre il (\d+)% della merce che compri: completalo in Impostazioni › Prodotti\.$/,'价目表覆盖了你进货的 $1%：请到「设置 › 商品」补全。'],
