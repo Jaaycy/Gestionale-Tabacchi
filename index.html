@@ -182,20 +182,21 @@ html:not(.lt) .bvk{stroke:#e1d4bb;opacity:.4}html:not(.lt) .bvk text{fill:#e1d4b
 .hdb{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:4px 0 4px;padding:0 16px;border:0;box-shadow:inset 0 0 0 1px rgba(225,212,187,.16);border-radius:99px;background:rgba(225,212,187,.06);color:var(--mute);font:inherit;font-size:16px;font-weight:600}
 .hdb svg,.hdx svg{position:relative;width:17px;height:17px;margin:0;flex:none}
 .hdb span{position:relative}
-.hdb::before,.sw.hdr::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#8a5f3f,#6f4e37);transform:scaleX(0);transform-origin:left;transition:transform .22s cubic-bezier(.23,1,.32,1);pointer-events:none}
-.hdb.on::before,.sw.hdr.on::before{transform:none;transition:transform 1s linear}
-.hdb.on{color:#f3e7cf}
+/* .hdf = copia della scritta in crema sul cuoio, scoperta da sinistra: il colore cambia esattamente dove arriva il riempimento */
+.hdf,.hdb .hdf{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;background:linear-gradient(180deg,#8a5f3f,#6f4e37);color:#f3e7cf;clip-path:inset(0 100% 0 0);transition:clip-path .22s cubic-bezier(.23,1,.32,1);pointer-events:none}
+.on>.hdf{clip-path:inset(0);transition:clip-path 1s linear}
+html:not(.lt) .hdb.on{color:#f3e7cf}
 .hdx{position:absolute;right:12px;top:50%;z-index:2;display:grid;place-items:center;width:30px;height:30px;margin-top:-16px;padding:0;border:0;border-radius:50%;color:var(--mute);background:rgba(225,212,187,.07);box-shadow:inset 0 0 0 1px rgba(225,212,187,.14)}
 .hdx::after{content:"";position:absolute;inset:-7px}
 .sw.hdr .sw-c>.row,.sw.hdr .it,.sw.hdr .sp>.row,.sw.hdr .spm{padding-right:54px}
 /* (casse-v108) riempimento a filo: la cornice del pulsante è un'ombra interna (il riempimento la copre); prima e ultima riga del riquadro arrivano al bordo tondo */
 .card>.sw:first-child{margin-top:-2px;padding-top:2px;border-top-left-radius:var(--r);border-top-right-radius:var(--r)}
 .card>.sw:last-child{margin-bottom:-2px;padding-bottom:2px;border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
-.hdl{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 54px;text-align:center;color:#f3e7cf;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s}
+.hdl{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:0 54px;text-align:center;color:#f3e7cf;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .12s}
 .sw-c{transition:opacity .15s}
 .sw.hdr.on .sw-c{opacity:0}
 .sw.hdr.on .hdl{opacity:1;transition-delay:.1s}
-.sw.hdr.on .hdx{color:#f3e7cf;background:rgba(0,0,0,.18);box-shadow:none}
+.sw.hdr.on .hdx{color:#f3e7cf;background:rgba(0,0,0,.18);box-shadow:none}.lt .sw.hdr>.hdl{color:var(--mute)}.lt .sw.hdr.on .hdx{background:rgba(0,0,0,.08);transition:color .08s .88s}
 /* un leggero tremolio nell'ultimo quarto di secondo */
 .hdb.on,.sw.hdr.on .hdl{animation:hdt .25s .75s linear}
 @keyframes hdt{20%{translate:-1px}40%{translate:1.2px}60%{translate:-1.2px}80%{translate:1px}}
@@ -2125,8 +2126,8 @@ const pl=(o,cur,k)=>`<span class="pl">${o.map(([v,t])=>`<button type="button" da
 const ivaP=c=>pl([[0,'No IVA'],[10,'10%'],[22,'22%']],c,'iva');
 // (casse-v104) x = cestino a destra (tienilo premuto: si riempie tutta la riga); senza x il pulsante largo hdB() sta dentro la voce aperta
 const HDT='Tieni premuto per eliminare',HDI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.5 7l.9 12.3h9.2l.9-12.3M10.2 10.5v5.5M13.8 10.5v5.5"/></svg>';
-const sw=(del,html,x)=>`<div class="sw${x?' hdr':''}" data-k="${del}"><div class="sw-c">${html}</div>${x?`<button type="button" class="hold hdx" data-del="${del}" aria-label="${HDT}">${HDI}</button><span class="hdl" aria-hidden="true">${HDT}</span>`:''}</div>`;
-const hdB=del=>`<button type="button" class="hold hdb" data-del="${del}">${HDI}<span>${HDT}</span></button>`;
+const sw=(del,html,x)=>`<div class="sw${x?' hdr':''}" data-k="${del}"><div class="sw-c">${html}</div>${x?`<button type="button" class="hold hdx" data-del="${del}" aria-label="${HDT}">${HDI}</button><span class="hdl" aria-hidden="true">${HDT}</span><span class="hdf" aria-hidden="true"><span class="hdl">${HDT}</span></span>`:''}</div>`;
+const hdB=del=>`<button type="button" class="hold hdb" data-del="${del}">${HDI}<span>${HDT}</span><span class="hdf" aria-hidden="true">${HDI}<span>${HDT}</span></span></button>`;
 const swW=k=>[...document.querySelectorAll('.sw')].find(z=>z.dataset.k===k);
 // (casse-v77) righe compatte: nome e importo, sotto data e bollino; le pillole si aprono toccando il bollino (spEd = riga aperta)
 // spese occasionali raggruppate per mese: aperti il mese di oggi e il più recente, gli altri con un tocco (spMo = scelta di Jackie)
@@ -2238,7 +2239,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v175';
+const VER='casse-v176';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Il tabacco va tra i reparti?", "Dipende da come lavori. Spesso il tabacco non si batte in cassa, perché le sigarette le paghi già alla consegna, tasse comprese: in quel caso Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €. Se invece batti il tabacco al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Tabacco»: da quel giorno il guadagno è il 10% di quello che vendi (1.200 € → 120 €) e gli ordini contano solo come soldi usciti."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte. Se invece batti i Gratta e Vinci al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Gratta e Vinci»: da quel giorno il guadagno è l'8% di quello che vendi (1.000\u00a0€ → 80\u00a0€) e gli ordini contano solo come soldi usciti. La Lotteria Italia resta calcolata dagli ordini: non batterla in quel reparto."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» in Impostazioni › Backup e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo alle Impostazioni, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2783,14 +2784,15 @@ let hdD=null;
 const hdStop=()=>{if(!hdD)return;clearTimeout(hdD.t);hdD.el.classList.remove('on');hdD=null};
 const hdDown=e=>{const b=e.target.closest('.hold');if(!b||e.button>0||swAct)return;hdStop();if(document.activeElement)document.activeElement.blur();
  const el=b.classList.contains('hdx')?b.closest('.sw'):b;el.classList.add('on');
- hdD={el,id:e.pointerId,t:setTimeout(()=>{const k=b.dataset.del;hdD=null;swAct={k,w:swW(k),t:setTimeout(swRun,350)};if(e.pointerType!=='touch')swRun()},1000)}};
+ hdD={el,id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(!b.isConnected){hdStop();return}const k=b.dataset.del;hdD=null;swAct={k,w:swW(k),t:setTimeout(swRun,350)};if(e.pointerType!=='touch')swRun()},1000)}};
 const hdUp=e=>{if(hdD&&e.pointerId===hdD.id)hdStop()};
+const hdVia=e=>{if(hdD&&e.pointerId===hdD.id&&Math.hypot(e.clientX-hdD.x,e.clientY-hdD.y)>40)hdStop()};
 // preventDefault: il tocco non diventa un «click» sulla finestra di conferma appena aperta
 const swTe=e=>{if(swAct){e.preventDefault();swRun()}};
-function swSu(el){el.addEventListener('pointerdown',hdDown);el.addEventListener('pointerup',hdUp);el.addEventListener('pointercancel',hdStop);el.addEventListener('touchend',swTe);el.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()})}
+function swSu(el){el.addEventListener('pointerdown',hdDown);el.addEventListener('pointerup',hdUp);el.addEventListener('pointermove',hdVia);el.addEventListener('pointercancel',hdStop);el.addEventListener('touchend',swTe);el.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()})}
 let swAct=null;
 function swRun(){const a=swAct;if(!a)return;swAct=null;clearTimeout(a.t);hap();
- if(/^(rep|sf|fo|cs|fe):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
+ if(/^(rep|sf|fo|cs|fe|pr):/.test(a.k))delItem(a.k);else swGone(a.w,()=>delItem(a.k))}
 // la riga eliminata si richiude in altezza e le righe sotto salgono morbide
 function swGone(w,cb){if(!w||!w.isConnected){cb();return}w.style.height=w.offsetHeight+'px';void w.offsetHeight;w.classList.add('gone');w.style.height='0px';setTimeout(cb,matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)}
 swSu($('#app'));
@@ -2989,7 +2991,7 @@ function ntApri(){const bl=$('#bell');if(!bl||$('#ntp'))return;const B=ntB(bl);s
 // (casse-v60) dopo aver tolto la notifica del backup: aggiorna il numero sulla campanella e il pannello
 function ntAgg(){const N=ntf(),nn=N.rec.length+N.fare.length,bl=$('#bell'),p=$('#ntp');
  if(bl){let bd=bl.querySelector('.bdg');if(nn){if(!bd){bd=document.createElement('span');bd.className='bdg';bl.appendChild(bd)}bd.textContent=nn>9?'9+':nn}else if(bd)bd.remove();bl.setAttribute('aria-label','Notifiche'+(nn?': '+nn+' da fare':''))}
- if(p){const g=p.querySelector('h3.g');if(g&&!N.fare.length)g.remove();if(!nn)p.innerHTML='<p class="nt0">Tutto a posto: niente da copiare ✓</p>'}}
+ if(p){const t=document.createElement('template');t.innerHTML=ntPanel(N);p.innerHTML=t.content.firstChild.innerHTML}}
 function ntChiudi(fast){const p=$('#ntp'),bl=$('#bell');scrimVia(document.querySelector('.nscr.nt:not(.via)'),fast);
  if(bl){bl.setAttribute('aria-expanded','false');if(fast||RM())bl.classList.remove('on');else setTimeout(()=>{if(!$('#ntp'))bl.classList.remove('on')},400)}
  if(p){p.id='';p.style.pointerEvents='none';if(fast)p.remove();else dropOut(p,bl&&bl.isConnected?ntB(bl):null,20,()=>p.remove())}}
