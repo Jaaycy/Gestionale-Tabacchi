@@ -361,8 +361,8 @@ h2 .ib{width:18px;height:18px;font-size:12px;vertical-align:-1.6px}
 .ntf h3.r{color:var(--ko)}.ntf h3.g{color:var(--mute)}
 .ntf .it{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;font:inherit;font-size:16px;text-align:left;color:var(--ink);background:none;border:0;border-top:1px solid rgba(225,212,187,.08)}
 .ntf h3+.it{border-top:0}
-.ntf .dt{flex:none;width:9px;height:9px;border-radius:50%}
-.ntf .dt.r{background:#d9654f}.ntf .dt.g{background:var(--acc)}
+:is(.ntf,.lsb) .dt{flex:none;width:9px;height:9px;border-radius:50%}
+.ntf .dt.r{background:#d9654f}:is(.ntf,.lsb) .dt.g{background:var(--acc)}
 .ntf .it small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .ntf .it b{font-weight:600}.ntf .ch2{margin-left:auto;color:var(--mute);font-size:18px}
 .ntf .sw{margin:0;border:0;border-top:1px solid rgba(225,212,187,.08)}.ntf h3+.sw{border-top:0}.ntf .sw .it{border-top:0}.ntf:has(>.sw:last-child){padding-bottom:0}.ntf>.sw:last-child .it{padding-bottom:16px}
@@ -898,6 +898,7 @@ html.tmf #app :is(h1,h2,h3,p,.sub,.ibk,.ibk svg){transition:color .6s,stroke .6s
 .lsb{margin-top:4px;padding:20px 16px;text-align:center}.lsq+.lsq{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}.lsr{margin-bottom:4px;font:700 16px/1.2 TabettoSC,Georgia,serif;letter-spacing:.03em;color:var(--acc)}
 .lst{margin:0;font:600 22px/1.2 TabettoG,Georgia,serif;color:var(--hi);text-wrap:balance}.lt .lst{color:var(--ink)}.lst b{font-weight:600;color:var(--acc)}.lsq.ok .lst b{color:var(--gu)}.lsb .pbar{margin:16px 0 2px}
 .lsx{margin:8px 0 0;font:600 18px/1.35 TabettoG,Georgia,serif;color:var(--mute);text-wrap:balance}.lsv{margin:4px 16px 16px;font:italic 600 18px/1.35 TabettoG,Georgia,serif;color:var(--mute);text-align:center;text-wrap:balance}.lsb .addr{padding:16px 0 0;margin-bottom:-2px}
+.lsb .sw{margin-top:16px;border:0;border-top:1px solid var(--line)}.lsq:has(>.sw)+.lsq{margin-top:0}.lsq:last-child>.sw{margin-bottom:-20px;border-radius:0 0 var(--r) var(--r)}.lsb .it{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.lsb .it b{display:block;font:600 18px/1.25 TabettoG,Georgia,serif}.lsb .it small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:var(--mute)}.lsb .it:active{background:rgba(255,255,255,.06)}.lt .lsb .it:active{background:rgba(111,78,55,.06)}
 #prf{margin-top:16px;padding-top:2px;padding-bottom:2px}#prf>.ofb{margin-bottom:16px}.ofb .btn:only-child{grid-column:1/-1}.prh{margin:16px 0 8px;font:600 22px/1.2 TabettoG,Georgia,serif;text-align:center;color:var(--hi)}.lt .prh{color:var(--ink)}
 :is(#prf,.prx) .lbl{margin:16px 0 0;font:700 16px/1.2 TabettoSC,Georgia,serif;letter-spacing:.03em;text-align:center;color:var(--mute)}:is(#prf,.prx) .csp{margin:8px 0 8px}.csp .nk{color:var(--acc);border-style:dashed}:is(#prf,.prx) .csp{gap:8px}:is(#prf,.prx) .csp button{padding:8px 12px;font-size:14px}#prf .opt{margin-top:8px}
 .prw{min-height:50px;padding:0;gap:8px}.prw input.l{flex:1;width:auto;min-width:0}.prw input:not(.l){flex:none;width:5.6em}.prw>span:first-child{flex:1;padding-left:8px;font:600 18px/1.25 TabettoG,Georgia,serif}.prw input.l{font:600 18px/1.25 TabettoG,Georgia,serif}.prx .prw input.l{text-align:right;padding-right:16px}.prw>input:not(.l){margin-right:16px}#prf .prw:has(>#prk){border-bottom:0}#prk{text-align:center;padding-inline:8px}
@@ -1747,11 +1748,11 @@ function omConti(L,an,i){const S=L.filter(x=>x.c==null),tt=S.every(x=>x.q>0&&x.v
 const ordRg=(o,i)=>omConti((o.m||[]).map(m=>{const p=prI(m.p);return{p,q:(m.f||0)*(m.z||0),c:m.c==null?null:m.c,v:p?prz(p,o.d):null}}),ordIva(o,i).an,i);
 // conti del listino di un reparto, tenuti a mente fino al prossimo salvataggio: d = da quando vale (primo del mese del primo ordine con prodotti), b = carichi per prodotto
 function lis(n){if(!lisK){lisK={};queueMicrotask(()=>{lisK=null})}if(lisK[n])return lisK[n];
- const L=lisK[n]={d:'',m:{},b:new Map(),tot:0,ok:0,no:0,mn:{}},i=ivaR(n);if(!i||!(db.prd||[]).length)return L;
+ const L=lisK[n]={d:'',m:{},b:new Map(),tot:0,ok:0,no:[],mn:{}},i=ivaR(n);if(!i||!(db.prd||[]).length)return L;
  const O=(db.ord||[]).filter(o=>o.r===n).sort((a,b)=>a.d<b.d?-1:1).map(o=>[o,ordRg(o,i)]),f=O.find(([,R])=>R.some(x=>!x.e));if(f)L.d=mese1(f[0].d);
  const da=[addD(todayK,-365),L.d].sort().pop();
  for(const[o,R]of O){for(const x of R)if(!x.e){const B=L.b.get(x.p)||L.b.set(x.p,[]).get(x.p),u=B[B.length-1],g=gN(o.d);if(u&&g-u.g<4){u.q+=x.q;u.k+=x.k}else B.push({g,q:x.q,k:x.k})}
-  if(o.d<da)continue;const an=ordIva(o,i).an;L.tot+=an;if(!R.length)L.no++;
+  if(o.d<da)continue;const an=ordIva(o,i).an;L.tot+=an;if(!R.length&&!o.np)L.no.push(o);
   for(const x of R)if(!x.e)L.ok+=Math.min(x.k,an);else if(x.p)L.mn[x.p.i]=(L.mn[x.p.i]||0)+(x.k||0)}
  return L}
 const gN=d=>Math.round(dK(d)/864e5);
@@ -1791,7 +1792,9 @@ const pfR=()=>repIva()[pf.r]||accK(),pfG=()=>pf.g!=null?pf.g:pfR()===accK()?prGs
 // scelta della categoria: w = 'f' (modulo) o codice del prodotto
 const prKat=(w,r,g)=>`<div class="lbl">Categoria</div>${prNk===w?`<label class="row prw"><input class="l" id="prk" data-w="${esc(w)}" placeholder="Nome della categoria" maxlength="24" enterkeyhint="done" autocomplete="off"></label>`:`<div class="csp">${[...new Set([...prK(r,1),...(g?[g]:[])])].map(k=>`<button type="button" data-prk="${esc(w)}" data-g="${esc(k)}" class="${k===g?'on':''}" aria-pressed="${k===g}">${esc(k)}</button>`).join('')}<button type="button" class="nk" data-prk="${esc(w)}" data-new="1">+ Nuova</button></div>`}`;
 const lisTxt=n=>{const L=lis(n),M=Object.keys(L.mn).sort((a,b)=>L.mn[b]-L.mn[a]).map(prI).filter(p=>p&&!p.x).slice(0,3).map(p=>'«'+esc(p.n)+'»');
- return [M.length?`Da sistemare per primi: ${M.join(', ')}.`:'',L.no?(L.no===1?'Un ordine è senza prodotti: aprilo in Spese e leggi la fattura.':`${L.no} ordini sono senza prodotti: aprili in Spese e leggi la fattura.`):''].filter(Boolean).map(x=>`<p class="lsx">${x}</p>`).join('')};
+ return [M.length?`Da sistemare per primi: ${M.join(', ')}.`:''].filter(Boolean).map(x=>`<p class="lsx">${x}</p>`).join('')+lisAv(n)};
+// (casse-v179) ordini senza prodotti: avviso che si tocca (apre l'ultimo) e si toglie col cestino; o.np=1 = avviso tolto, i conti non cambiano
+const lisAv=n=>{const q=lis(n).no.length;return q?sw('np:'+encodeURIComponent(n),`<button type="button" class="it" data-np="${esc(n)}"><span class="dt g"></span><span><b>${q===1?'Un ordine senza prodotti':q+' ordini senza prodotti'}</b><small>Tocca e aggiungi cosa hai comprato</small></span></button>`,1):''};
 function lisBox(n,s){const L=lis(n),c=lisPc(n),h=s?`<div class="lsr">${esc(n)}</div>`:'';if(!L.d)return `<div class="lsq">${h}<p class="lst">Manca un ordine</p><p class="lsx">Aggiungi i prodotti a un ordine: dal primo di quel mese il guadagno si calcola su quello che vendi.</p></div>`;
  return `<div class="lsq${c>=90?' ok':''}">${h}<p class="lst">${`Copre il <b>${c}%</b> della merce che compri`}</p><div class="pbar" role="img" aria-label="${c}%"><i style="width:${c}%"></i></div>${lisTxt(n)}</div>`}
 const prNo=p=>!prz(p,todayK)?'manca il prezzo':!p.z?'mancano i pezzi':'';
@@ -1851,6 +1854,7 @@ function prClick(b,id,d,t){
  if(id==='pradd'){prAdd();return 1}
  if(id==='propen'){pf.o=1;rPf();const i=$('#prn');if(i)i.focus();return 1}
  if(id==='prcan'){pf={o:0,n:'',v:'',z:'',r:pf.r,g:null};prNk='';rPf();return 1}
+ if(d.np!==undefined){const o=lis(d.np).no.at(-1);if(o)navVai('spese').then(()=>{ofDa(o);orS=o.d.slice(0,7);rOrd();orVedi(of.e);$('#ordf').scrollIntoView({block:'center',behavior:'auto'})});return 1}
  if(id==='prgo'){navVai('spese').then(()=>{const o=$('#ordsec');if(o)o.scrollIntoView({block:'start',behavior:'auto'})});return 1}}
 async function prCambia(t){const D=t.dataset;
  if(t.id==='prk'){const w=D.w,r=w==='f'?pfR():(prI(w)||{}).r;const v=t.value.trim();
@@ -1945,6 +1949,7 @@ async function oxLeggi(f){ofRead();let r=null;if(f.size<5e6)try{r=oxXml(oxTesto(
  M.forEach(x=>{if(x.c!=='')x.c=fi(c2(x.c))||'0,00'});of.m=M;of.t=r.an;$('#ordf').innerHTML=ordForm();$('#ordf').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});
  toast(j>=0?'Ordine già scritto: aggiungo i prodotti':'Fattura letta: controlla e salva');if(r.al)await info('Due aliquote IVA','Ho letto solo la merce con IVA '+r.i+'%. Per il resto aggiungi un altro ordine.')}
 let of={e:-1,d:'',n:'',r:null,v:'',s:0};
+const ofDa=o=>{of={e:db.ord.indexOf(o),d:o.d,n:o.n||'',r:o.r,v:fi(o.v),s:o.s?1:0,m:omDa(o),nf:o.nf}};
 const ofReset=()=>{of={e:-1,d:of.e>=0?'':of.d,n:'',r:of.r,v:'',s:0}};// (casse-v170) of.m = righe dei prodotti, of.x = righe gratis della fattura non contate, of.t = costi da riportare al totale, of.nf = numero fattura
 const ordR=()=>{const l=[...repIva()];if(of.r!=null&&!l.includes(of.r))l.push(of.r);return l};
 function opv(){const v=/\d/.test(of.v)?Math.abs(num(of.v)):0;
@@ -2224,6 +2229,7 @@ function delItem(k){const i=k.indexOf(':'),w=k.slice(0,i),x=k.slice(i+1);spEd=''
   ask({t:'Eliminare «'+n+'»?',m:q===1?'Sparisce anche il prodotto della sua lista della spesa.':'Spariscono anche i '+q+' prodotti della sua lista della spesa.',ok:'Elimina',danger:1}).then(y=>{if(y)via();else swClose()});return}
  if(w==='pr'){const p=prI(x);if(!p)return;const usa=(db.ord||[]).some(o=>(o.m||[]).some(m=>m.p===x));
   ask({t:'Eliminare «'+p.n+'»?',m:usa?'Sparisce dall\'elenco; i mesi passati non cambiano.':'Sparisce dall\'elenco.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{if(usa)p.x=1;else db.prd=db.prd.filter(z=>z!==p);prEd='';save();rPr();rPf();toast('Prodotto eliminato')});else swClose()});return}
+ if(w==='np'){const n=decodeURIComponent(x);for(const o of lis(n).no)o.np=1;save();rPr();toast('Avviso tolto');return}
  if(w==='cs'){const L=db.cs||[],o=L.find(z=>z.i===x);if(!o)return;const usa=Object.values(db.days).some(r=>o.k==='z'?pzV(r,x)!=null:((o.k==='g'?r.cg:r.cm)||{})[x]!=null);
   ask({t:'Eliminare «'+o.n+'»?',m:usa?'Sparisce dalla Chiusura; le cifre già scritte restano nei conti.':'Sparisce dalla Chiusura.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{if(usa)o.x=1;else db.cs=L.filter(z=>z!==o);save();render();toast({z:'POS eliminato',g:'Gioco eliminato'}[o.k]||'Servizio eliminato')});else swClose()});return}
  if(w==='fe'){const o=feL()[+x];if(!o)return;ask({t:'Eliminare «'+(o.n||'Chiusura straordinaria')+'»?',m:'Quei giorni tornano giorni aperti.',ok:'Elimina',danger:1}).then(y=>{if(y)swGone(swW(k),()=>{feL().splice(+x,1);save();render();toast('Chiusura eliminata')});else swClose()});return}
@@ -2239,7 +2245,7 @@ const sfChiedi=(x,m)=>spP||!x.v||!sfPassati(x)?Promise.resolve(true):ask({t:'Cam
 function swClose(){document.querySelectorAll('.hold.on,.sw.on').forEach(x=>x.classList.remove('on'))}
 // (casse-v56) versione scritta in fondo a Impostazioni: così si vede subito se il telefono ha già quella nuova (uguale alla cache di sw.js)
 // (casse-v123) suggerimento sopra un riquadro: 14px d'aria sotto, come tra titolo e riquadro
-const VER='casse-v178';
+const VER='casse-v179';
 // (casse-v74) Domande frequenti in fondo a Impostazioni: testi fissi (solo esempi inventati, il codice è pubblico); una risposta aperta alla volta
 const FAQ=[["Conti e IVA", [["L'IVA della fattura è un costo?", "No. Esempio: compri un accendino a 1,00 € + IVA 22%, quindi paghi 1,22 €. Quei 22 centesimi però li recuperi: quando vendi, l'IVA la paga il cliente e tu allo Stato giri solo la differenza. Il tuo costo vero è 1,00 €, ed è su quello che Tabetto calcola guadagno e ricarico. Per questo in «Calcola prezzo» copi il prezzo dalla fattura così com'è e lasci «Senza IVA». «IVA compresa» serve solo se hai uno scontrino con il prezzo già ivato."], ["A cosa serve «Calcola prezzo»?", "Ti dice a quanto vendere un singolo pezzo e quanto ci guadagni. Esempio: una confezione da 10 accendini costa 8,00 € senza IVA, cioè 0,80 € a pezzo. Con ricarico 100% e IVA 22% il prezzo esatto è 1,95 €, arrotondato a 2,00 €, e guadagni 0,84 € a pezzo. Funziona solo con la merce che vendi a pezzi interi. Non calcola i liquidi venduti a porzione: per esempio non ti dice quanto guadagni su un bicchiere di sambuca preso da una bottiglia."], ["Il tabacco va tra i reparti?", "Dipende da come lavori. Spesso il tabacco non si batte in cassa, perché le sigarette le paghi già alla consegna, tasse comprese: in quel caso Tabetto calcola il guadagno dagli ordini, che scrivi in Spese › Ordini merce scegliendo «Tabacco». Il tuo aggio è il 10% del valore di vendita. Esempio: ordine da 900 € → valore di vendita 1.000 € → guadagno 100 €. Se invece batti il tabacco al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Tabacco»: da quel giorno il guadagno è il 10% di quello che vendi (1.200 € → 120 €) e gli ordini contano solo come soldi usciti."], ["Il guadagno conta la merce rimasta sugli scaffali?", "Non ancora. Tabetto confronta quello che vendi con quello che compri: se in un mese compri tanta merce e la vendi il mese dopo, quel mese sembra guadagnare meno. Lo sistemerà l'inventario di fine mese, che arriverà più avanti."]]], ["Brightstar e LisPoint", [["Come calcola Tabetto il guadagno dei Gratta e Vinci?", "Dall'ordine che paghi, che arriva già senza il tuo aggio dell'8%. Esempio: ordine da 920 € → valore di vendita 1.000 € → guadagno 80 €. Per la Lotteria Italia l'aggio è il 10%: scrivila in «di cui Lotteria Italia» e Tabetto la calcola a parte. Se invece batti i Gratta e Vinci al registratore, aggiungi in Impostazioni › Reparti un reparto di tipo «Gratta e Vinci»: da quel giorno il guadagno è l'8% di quello che vendi (1.000\u00a0€ → 80\u00a0€) e gli ordini contano solo come soldi usciti. La Lotteria Italia resta calcolata dagli ordini: non batterla in quel reparto."], ["Il saldo del terminale Brightstar è un guadagno?", "No. È solo un promemoria per sapere a che punto sei col terminale la sera: «Devo io» se le giocate superano le vincite pagate, «Mi devono» se è il contrario. Le vincite che paghi sono un giroconto: i soldi escono dalla cassa ma te li rende Brightstar, quindi non sono un costo. Il tuo guadagno sul Lotto è solo l'Aggio Gioco."], ["Dove trovo l'Aggio Gioco Lotto?", "Nell'estratto conto settimanale del Lotto, dal terminale o dal portale: copia la riga «Aggio Gioco» una volta a settimana nella Chiusura. La mail del lunedì delle Lotterie Nazionali riguarda solo gratta e vinci e lotterie: non serve copiarla."], ["Ricariche e bollette in contanti vanno tolte dall'incasso?", "No. Quei contanti restano nel totale incassato, perché sono davvero in cassa. Non gonfiano il guadagno: per LisPoint Tabetto conta solo i compensi che copi una volta al mese dall'estratto conto (LIS Pay e LIS Holding)."], ["Dove scrivo il canone e i costi LisPoint?", "Il canone mensile, con l'IVA, va in Spese › Spese fisse. I costi per ogni operazione (bollettini, pagoPA, ricariche), che arrivano nella fattura del mese, vanno in Spese › Spese occasionali."]]], ["Dati e app", [["Dove stanno i miei dati e come non perderli?", "Solo su questo iPhone: niente account e niente internet. Se togli Tabetto dalla schermata Home, i dati si cancellano. Per questo una volta al mese tocca «Salva backup» in Impostazioni › Backup e conserva il file in File (iCloud Drive). Se passano 30 giorni senza backup, te lo ricorda la campanella. Con «Ripristina backup» rimetti tutto com'era."], ["Tabetto non si aggiorna: cosa faccio?", "Apri Tabetto con internet acceso, chiudilo dal selettore delle app (scorri verso l'alto) e riaprilo. In fondo alle Impostazioni, «versione» ti dice quale hai sul telefono."]]]];
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2901,11 +2907,11 @@ A.addEventListener('click',async e=>{if(nvSkip)return;const h=e.target.closest('
  if(id==='oma'){ofRead();(of.m||(of.m=[])).push({n:'',f:'',z:'',c:'',v:''});$('#ordf').innerHTML=ordForm();const i=document.querySelector(`[data-om="${of.m.length-1}:n"]`);if(i)i.focus();return}
  if(d.omp!==undefined){ofRead();const[i,k]=d.omp.split(':'),p=prI(k);if(p&&of.m[+i]){omProd(of.m[+i],p);$('#ordf').innerHTML=ordForm()}return}
  if(view==='impostazioni'&&prClick(b,id,d,e.target))return;
- if(d.oe!==undefined){const o=(db.ord||[])[+d.oe];if(!o)return;of={e:+d.oe,d:o.d,n:o.n||'',r:o.r,v:fi(o.v),s:o.s?1:0,m:omDa(o),nf:o.nf};rOrd();$('#ordf').scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(d.oe!==undefined){const o=(db.ord||[])[+d.oe];if(!o)return;ofDa(o);rOrd();$('#ordf').scrollIntoView({block:'center',behavior:'smooth'});return}
  if(id==='oopen'){of.o=1;rOrd();const n=$('#onm');if(n){n.focus();$('#ordf').scrollIntoView({block:'center',behavior:'smooth'})}return}
  if(id==='ocan'){ofReset();rOrd();return}
  if(id==='oadd'){ofRead();const v=/\d/.test(of.v)?Math.abs(num(of.v)):0;if(!v){campoErr($('#ov'),'Scrivi l\'importo');return}
-  const o={d:of.d||todayK,n:of.n.trim(),r:of.r,v};if(of.r!=null&&of.s)o.s=1;if(of.r!=null){if(!omOk())return;omSalva(o)}db.ord=db.ord||[];const ed=of.e>=0;const n=ed?of.e:db.ord.length;db.ord[n]=o;
+  const o={d:of.d||todayK,n:of.n.trim(),r:of.r,v};if(of.r!=null&&of.s)o.s=1;if(of.r!=null){if(!omOk())return;omSalva(o)}db.ord=db.ord||[];const ed=of.e>=0;if(ed&&db.ord[of.e].np)o.np=1;const n=ed?of.e:db.ord.length;db.ord[n]=o;
   if(!save())return;hap();orS=o.d.slice(0,7);ofReset();rOrd();orVedi(n);toast(ed?'Ordine modificato':'Ordine aggiunto');return}
  if(d.tp){nrN=($('#nn')||{}).value||'';const np=$('#np');if(np)nrP=Math.abs(num(np.value))||nrP;nrT=d.tp;render();return}
  if(id==='addsf'||id==='addso'){if(id==='addsf')spL('sf').push({n:'',v:null,f:'m',iva:0,da:mese1(todayK)});else{spL('so').push({d:todayK,n:'',v:null,iva:0});spMo[todayK.slice(0,7)]=true}spEd=(id==='addsf'?'sf:'+(spL('sf').length-1):'so:'+(spL('so').length-1));
